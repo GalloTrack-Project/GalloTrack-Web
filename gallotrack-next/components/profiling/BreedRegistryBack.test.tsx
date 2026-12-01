@@ -86,6 +86,54 @@ describe('Breed Registry back navigation', () => {
     window.history.replaceState({}, '', '/profiling?tab=males');
   });
 
+  it('opens the Cocks list first instead of the registration form', async () => {
+    window.history.replaceState({}, '', '/profiling');
+    renderPage();
+    expect(await screen.findByLabelText('Search Registry')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Identifier Name')).not.toBeInTheDocument();
+    expect(window.location.search).toContain('tab=cocks');
+  });
+
+  it.each([
+    ['males', 'cocks'],
+    ['females', 'hens'],
+    ['matchForm', 'logs'],
+  ])('maps legacy tab %s to %s', async (legacy, canonical) => {
+    window.history.replaceState({}, '', `/profiling?tab=${legacy}`);
+    renderPage();
+    await waitFor(() =>
+      expect(new URLSearchParams(window.location.search).get('tab')).toBe(canonical),
+    );
+  });
+
+  it('falls back to cocks for an invalid tab and opens form deep links', async () => {
+    window.history.replaceState({}, '', '/profiling?tab=invalid');
+    const invalid = renderPage();
+    await waitFor(() =>
+      expect(new URLSearchParams(window.location.search).get('tab')).toBe('cocks'),
+    );
+    invalid.unmount();
+
+    window.history.replaceState({}, '', '/profiling?tab=form');
+    renderPage();
+    expect(await screen.findByLabelText('Identifier Name')).toBeInTheDocument();
+    expect(new URLSearchParams(window.location.search).get('view')).toBe('register');
+  });
+
+  it('returns to the list when browser Back removes view=register', async () => {
+    window.history.replaceState({}, '', '/profiling?view=register');
+    renderPage();
+    expect(await screen.findByLabelText('Identifier Name')).toBeInTheDocument();
+
+    act(() => {
+      window.history.replaceState({}, '', '/profiling?tab=cocks');
+      window.dispatchEvent(new PopStateEvent('popstate'));
+    });
+
+    expect(await screen.findByLabelText('Search Registry')).toBeInTheDocument();
+    expect(screen.queryByLabelText('Identifier Name')).not.toBeInTheDocument();
+  });
+
   it('returns to the same tab and keeps the registry search text', async () => {
     renderPage();
 
@@ -143,9 +191,7 @@ describe('Breed Registry back navigation', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Back to registration' }));
 
-    await waitFor(() =>
-      expect(screen.getByLabelText('Identifier Name')).toHaveValue('Draft Bird'),
-    );
+    await waitFor(() => expect(screen.getByLabelText('Identifier Name')).toHaveValue('Draft Bird'));
     expect(back).not.toHaveBeenCalled();
   });
 });

@@ -3,9 +3,7 @@ import React, { createContext, useContext, useState } from 'react';
 import type { PageId, ProfilingSubTab, FowlRecord, MatchRecord } from '@/lib/types';
 import type { RegistrySortKey } from '@/lib/registry-roles';
 
-export type BreedFlowTarget =
-  | { kind: 'create' }
-  | { kind: 'edit'; fowlId: number | string };
+export type BreedFlowTarget = { kind: 'create' } | { kind: 'edit'; fowlId: number | string };
 
 export type BreedFlowState = {
   target: BreedFlowTarget;
@@ -108,16 +106,22 @@ export function UIProvider({
 }) {
   const [showSplash, setShowSplash] = useState(true);
   const [currentPage, setCurrentPage] = useState<PageId>('login');
-  const [profilingSubTab, setProfilingSubTab] = useState<ProfilingSubTab>('form');
+  const [profilingSubTab, setProfilingSubTab] = useState<ProfilingSubTab>('males');
   const [breedsViewOpen, setBreedsViewOpen] = useState(false);
   const [breedFlow, setBreedFlow] = useState<BreedFlowState | null>(null);
   const [registrySearch, setRegistrySearch] = useState('');
-  const [registrySortBy, setRegistrySortBy] = useState<Partial<Record<ProfilingSubTab, RegistrySortKey>>>({});
+  const [registrySortBy, setRegistrySortBy] = useState<
+    Partial<Record<ProfilingSubTab, RegistrySortKey>>
+  >({});
   const setRegistrySort = React.useCallback((tab: ProfilingSubTab, key: RegistrySortKey) => {
     setRegistrySortBy((prev) => ({ ...prev, [tab]: key }));
   }, []);
-  const [inventoryGenderFilter, setInventoryGenderFilter] = useState<'all' | 'male' | 'female'>('all');
-  const [inventoryStatusFilter, setInventoryStatusFilter] = useState<'all' | 'active' | 'breeding' | 'archived' | 'deceased'>('all');
+  const [inventoryGenderFilter, setInventoryGenderFilter] = useState<'all' | 'male' | 'female'>(
+    'all',
+  );
+  const [inventoryStatusFilter, setInventoryStatusFilter] = useState<
+    'all' | 'active' | 'breeding' | 'archived' | 'deceased'
+  >('all');
 
   const [selectedFowlForDetails, setSelectedFowlForDetails] = useState<FowlRecord | null>(null);
   const [selectedFowlForDeceased, setSelectedFowlForDeceased] = useState<FowlRecord | null>(null);
@@ -132,7 +136,11 @@ export function UIProvider({
   const [showPerFowlBreakdownModal, setShowPerFowlBreakdownModal] = useState(false);
 
   const [matchMediaViewer, setMatchMediaViewer] = useState<MatchMediaViewerConfig | null>(null);
-  const [shareTarget, setShareTarget] = useState<{ type: 'match' | 'fowl'; id: number; label: string } | null>(null);
+  const [shareTarget, setShareTarget] = useState<{
+    type: 'match' | 'fowl';
+    id: number;
+    label: string;
+  } | null>(null);
 
   const openMatchMediaViewer = React.useCallback((cfg: MatchMediaViewerConfig) => {
     setMatchMediaViewer({ ...cfg, openedAt: Date.now() });
@@ -144,40 +152,72 @@ export function UIProvider({
 
   const openMatchVideoPlayer = React.useCallback(
     (match: MatchRecord, urls: string[], posters?: (string | null)[]) => {
-      setMatchMediaViewer({ match, videos: urls, photos: [], videoPosters: posters, tab: 'videos', openedAt: Date.now() });
+      setMatchMediaViewer({
+        match,
+        videos: urls,
+        photos: [],
+        videoPosters: posters,
+        tab: 'videos',
+        openedAt: Date.now(),
+      });
     },
-    []
+    [],
   );
 
   const setImageViewerUrl = React.useCallback((v: string | null) => {
-    setMatchMediaViewer(v ? { videos: [], photos: [v], tab: 'photos', openedAt: Date.now() } : null);
+    setMatchMediaViewer(
+      v ? { videos: [], photos: [v], tab: 'photos', openedAt: Date.now() } : null,
+    );
   }, []);
 
   const value: UIContextValue = {
-    theme, setTheme,
-    showSplash, setShowSplash,
-    currentPage, setCurrentPage,
-    profilingSubTab, setProfilingSubTab,
-    breedsViewOpen, setBreedsViewOpen,
-    breedFlow, setBreedFlow,
-    registrySearch, setRegistrySearch,
-    registrySortBy, setRegistrySort,
-    inventoryGenderFilter, setInventoryGenderFilter,
-    inventoryStatusFilter, setInventoryStatusFilter,
-    selectedFowlForDetails, setSelectedFowlForDetails,
-    selectedFowlForDeceased, setSelectedFowlForDeceased,
-    selectedFowlForArchive, setSelectedFowlForArchive,
-    fightHistoryFowl, setFightHistoryFowl,
-    pendingPermanentDelete, setPendingPermanentDelete,
-    permanentDeleting, setPermanentDeleting,
-    editingFowl, setEditingFowl,
-    showLogoutModal, setShowLogoutModal,
-    showForgotPasswordModal, setShowForgotPasswordModal,
-    showPerFowlBreakdownModal, setShowPerFowlBreakdownModal,
-    matchMediaViewer, openMatchMediaViewer, closeMatchMediaViewer,
+    theme,
+    setTheme,
+    showSplash,
+    setShowSplash,
+    currentPage,
+    setCurrentPage,
+    profilingSubTab,
+    setProfilingSubTab,
+    breedsViewOpen,
+    setBreedsViewOpen,
+    breedFlow,
+    setBreedFlow,
+    registrySearch,
+    setRegistrySearch,
+    registrySortBy,
+    setRegistrySort,
+    inventoryGenderFilter,
+    setInventoryGenderFilter,
+    inventoryStatusFilter,
+    setInventoryStatusFilter,
+    selectedFowlForDetails,
+    setSelectedFowlForDetails,
+    selectedFowlForDeceased,
+    setSelectedFowlForDeceased,
+    selectedFowlForArchive,
+    setSelectedFowlForArchive,
+    fightHistoryFowl,
+    setFightHistoryFowl,
+    pendingPermanentDelete,
+    setPendingPermanentDelete,
+    permanentDeleting,
+    setPermanentDeleting,
+    editingFowl,
+    setEditingFowl,
+    showLogoutModal,
+    setShowLogoutModal,
+    showForgotPasswordModal,
+    setShowForgotPasswordModal,
+    showPerFowlBreakdownModal,
+    setShowPerFowlBreakdownModal,
+    matchMediaViewer,
+    openMatchMediaViewer,
+    closeMatchMediaViewer,
     openMatchVideoPlayer,
     setImageViewerUrl,
-    shareTarget, setShareTarget,
+    shareTarget,
+    setShareTarget,
   };
 
   return <UIContext.Provider value={value}>{children}</UIContext.Provider>;

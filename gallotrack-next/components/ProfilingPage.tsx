@@ -1,5 +1,5 @@
 'use client';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import RegistryPageHeader from '@/components/registry/RegistryPageHeader';
 import { useFowl } from '@/lib/contexts/fowl-context';
 import { useUI } from '@/lib/contexts/ui-context';
@@ -12,10 +12,8 @@ import MatchLogsView from '@/components/match/MatchLogsView';
 import RegistryNav from '@/components/profiling/RegistryNav';
 
 import BreedsPage from '@/app/(dashboard)/breeds/page';
-import { useUrlTab } from '@/lib/hooks/use-url-tab';
 import { useBreedsView } from '@/lib/hooks/use-breeds-view';
 import { useOpenFowlProfile } from '@/lib/hooks/use-open-fowl-profile';
-import { REGISTRY_TABS } from '@/lib/nav-manifest';
 import { toastMessage } from '@/lib/toast-bus';
 import { SIRE_MATERIAL_MOVED_MESSAGE } from '@/lib/registry-labels';
 import { useT } from '@/lib/i18n';
@@ -138,45 +136,91 @@ export default function ProfilingPage() {
     }
   }, []);
 
-  // URL-driven sub-tab: ?tab=<REGISTRY_TABS>. Opening a shareable link with a
-  // valid tab applies it (clean navigations keep whatever navigate(page,
-  // subTab) already set); any later change is written back to the URL.
-  const [urlTab, setUrlTab, urlTabMeta] = useUrlTab<ProfilingSubTab>({
-    param: 'tab',
-    values: REGISTRY_TABS,
-    defaultValue: 'form',
-    aliases: {
-      'sire-material': 'offspring',
-      sireMaterial: 'offspring',
-    },
-  });
-  const prevUrlSyncTabRef = useRef(profilingSubTab);
-  const mountUrlAppliedRef = useRef(false);
-  useEffect(() => {
-    // Apply URL -> state only for shareable links at mount and for back/forward.
-    // User-driven changes (change === 'user') write the URL via the effect below;
-    // re-applying them here ping-pongs the two setters into an infinite
-    // update loop ("Maximum update depth exceeded") that unmounts the page.
-    if (urlTabMeta.change === 'popstate') {
-      if (urlTab !== profilingSubTab) setProfilingSubTab(urlTab);
-      return;
-    }
-    if (urlTabMeta.change === 'mount' && urlTabMeta.paramPresent && !mountUrlAppliedRef.current) {
-      // The mount read stays 'mount' until the user changes the tab, so guard
-      // it: otherwise a programmatic switch (save, cancel, return from Breeds)
-      // snaps back to whatever ?tab= the user landed on.
-      mountUrlAppliedRef.current = true;
-      if (urlTab !== profilingSubTab) setProfilingSubTab(urlTab);
-    }
-  }, [urlTab, urlTabMeta, profilingSubTab, setProfilingSubTab]);
-  useEffect(() => {
-    if (prevUrlSyncTabRef.current === profilingSubTab) return;
-    prevUrlSyncTabRef.current = profilingSubTab;
-    if (profilingSubTab === urlTab) return;
-    setUrlTab(profilingSubTab);
-  }, [profilingSubTab, urlTab, setUrlTab]);
+  const [listTab, setListTab] = useState<ProfilingSubTab>('males');
+  const [formOpen, setFormOpen] = useState(false);
+  const urlReadyRef = useRef(false);
 
-  const listTab =
+  const applyRegistryUrl = React.useCallback(() => {
+    const params = new URLSearchParams(window.location.search);
+    const legacyTab = params.get('tab');
+    let tab = legacyTab;
+    let view = params.get('view');
+    let needsReplace = false;
+
+    if (tab === 'form') {
+      view = 'register';
+      tab = 'cocks';
+      needsReplace = true;
+    } else if (tab === 'males') {
+      tab = 'cocks';
+      needsReplace = true;
+    } else if (tab === 'females') {
+      tab = 'hens';
+      needsReplace = true;
+    } else if (tab === 'matchForm') {
+      tab = 'logs';
+      needsReplace = true;
+    } else if (tab === 'sire-material' || tab === 'sireMaterial') {
+      tab = 'offspring';
+      needsReplace = true;
+    }
+
+    if (tab !== 'cocks' && tab !== 'hens' && tab !== 'offspring' && tab !== 'logs') {
+      tab = 'cocks';
+      needsReplace = true;
+    }
+
+    const nextListTab: ProfilingSubTab =
+      tab === 'hens'
+        ? 'females'
+        : tab === 'offspring'
+          ? 'offspring'
+          : tab === 'logs'
+            ? 'matchForm'
+            : 'males';
+    const nextFormOpen = view === 'register';
+    setListTab(nextListTab);
+    setFormOpen(nextFormOpen);
+    setProfilingSubTab(nextListTab);
+
+    if (needsReplace) {
+      params.set('tab', tab);
+      if (nextFormOpen) params.set('view', 'register');
+      else params.delete('view');
+      const qs = params.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}${qs ? `?${qs}` : ''}`);
+    } else if (nextFormOpen && params.get('view') !== 'register') {
+      params.set('view', 'register');
+      const qs = params.toString();
+      window.history.replaceState(null, '', `${window.location.pathname}?${qs}`);
+    }
+  }, [setProfilingSubTab]);
+
+  useEffect(() => {
+    applyRegistryUrl();
+    urlReadyRef.current = true;
+    const onPop = () => applyRegistryUrl();
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, [applyRegistryUrl]);
+
+  useEffect(() => {
+    if (!urlReadyRef.current) return;
+    if (profilingSubTab === 'form') {
+      setProfilingSubTab(listTab);
+      setFormOpen(true);
+      const params = new URLSearchParams(window.location.search);
+      params.set(
+        'tab',
+        listTab === 'females' ? 'hens' : listTab === 'matchForm' ? 'logs' : listTab,
+      );
+      params.set('view', 'register');
+      router.push(`${window.location.pathname}?${params.toString()}`, { scroll: false });
+    }
+  }, [profilingSubTab, listTab, setProfilingSubTab, router]);
+
+  const formViewActive = formOpen && !breedsViewOpen;
+  const currentListTab =
     profilingSubTab === 'males' ||
     profilingSubTab === 'females' ||
     profilingSubTab === 'archived' ||
@@ -185,9 +229,32 @@ export default function ProfilingPage() {
       ? profilingSubTab
       : null;
 
-  const formViewActive = profilingSubTab === 'form' && !breedsViewOpen;
-  const breedsFromForm =
-    Boolean(ui.breedFlow) || Boolean(ui.editingFowl) || profilingSubTab === 'form';
+  const registryUrlTab = (tab: ProfilingSubTab) =>
+    tab === 'females' ? 'hens' : tab === 'matchForm' ? 'logs' : tab === 'males' ? 'cocks' : tab;
+
+  const registryHref = (tab: ProfilingSubTab, form: boolean) => {
+    const params = new URLSearchParams(window.location.search);
+    params.set('tab', registryUrlTab(tab));
+    if (form) params.set('view', 'register');
+    else params.delete('view');
+    return `${window.location.pathname}?${params.toString()}`;
+  };
+
+  const openRegistration = () => {
+    const origin = listTab === 'form' ? 'males' : listTab;
+    setListTab(origin);
+    setFormOpen(true);
+    setProfilingSubTab(origin);
+    router.push(registryHref(origin, true), { scroll: false });
+  };
+
+  const closeRegistration = () => {
+    setFormOpen(false);
+    const origin = listTab === 'form' ? 'males' : listTab;
+    setProfilingSubTab(origin);
+    router.replace(registryHref(origin, false), { scroll: false });
+  };
+  const breedsFromForm = Boolean(ui.breedFlow) || Boolean(ui.editingFowl) || formViewActive;
   const breedsBackLabel = breedsFromForm
     ? t('registry.backToRegistration')
     : t('registry.backToRegistry');
@@ -213,7 +280,7 @@ export default function ProfilingPage() {
       return;
     }
     if (ui.editingFowl) saveEditDraft(ui.editingFowl.id);
-    else if (profilingSubTab === 'form') saveCreateDraft();
+    else if (formViewActive) saveCreateDraft();
     ui.setBreedFlow(null);
     openBreeds();
   };
@@ -243,25 +310,28 @@ export default function ProfilingPage() {
     clearCreateDraft();
     resetCreateForm();
     ui.setBreedFlow(null);
-    setProfilingSubTab('males');
+    closeRegistration();
   };
 
   const selectProfilingTab = (tab: ProfilingSubTab) => {
     if (breedsViewOpen) handleBackFromBreeds();
+    setFormOpen(false);
+    setListTab(tab);
     setProfilingSubTab(tab);
+    router.replace(registryHref(tab, false), { scroll: false });
   };
 
   return (
     <div className="space-y-5">
       <RegistryPageHeader
         onOpenBreeds={handleOpenBreedsHeader}
-        onRegister={() => selectProfilingTab('form')}
+        onRegister={openRegistration}
         registerActive={formViewActive}
       />
 
       <div className="relative z-10 -mt-2 px-1 sm:px-2">
         <RegistryNav
-          currentTab={formViewActive ? 'males' : profilingSubTab}
+          currentTab={formViewActive ? listTab : profilingSubTab}
           onSelectTab={selectProfilingTab}
           counts={{
             males: registryCounts.breedingMales,
@@ -272,7 +342,7 @@ export default function ProfilingPage() {
         />
       </div>
 
-      {!breedsViewOpen && profilingSubTab === 'form' && (
+      {!breedsViewOpen && formViewActive && (
         <EncodeForm
           fowls={fowls}
           registrationType={registrationType}
@@ -354,16 +424,16 @@ export default function ProfilingPage() {
         />
       )}
 
-      {!breedsViewOpen && listTab && (
+      {!breedsViewOpen && !formViewActive && currentListTab && (
         <FowlLists
-          tab={listTab}
+          tab={currentListTab}
           fowls={fowls}
           matchHistory={matchHistory}
           loading={loading}
           query={ui.registrySearch}
           setQuery={ui.setRegistrySearch}
-          sortKey={ui.registrySortBy[listTab] ?? 'identifier'}
-          onSortChange={(k) => ui.setRegistrySort(listTab, k)}
+          sortKey={ui.registrySortBy[currentListTab] ?? 'identifier'}
+          onSortChange={(k) => ui.setRegistrySort(currentListTab, k)}
           setProfilingSubTab={setProfilingSubTab}
           onGoToInventory={() => router.push('/catalog')}
           handleOpenEditModal={handleOpenEditModal}
@@ -374,7 +444,7 @@ export default function ProfilingPage() {
         />
       )}
 
-      {!breedsViewOpen && profilingSubTab === 'matchForm' && <MatchLogsView />}
+      {!breedsViewOpen && !formViewActive && profilingSubTab === 'matchForm' && <MatchLogsView />}
 
       {breedsViewOpen && (
         <BreedsPage
@@ -385,7 +455,6 @@ export default function ProfilingPage() {
           onBreedCreated={ui.breedFlow ? handleBreedCreated : undefined}
         />
       )}
-
     </div>
   );
 }
