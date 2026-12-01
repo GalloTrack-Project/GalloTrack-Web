@@ -31,6 +31,7 @@ import {
   Zap,
 } from 'lucide-react';
 import ChickenIcon from '@/components/ChickenIcon';
+import ChickenSilhouette from '@/components/ui/ChickenSilhouette';
 import ChickenPhoto from '@/components/ChickenPhoto';
 import DateRangePicker from '@/components/DateRangePicker';
 import MatchLogsTable from '@/components/match/MatchLogsTable';
@@ -484,7 +485,9 @@ export default function DashboardPage() {
           label={t('dashboard.registryCardLabel')}
           value={registryCounts.flockTotal}
           caption={`${registryCounts.total} ${t('domain.statusActive').toLowerCase()} · ${registryCounts.archived} ${t('domain.statusArchived').toLowerCase()} · ${registryCounts.deceased} ${t('domain.statusDeceased').toLowerCase()}`}
-          watermark={<ChickenIcon className="h-28 w-28" />}
+          watermark={
+            <ChickenSilhouette className="text-brand-red dark:text-brand-gold h-28 w-28" />
+          }
           onClick={() => navigate('profiling', 'males')}
         />
         <KpiCard
@@ -876,7 +879,7 @@ function KpiCard({
     >
       <span
         aria-hidden="true"
-        className={`${DASHBOARD_KPI_CAPTION} pointer-events-none absolute -right-3 -bottom-4 opacity-[0.06]`}
+        className={`${DASHBOARD_KPI_CAPTION} pointer-events-none absolute -right-3 -bottom-4 hidden opacity-[0.1] min-[380px]:block dark:opacity-[0.08]`}
       >
         {watermark}
       </span>
