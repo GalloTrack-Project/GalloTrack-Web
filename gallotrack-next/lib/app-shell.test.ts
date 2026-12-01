@@ -22,11 +22,12 @@ describe('shared shell alignment', () => {
   it('renders the breadcrumb and visible header utilities, with a mobile overflow menu fallback', () => {
     const layout = read('app/(dashboard)/layout.tsx');
     expect(layout).toContain("t('header.portal')");
-    expect(layout).toContain('CompactLanguageSwitcher');
+    expect(layout).toContain('GlobalSearch');
     expect(layout).toContain('NotificationBell');
-    expect(layout).toContain("t('header.settings')");
-    expect(layout).toContain("t('header.toggleTheme')");
-    expect(layout).toContain('hidden items-center gap-1.5 md:flex');
+    expect(layout).toContain('UserMenu');
+    expect(layout).not.toContain('CompactLanguageSwitcher');
+    expect(layout).not.toContain("t('header.settings')");
+    expect(layout).not.toContain("t('header.toggleTheme')");
   });
 
   it('shows the capstone badge, version, connection state, and offline warning in the sidebar', () => {
