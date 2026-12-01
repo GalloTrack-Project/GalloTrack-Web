@@ -25,15 +25,28 @@ describe('RegistryPageHeader', () => {
     expect(onRegister).toHaveBeenCalledTimes(1);
   });
 
-  it('shows the back affordance and keeps Register Chicken active on the form', () => {
+  it('shows the dedicated Register header without list actions', () => {
+    const onBack = vi.fn();
     const { container } = render(
-      <RegistryPageHeader onOpenBreeds={vi.fn()} onRegister={vi.fn()} registerActive />,
+      <RegistryPageHeader
+        onOpenBreeds={vi.fn()}
+        onRegister={vi.fn()}
+        onBackToRegistry={onBack}
+        registerActive
+      />,
     );
 
-    expect(screen.getByRole('button', { name: /Breeds/i })).toBeInTheDocument();
-    expect(container.querySelector('.lucide-arrow-left')).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /Register Chicken/i }).className).toContain(
-      'ring-brand-gold/60',
+    expect(screen.queryByRole('button', { name: /Breeds/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('button', { name: /^Register chicken$/i }),
+    ).not.toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Register chicken' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Chicken Registry' })).toHaveAttribute(
+      'href',
+      '/profiling?tab=cocks',
     );
+    fireEvent.click(screen.getByRole('button', { name: 'Back to registry' }));
+    expect(onBack).toHaveBeenCalled();
+    expect(container.querySelector('.lucide-arrow-left')).toBeInTheDocument();
   });
 });

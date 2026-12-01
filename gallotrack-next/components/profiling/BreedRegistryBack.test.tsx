@@ -120,6 +120,24 @@ describe('Breed Registry back navigation', () => {
     expect(new URLSearchParams(window.location.search).get('view')).toBe('register');
   });
 
+  it('presents a dedicated Register page without list tabs or list actions', async () => {
+    window.history.replaceState({}, '', '/profiling?view=register');
+    renderPage();
+    expect(await screen.findByRole('heading', { name: 'Register chicken' })).toBeInTheDocument();
+    expect(screen.queryByRole('tab', { name: /Cocks/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Register chicken' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Breeds' })).not.toBeInTheDocument();
+    expect(document.title).toBe('Register chicken - GalloTrack');
+
+    const name = await screen.findByLabelText('Identifier Name');
+    fireEvent.change(name, { target: { value: 'Dirty Bird' } });
+    const confirm = vi.spyOn(window, 'confirm').mockReturnValue(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Back to registry' }));
+    expect(confirm).toHaveBeenCalledWith('Discard changes?');
+    expect(screen.getByLabelText('Identifier Name')).toHaveValue('Dirty Bird');
+    confirm.mockRestore();
+  });
+
   it('returns to the list when browser Back removes view=register', async () => {
     window.history.replaceState({}, '', '/profiling?view=register');
     renderPage();
