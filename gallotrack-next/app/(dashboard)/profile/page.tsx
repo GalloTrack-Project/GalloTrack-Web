@@ -1,14 +1,28 @@
 'use client'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import Cropper, { type Area, type Point } from 'react-easy-crop'
+import { Camera, Save, User, X, ZoomIn, ZoomOut } from 'lucide-react'
 import { supabase } from '@/lib/registry'
-import { ZoomIn, ZoomOut } from 'lucide-react'
-import { Modal } from '@/components/ui'
+import { Badge, Button, Input, Modal } from '@/components/ui'
+import PageBanner from '@/components/layout/PageBanner'
+import { formatDate, useT } from '@/lib/i18n'
+
+function initialsFor(name: string): string {
+  const parts = name.trim().split(/\s+/).filter(Boolean)
+  if (parts.length === 0) return '?'
+  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase()
+  const first = Array.from(parts[0])[0] ?? ''
+  const last = Array.from(parts[parts.length - 1])[0] ?? ''
+  return `${first}${last}`.toUpperCase() || '?'
+}
 
 export default function ProfilePage() {
+  const { t, language } = useT()
   const [fullName, setFullName] = useState('')
   const [phoneNumber, setPhoneNumber] = useState('')
   const [avatarUrl, setAvatarUrl] = useState('')
+  const [email, setEmail] = useState('')
+  const [updatedAt, setUpdatedAt] = useState('')
   const [loading, setLoading] = useState(false)
   const [savedSuccess, setSavedSuccess] = useState(false)
   const [saveError, setSaveError] = useState('')
@@ -27,6 +41,7 @@ export default function ProfilePage() {
       if (typeof window !== 'undefined') {
         const { data: { user } } = await supabase.auth.getUser()
         if (user) {
+          setEmail(user.email ?? '')
           const { data: profile } = await supabase
             .from('profiles')
             .select('*')
@@ -39,13 +54,14 @@ export default function ProfilePage() {
               return raw ? JSON.parse(raw) : {}
             } catch { return {} }
           })()
-            
+
           if (profile) {
             setFullName(storedPrefs.full_name || profile.full_name || '')
             setPhoneNumber(storedPrefs.contact_number || profile.phone_number || '')
             setAvatarUrl(profile.avatar_url || '')
             setIsAdmin(profile.is_admin === true || profile.role === 'admin')
             setFarmName(storedPrefs.farm_name || profile.farm_name || '')
+            setUpdatedAt(typeof profile.updated_at === 'string' ? profile.updated_at : '')
           }
         }
       }
@@ -106,12 +122,13 @@ export default function ProfilePage() {
           }
           window.dispatchEvent(new Event('admin-profile-update'))
         }
+        setUpdatedAt(new Date().toISOString())
         setSavedSuccess(true)
         setTimeout(() => setSavedSuccess(false), 4000)
       }
     } catch (err) {
       console.error(err)
-      setSaveError(err instanceof Error ? err.message : 'Failed to save profile. Please try again.')
+      setSaveError(err instanceof Error ? err.message : t('profile.saveFailed'))
     } finally {
       setLoading(false)
     }
@@ -125,7 +142,7 @@ export default function ProfilePage() {
     const file = e.target.files?.[0]
     if (!file) return
     if (!file.type.startsWith('image/')) {
-      setCropError('Please select a valid image file (JPG, PNG, WebP).')
+      setCropError(t('profile.invalidImage'))
       return
     }
     e.target.value = ''
@@ -236,159 +253,258 @@ export default function ProfilePage() {
         window.dispatchEvent(new Event('admin-profile-update'))
       }
 
+      setUpdatedAt(new Date().toISOString())
       closeCropper()
     } catch (err) {
       console.error(err)
-      const message = err instanceof Error ? err.message : 'Failed to upload cropped image. Please try again.'
-      setCropError(message)
+      setCropError(err instanceof Error ? err.message : t('profile.photoUploadFailed'))
     } finally {
       setCropping(false)
     }
   }
 
+  const displayName = fullName.trim() || t('profile.nameFallback')
+  const initials = initialsFor(fullName)
+  const roleLabel = isAdmin ? t('profile.roleAdmin') : t('profile.roleOwner')
+  const hasSummaryDetails = Boolean(farmName.trim() || phoneNumber.trim() || updatedAt)
+  const fieldClass =
+    '!border-input-border bg-background text-foreground placeholder:text-muted-foreground focus-visible:border-brand focus-visible:ring-focus-ring focus-visible:ring-offset-card min-h-11 text-sm font-semibold transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none'
+
   return (
-    <div className="max-w-5xl mx-auto space-y-6 animate-fadeIn text-card-foreground">
-      {/* HEADER SECTION */}
-      <div className="antigravity-hover bg-card p-6 sm:p-7 rounded-lg border border-border shadow-sm flex flex-col sm:flex-row justify-between sm:items-center gap-4">
-        <div>
-          <h1 className="text-xl md:text-2xl font-black tracking-tight">Profile Management</h1>
-          <p className="text-sm text-muted-foreground font-semibold mt-0.5">Manage administrative credentials and personnel identity access layers</p>
-        </div>
-        <span className="antigravity-badge text-xs font-mono font-black text-emerald-700 bg-emerald-50 px-3 py-1.5 rounded-full border border-emerald-200/60 uppercase self-start sm:self-auto shadow-sm flex items-center gap-1.5 dark:text-emerald-400 dark:bg-emerald-950 dark:border-emerald-800">
-          <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
-          Frame Authenticated
-        </span>
-      </div>
+    <div className="animate-fadeIn text-card-foreground mx-auto min-w-0 max-w-5xl space-y-6">
+      <PageBanner
+        icon={User}
+        title={t('profile.title')}
+        subtitle={t('profile.subtitle')}
+        compact
+      />
 
       {savedSuccess && (
-        <div className="bg-emerald-50/90 border border-emerald-200 text-emerald-800 p-4 rounded-lg text-sm font-bold flex items-center justify-between shadow-sm animate-fadeIn dark:bg-emerald-950/90 dark:border-emerald-800 dark:text-emerald-300">
-          <div className="flex items-center space-x-2">
-            <span className="w-6 h-6 bg-emerald-200 rounded-full flex items-center justify-center text-emerald-700 text-sm font-black dark:bg-emerald-800 dark:text-emerald-300">✓</span>
-            <span>GalloTrack System Notice: Administrative identity credentials updated successfully.</span>
-          </div>
-          <span className="text-xs text-success font-mono font-black dark:text-emerald-400">D4 CLUSTER SYNC</span>
+        <div
+          role="status"
+          className="border-success/30 bg-success/10 text-success flex items-start justify-between gap-3 rounded-lg border p-4 text-sm font-semibold shadow-sm"
+        >
+          <p className="min-w-0 break-words">{t('profile.saved')}</p>
+          <button
+            type="button"
+            onClick={() => setSavedSuccess(false)}
+            aria-label={t('profile.dismissNotice')}
+            className="hover:bg-success/10 focus-visible:ring-focus-ring focus-visible:ring-offset-card flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       )}
 
       {saveError && (
-        <div className="bg-rose-50/90 border border-rose-200 text-rose-800 p-4 rounded-lg text-sm font-bold flex items-center justify-between shadow-sm animate-fadeIn dark:bg-rose-950/90 dark:border-rose-800 dark:text-rose-300">
-          <div className="flex items-center space-x-2">
-            <span className="w-6 h-6 bg-rose-200 rounded-full flex items-center justify-center text-rose-700 text-sm font-black dark:bg-rose-800 dark:text-rose-300">✕</span>
-            <span>{saveError}</span>
-          </div>
-          <button onClick={() => setSaveError('')} className="text-danger hover:text-rose-800 font-bold cursor-pointer dark:text-rose-400">✕</button>
+        <div
+          role="alert"
+          className="border-danger/30 bg-danger/10 text-danger flex items-start justify-between gap-3 rounded-lg border p-4 text-sm font-semibold shadow-sm"
+        >
+          <p className="min-w-0 break-words">{saveError}</p>
+          <button
+            type="button"
+            onClick={() => setSaveError('')}
+            aria-label={t('profile.dismissNotice')}
+            className="hover:bg-danger/10 focus-visible:ring-focus-ring focus-visible:ring-offset-card flex h-11 w-11 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+          >
+            <X className="h-4 w-4" aria-hidden="true" />
+          </button>
         </div>
       )}
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        {/* ADMINISTRATIVE DETAILS BADGE */}
-        <div className="antigravity-card bg-card p-7 rounded-lg border border-border shadow-sm space-y-5 md:col-span-1 flex flex-col items-center text-center">
-          <div className="antigravity-avatar relative group cursor-pointer select-none" onClick={triggerFileInput}>
-            {avatarUrl ? (
-              <img 
-                src={avatarUrl} 
-                alt="Profile Avatar" 
-                className="w-24 h-24 rounded-lg object-cover shadow-lg shadow-emerald-900/15 border border-border transition-all duration-200 group-hover:scale-[1.03] group-hover:shadow-emerald-900/25"
-              />
-            ) : (
-              <div className="w-24 h-24 bg-gradient-to-br from-teal-700 to-emerald-800 text-white rounded-lg flex items-center justify-center text-4xl font-black shadow-lg shadow-emerald-900/15 border border-white/10 transition-all duration-200 group-hover:scale-[1.03]">
-                <svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-              </div>
-            )}
-            <div className="absolute inset-0 bg-black/50 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-200 flex flex-col items-center justify-center text-white text-xs font-bold gap-1">
-              <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-              <span>Change Photo</span>
-            </div>
-            <input type="file" ref={fileInputRef} onChange={onFileSelected} accept="image/*" className="hidden" />
-          </div>
-          <div className="space-y-1.5">
-            <h2 className="text-lg font-extrabold">{fullName}</h2>
-            <span className={`antigravity-badge text-xs font-mono font-black px-3 py-1 rounded-full border inline-block uppercase tracking-wider ${
-              isAdmin ? 'text-amber-700 bg-amber-50 border-amber-200/60 dark:text-amber-400 dark:bg-amber-950 dark:border-amber-800' : 'text-sky-700 bg-sky-50 border-sky-200/60 dark:text-sky-400 dark:bg-sky-950 dark:border-sky-800'
-            }`}>
-              {isAdmin ? 'Admin' : 'Farm Owner'}
-            </span>
-          </div>
-          <button
-            type="button"
-            onClick={triggerFileInput}
-            className="group w-full flex items-center justify-center gap-2 bg-teal-700 hover:bg-teal-800 active:scale-[0.99] text-white text-xs font-black py-2.5 rounded-md transition-all duration-200 cursor-pointer shadow-sm"
-          >
-            <svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
-            Change Profile Picture
-          </button>
-          <div className="w-full border-t border-border pt-4 space-y-2.5 text-xs text-muted-foreground font-mono">
-            <div className="flex items-center justify-between px-1">
-              <span className="text-muted-foreground font-bold tracking-wide">HUB LOCATION</span>
-              <span className="font-black">{farmName || 'Not Set'}</span>
-            </div>
-            <div className="flex items-center justify-between px-1">
-              <span className="text-muted-foreground font-bold tracking-wide">ROLE</span>
-              <span className="font-black">{isAdmin ? 'Admin' : 'Farm Owner'}</span>
-            </div>
-            <div className="flex items-center justify-between px-1">
-              <span className="text-muted-foreground font-bold tracking-wide">GLOBAL ACCESS</span>
-              <span className="text-success font-black flex items-center gap-1 dark:text-emerald-400">
-                <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full"></span>
-                VERIFIED
-              </span>
-            </div>
-          </div>
-        </div>
-
-        {/* INPUT IDENTITY FORM */}
-        <form onSubmit={handleUpdateProfile} className="antigravity-hover bg-card p-7 rounded-lg border border-border shadow-sm space-y-6 md:col-span-2">
-          <div className="flex justify-between items-center border-b border-border pb-4">
-            <h3 className="text-sm font-black text-teal uppercase tracking-widest flex items-center gap-2 dark:text-teal">
-              <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10"/></svg>
-              Administrative Identity Credentials
-            </h3>
-            <span className="text-xs font-mono text-muted-foreground font-semibold tracking-wide">SECURE FORM</span>
-          </div>
-          
-          <div className="space-y-5">
-            <div>
-              <label className="block text-xs font-black text-muted-foreground uppercase mb-2 tracking-widest" htmlFor="full-account-name">Full Account Name</label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                </span>
-                <input type="text" value={fullName} onChange={(e) => setFullName(e.target.value)} className="w-full pl-10 pr-3.5 py-3 border border-border rounded-md text-sm bg-muted/50 focus:bg-background focus:border-teal-500 focus:ring-4 focus:ring-teal-100 dark:focus:ring-teal-900 transition-all font-semibold" required id="full-account-name" />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-black text-muted-foreground uppercase mb-2 tracking-widest" htmlFor="contact-communication-number">Contact Communication Number</label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
-                </span>
-                <input type="text" value={phoneNumber} onChange={(e) => setPhoneNumber(e.target.value)} className="w-full pl-10 pr-3.5 py-3 border border-border rounded-md text-sm bg-muted/50 focus:bg-background focus:border-teal-500 focus:ring-4 focus:ring-teal-100 dark:focus:ring-teal-900 transition-all font-semibold" required id="contact-communication-number" />
-              </div>
-            </div>
-            <div>
-              <label className="block text-xs font-black text-muted-foreground uppercase mb-2 tracking-widest" htmlFor="farm-hub-name">Hub / Farm Name</label>
-              <div className="relative">
-                <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted-foreground pointer-events-none">
-                  <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-6h6v6"/></svg>
-                </span>
-                <input type="text" value={farmName} onChange={(e) => setFarmName(e.target.value)} maxLength={80} placeholder="e.g. ISUFST DINGLE HUB" className="w-full pl-10 pr-3.5 py-3 border border-border rounded-md text-sm bg-muted/50 focus:bg-background focus:border-teal-500 focus:ring-4 focus:ring-teal-100 dark:focus:ring-teal-900 transition-all font-semibold" id="farm-hub-name" />
-              </div>
-            </div>
-          </div>
-
-          <div className="pt-1">
-            <button
-              type="submit"
-              disabled={loading}
-              className="group relative w-full bg-gradient-to-br from-teal-700 to-teal-800 hover:from-teal-600 hover:to-teal-700 active:scale-[0.99] text-white font-black py-3.5 px-4 rounded-md text-sm shadow-lg shadow-teal-900/25 transition-all duration-200 cursor-pointer disabled:opacity-50 tracking-wider uppercase flex items-center justify-center gap-3 overflow-hidden"
+      <div
+        data-testid="profile-layout"
+        className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[340px_minmax(0,1fr)] lg:items-start"
+      >
+        <section className="bg-card border-border min-w-0 space-y-5 rounded-lg border p-5 shadow-sm sm:p-6">
+          <div className="flex flex-col items-center gap-4 text-center">
+            <div
+              data-testid="profile-avatar"
+              aria-hidden="true"
+              className="border-border bg-accent-soft text-primary flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-full border text-3xl font-black shadow-sm"
             >
-              <div className="absolute inset-0 bg-white/5 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-              {loading && <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></span>}
-              <span className="relative tracking-widest">{loading ? 'Saving...' : 'Save Changes'}</span>
-              {!loading && (
-                <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" className="relative group-hover:translate-x-0.5 transition-transform"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+              {avatarUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={avatarUrl} alt="" className="h-full w-full object-cover" />
+              ) : (
+                <span>{initials}</span>
               )}
-            </button>
+            </div>
+
+            <div className="min-w-0 space-y-2">
+              <h2 className="text-foreground text-lg font-extrabold break-words">
+                {displayName}
+              </h2>
+              <Badge variant={isAdmin ? 'warning' : 'neutral'} size="sm">
+                {roleLabel}
+              </Badge>
+            </div>
+
+            <Button
+              type="button"
+              variant="primary"
+              onClick={triggerFileInput}
+              className="focus-visible:ring-focus-ring focus-visible:ring-offset-card min-h-11 w-full focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              <Camera className="h-4 w-4" aria-hidden="true" />
+              {t('profile.changePhoto')}
+            </Button>
+            <input
+              type="file"
+              ref={fileInputRef}
+              onChange={onFileSelected}
+              accept="image/*"
+              className="hidden"
+            />
+          </div>
+
+          {hasSummaryDetails && (
+            <dl className="border-border w-full min-w-0 space-y-3 border-t pt-4 text-sm">
+              {farmName.trim() && (
+                <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
+                  <dt className="text-muted-foreground text-xs font-black tracking-widest uppercase">
+                    {t('profile.farmLabel')}
+                  </dt>
+                  <dd className="text-foreground min-w-0 text-right font-semibold break-words">
+                    {farmName.trim()}
+                  </dd>
+                </div>
+              )}
+              {phoneNumber.trim() && (
+                <div className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3">
+                  <dt className="text-muted-foreground text-xs font-black tracking-widest uppercase">
+                    {t('profile.phoneLabel')}
+                  </dt>
+                  <dd className="text-foreground min-w-0 text-right font-semibold break-words">
+                    {phoneNumber.trim()}
+                  </dd>
+                </div>
+              )}
+              {updatedAt && (
+                <div
+                  data-testid="profile-last-updated"
+                  className="grid min-w-0 grid-cols-[auto_minmax(0,1fr)] items-start gap-3"
+                >
+                  <dt className="text-muted-foreground text-xs font-black tracking-widest uppercase">
+                    {t('profile.lastUpdated')}
+                  </dt>
+                  <dd className="text-foreground min-w-0 text-right font-semibold break-words">
+                    {formatDate(updatedAt, language, {
+                      year: 'numeric',
+                      month: 'short',
+                      day: 'numeric',
+                    })}
+                  </dd>
+                </div>
+              )}
+            </dl>
+          )}
+        </section>
+
+        <form
+          onSubmit={handleUpdateProfile}
+          className="bg-card border-border min-w-0 space-y-6 rounded-lg border p-5 shadow-sm sm:p-6"
+        >
+          <div className="border-border min-w-0 border-b pb-4">
+            <h2 className="text-foreground text-lg font-extrabold tracking-tight">
+              {t('profile.accountInfo')}
+            </h2>
+            <p className="text-muted-foreground mt-1 text-sm font-semibold break-words">
+              {t('profile.accountInfoDescription')}
+            </p>
+          </div>
+
+          <div className="min-w-0 space-y-5">
+            <div className="min-w-0 space-y-1.5">
+              <label
+                htmlFor="profile-email"
+                className="text-foreground block text-sm font-semibold"
+              >
+                {t('profile.emailLabel')}
+              </label>
+              <Input
+                id="profile-email"
+                type="email"
+                value={email}
+                readOnly
+                aria-describedby="profile-email-helper"
+                className="!border-input-border !bg-muted !text-muted-foreground focus-visible:border-brand focus-visible:ring-focus-ring focus-visible:ring-offset-card min-h-11 text-sm font-semibold focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+              />
+              <p
+                id="profile-email-helper"
+                className="text-muted-foreground text-xs font-semibold leading-relaxed break-words"
+              >
+                {t('profile.emailHelper')}
+              </p>
+            </div>
+
+            <div className="min-w-0 space-y-1.5">
+              <label
+                htmlFor="full-account-name"
+                className="text-foreground block text-sm font-semibold"
+              >
+                {t('profile.fullNameLabel')}
+              </label>
+              <Input
+                id="full-account-name"
+                type="text"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                autoComplete="name"
+                required
+                className={fieldClass}
+              />
+            </div>
+
+            <div className="min-w-0 space-y-1.5">
+              <label
+                htmlFor="contact-communication-number"
+                className="text-foreground block text-sm font-semibold"
+              >
+                {t('profile.phoneFieldLabel')}
+              </label>
+              <Input
+                id="contact-communication-number"
+                type="text"
+                value={phoneNumber}
+                onChange={(e) => setPhoneNumber(e.target.value)}
+                autoComplete="tel"
+                required
+                className={fieldClass}
+              />
+            </div>
+
+            <div className="min-w-0 space-y-1.5">
+              <label
+                htmlFor="farm-hub-name"
+                className="text-foreground block text-sm font-semibold"
+              >
+                {t('profile.farmNameLabel')}
+              </label>
+              <Input
+                id="farm-hub-name"
+                type="text"
+                value={farmName}
+                onChange={(e) => setFarmName(e.target.value)}
+                maxLength={80}
+                placeholder={t('profile.farmNamePlaceholder')}
+                autoComplete="organization"
+                className={fieldClass}
+              />
+            </div>
+          </div>
+
+          <div className="border-border flex flex-col gap-3 border-t pt-5 sm:flex-row sm:items-center sm:justify-end">
+            <Button
+              type="submit"
+              variant="primary"
+              loading={loading}
+              className="focus-visible:ring-focus-ring focus-visible:ring-offset-card min-h-11 w-full sm:w-auto sm:min-w-48 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              {!loading && <Save className="h-4 w-4" aria-hidden="true" />}
+              {loading ? t('common.saving') : t('profile.saveChanges')}
+            </Button>
           </div>
         </form>
       </div>
@@ -398,49 +514,60 @@ export default function ProfilePage() {
         <Modal
           open
           onClose={closeCropper}
-          title="Crop Profile Picture"
-          description="Drag to pan, use the slider to zoom, then save"
+          title={t('profile.cropTitle')}
+          description={t('profile.cropDescription')}
           className="max-w-lg"
         >
-            <div className="relative w-full h-72 bg-slate-900 rounded-md overflow-hidden">
-              <Cropper
-                image={imageSrc}
-                crop={crop}
-                zoom={zoom}
-                aspect={1}
-                cropShape="round"
-                showGrid={false}
-                onCropChange={setCrop}
-                onZoomChange={setZoom}
-                onCropComplete={onCropComplete}
-              />
-            </div>
+          <div className="bg-foreground relative h-72 w-full overflow-hidden rounded-md">
+            <Cropper
+              image={imageSrc}
+              crop={crop}
+              zoom={zoom}
+              aspect={1}
+              cropShape="round"
+              showGrid={false}
+              onCropChange={setCrop}
+              onZoomChange={setZoom}
+              onCropComplete={onCropComplete}
+            />
+          </div>
 
-            <div className="flex items-center space-x-3 px-1">
-              <ZoomIn size={18} className="text-muted-foreground" />
-              <input
-                type="range"
-                min={1}
-                max={3}
-                step={0.01}
-                value={zoom}
-                onChange={(e) => setZoom(Number(e.target.value))}
-                className="w-full accent-teal-600 cursor-pointer"
-              />
-              <ZoomOut size={18} className="text-muted-foreground" />
-            </div>
+          <div className="flex items-center space-x-3 px-1">
+            <ZoomIn size={18} className="text-muted-foreground" aria-hidden="true" />
+            <input
+              type="range"
+              min={1}
+              max={3}
+              step={0.01}
+              value={zoom}
+              aria-label={t('profile.zoomLabel')}
+              onChange={(e) => setZoom(Number(e.target.value))}
+              className="accent-brand min-h-11 w-full cursor-pointer"
+            />
+            <ZoomOut size={18} className="text-muted-foreground" aria-hidden="true" />
+          </div>
 
-            {cropError && <p className="text-sm font-bold text-danger text-center">{cropError}</p>}
+          {cropError && <p role="alert" className="text-danger text-center text-sm font-bold">{cropError}</p>}
 
-            <div className="flex space-x-3">
-              <button type="button" onClick={closeCropper} className="flex-1 bg-muted hover:bg-muted/80 text-foreground font-black py-3 rounded-md text-sm uppercase tracking-wider transition-all cursor-pointer">
-                Cancel
-              </button>
-              <button type="button" onClick={saveCroppedImage} disabled={cropping} className="flex-1 bg-teal-700 hover:bg-teal-800 text-white font-black py-3 rounded-md text-sm uppercase tracking-wider transition-all cursor-pointer flex items-center justify-center space-x-2 shadow-md disabled:opacity-50">
-                {cropping && <span className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin"></span>}
-                <span>{cropping ? 'Uploading...' : 'Crop & Save'}</span>
-              </button>
-            </div>
+          <div className="flex flex-col gap-3 sm:flex-row">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={closeCropper}
+              className="focus-visible:ring-focus-ring focus-visible:ring-offset-card min-h-11 flex-1 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              {t('common.cancel')}
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              onClick={saveCroppedImage}
+              loading={cropping}
+              className="focus-visible:ring-focus-ring focus-visible:ring-offset-card min-h-11 flex-1 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
+            >
+              {cropping ? t('profile.uploading') : t('profile.cropSave')}
+            </Button>
+          </div>
         </Modal>
       )}
     </div>

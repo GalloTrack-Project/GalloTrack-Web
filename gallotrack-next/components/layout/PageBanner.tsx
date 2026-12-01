@@ -14,6 +14,8 @@ export interface PageBannerProps {
   headingLevel?: 'h1' | 'h2';
   /** Brand red tile by default on inventory; soft keeps older pages unchanged. */
   iconTone?: 'soft' | 'brand';
+  /** Tighter padding and type scale for account-style pages. */
+  compact?: boolean;
   /** Optional page controls rendered inside the banner, below the heading. */
   children?: ReactNode;
   className?: string;
@@ -26,6 +28,7 @@ export default function PageBanner({
   imageSrc,
   headingLevel = 'h1',
   iconTone = 'soft',
+  compact = false,
   children,
   className,
 }: PageBannerProps) {
@@ -55,23 +58,39 @@ export default function PageBanner({
         </div>
       )}
 
-      <div className="flex min-w-0 items-center gap-4 px-4 py-5 sm:px-6 sm:py-6">
+      <div
+        className={cn(
+          'flex min-w-0 items-center gap-4',
+          compact ? 'px-4 py-4 sm:px-5' : 'px-4 py-5 sm:px-6 sm:py-6',
+        )}
+      >
         <span
           aria-hidden="true"
           className={cn(
-            'flex h-14 w-14 shrink-0 items-center justify-center rounded-full ring-1 sm:h-16 sm:w-16',
+            'flex shrink-0 items-center justify-center rounded-full ring-1',
+            compact ? 'h-11 w-11' : 'h-14 w-14 sm:h-16 sm:w-16',
             iconTone === 'brand'
               ? 'bg-brand text-brand-foreground ring-brand-strong/30 shadow-sm'
               : 'bg-accent-soft text-primary ring-primary/15',
           )}
         >
-          <Icon className="h-7 w-7 sm:h-8 sm:w-8" />
+          <Icon className={compact ? 'h-5 w-5' : 'h-7 w-7 sm:h-8 sm:w-8'} />
         </span>
         <div className="min-w-0">
-          <Heading className="text-foreground text-2xl leading-tight font-black tracking-tight break-words sm:text-3xl">
+          <Heading
+            className={cn(
+              'text-foreground leading-tight font-black tracking-tight break-words',
+              compact ? 'text-xl sm:text-2xl' : 'text-2xl sm:text-3xl',
+            )}
+          >
             {title}
           </Heading>
-          <p className="text-muted-foreground mt-1.5 max-w-2xl text-sm leading-relaxed font-semibold break-words sm:text-base">
+          <p
+            className={cn(
+              'text-muted-foreground max-w-2xl leading-relaxed font-semibold break-words',
+              compact ? 'mt-1 text-sm' : 'mt-1.5 text-sm sm:text-base',
+            )}
+          >
             {subtitle}
           </p>
         </div>

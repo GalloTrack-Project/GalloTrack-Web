@@ -1209,6 +1209,38 @@ export const tl: AppTranslations = {
     closeDetails: 'Isara ang detalye ng lineage',
     detailsAria: 'Detalye ng lineage',
   },
+  profile: {
+    title: 'Pamamahala ng Profile',
+    subtitle:
+      'Pamahalaan ang mga detalye ng account, impormasyon sa pakikipag-ugnayan, at profile ng bukid.',
+    roleAdmin: 'Admin',
+    roleOwner: 'May-ari ng Bukid',
+    nameFallback: 'Account na walang pangalan',
+    changePhoto: 'Palitan ang larawan',
+    farmLabel: 'Bukid',
+    phoneLabel: 'Telepono',
+    lastUpdated: 'Huling na-update',
+    accountInfo: 'Impormasyon ng Account',
+    accountInfoDescription: 'I-update ang mga detalyeng naka-link sa iyong GalloTrack account.',
+    emailLabel: 'Email address',
+    emailHelper: 'Ito ang iyong sign-in email at hindi ito maaaring palitan dito',
+    fullNameLabel: 'Buong pangalan',
+    phoneFieldLabel: 'Numero ng telepono',
+    farmNameLabel: 'Pangalan ng bukid',
+    farmNamePlaceholder: 'hal. San Pedro Breeding Farm',
+    saveChanges: 'I-save ang mga pagbabago',
+    saved: 'Matagumpay na na-update ang profile.',
+    saveFailed: 'Hindi na-save ang profile. Pakisubukan muli.',
+    photoUploadFailed: 'Hindi na-upload ang na-crop na larawan. Pakisubukan muli.',
+    invalidImage: 'Mangyaring pumili ng valid na image file (JPG, PNG, WebP).',
+    cropTitle: 'I-crop ang larawan ng profile',
+    cropDescription:
+      'I-drag para ilipat, gamitin ang slider para mag-zoom, pagkatapos ay i-save.',
+    cropSave: 'I-crop at i-save',
+    uploading: 'Ina-upload...',
+    zoomLabel: 'Zoom',
+    dismissNotice: 'Isara ang abiso',
+  },
 };
 
 
