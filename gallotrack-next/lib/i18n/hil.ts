@@ -405,6 +405,8 @@ export const hil: AppTranslations = {
     cancelButton: 'Kanselahon',
     cancelRegistration: 'Kanselahon ang pagparehistro',
     viewRegistryBtn: 'Tan-awon ang Listahan',
+    registerSubtitle: 'Magdugang bag-o nga pispis ukon magrekord sang offspring',
+    discardChangesPrompt: 'Isalikway ang mga pagbag-o?',
     registerChickenBtn: 'Magrehistro sang manok',
     tabMales: 'Cocks',
     tabMalesShort: 'Cocks',

@@ -410,6 +410,8 @@ export const en = {
     cancelButton: 'Cancel',
     cancelRegistration: 'Cancel registration',
     viewRegistryBtn: 'View Registry',
+    registerSubtitle: 'Add a new bird or record an offspring',
+    discardChangesPrompt: 'Discard changes?',
     registerChickenBtn: 'Register chicken',
     tabMales: 'Cocks',
     tabMalesShort: 'Cocks',

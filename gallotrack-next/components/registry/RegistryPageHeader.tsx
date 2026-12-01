@@ -1,5 +1,6 @@
 'use client';
 
+import Link from 'next/link';
 import { ArrowLeft, Dna, Plus } from 'lucide-react';
 import ChickenIcon from '@/components/ChickenIcon';
 import RoosterHeadSilhouette from '@/components/about/RoosterHeadSilhouette';
@@ -8,13 +9,48 @@ import { useT } from '@/lib/i18n';
 export default function RegistryPageHeader({
   onOpenBreeds,
   onRegister,
+  onBackToRegistry,
   registerActive,
 }: {
   onOpenBreeds: () => void;
   onRegister: () => void;
+  onBackToRegistry?: () => void;
   registerActive: boolean;
 }) {
   const t = useT();
+
+  if (registerActive) {
+    return (
+      <section className="border-primary/20 bg-card relative overflow-hidden rounded-[24px] border px-5 py-6 shadow-lg shadow-primary/5 sm:px-7">
+        <div aria-hidden="true" className="bg-brand-red absolute inset-x-0 top-0 h-1.5" />
+        <nav aria-label={t('registry.title')} className="text-muted-foreground mb-3 text-xs font-bold">
+          <Link href="/profiling?tab=cocks" className="hover:text-foreground underline-offset-2 hover:underline">
+            {t('registry.title')}
+          </Link>
+          <span aria-hidden="true" className="mx-2">/</span>
+          <span className="text-foreground">{t('registry.registerChickenBtn')}</span>
+        </nav>
+        <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="text-foreground text-[clamp(1.65rem,3vw,2.15rem)] leading-tight font-black tracking-tight">
+              {t('registry.registerChickenBtn')}
+            </h1>
+            <p className="text-muted-foreground mt-1 text-sm font-medium">
+              {t('registry.registerSubtitle')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={onBackToRegistry}
+            className="border-border bg-background text-foreground hover:bg-muted focus-visible:ring-ring inline-flex min-h-11 items-center gap-2 rounded-full border px-4 text-sm font-bold transition-colors focus-visible:ring-2 focus-visible:outline-none"
+          >
+            <ArrowLeft className="text-brand-red h-4 w-4" aria-hidden="true" />
+            {t('registry.backToRegistry')}
+          </button>
+        </div>
+      </section>
+    );
+  }
 
   return (
     <section className="border-border from-background via-accent-soft/35 to-brand-orange/20 relative overflow-hidden rounded-[24px] border bg-gradient-to-r px-5 py-6 shadow-lg shadow-primary/5 sm:px-7 sm:py-7">

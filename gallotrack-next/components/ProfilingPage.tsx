@@ -313,6 +313,33 @@ export default function ProfilingPage() {
     closeRegistration();
   };
 
+  const handleBackToRegistry = () => {
+    const dirty = Boolean(
+      newName.trim() ||
+        newBreed.trim() ||
+        newGender.trim() ||
+        newBirthdate.trim() ||
+        birdCode.trim() ||
+        wingBand.trim() ||
+        sireName.trim() ||
+        damName.trim() ||
+        newColor.trim() ||
+        selectedStrains.length ||
+        selectedImage,
+    );
+    if (dirty && !window.confirm(t('registry.discardChangesPrompt'))) return;
+    handleCancelRegistration();
+  };
+
+  useEffect(() => {
+    if (!formViewActive) return;
+    const previous = document.title;
+    document.title = 'Register chicken - GalloTrack';
+    return () => {
+      document.title = previous;
+    };
+  }, [formViewActive]);
+
   const selectProfilingTab = (tab: ProfilingSubTab) => {
     if (breedsViewOpen) handleBackFromBreeds();
     setFormOpen(false);
@@ -326,10 +353,11 @@ export default function ProfilingPage() {
       <RegistryPageHeader
         onOpenBreeds={handleOpenBreedsHeader}
         onRegister={openRegistration}
+        onBackToRegistry={handleBackToRegistry}
         registerActive={formViewActive}
       />
 
-      <div className="relative z-10 -mt-2 px-1 sm:px-2">
+      {!formViewActive && <div className="relative z-10 -mt-2 px-1 sm:px-2">
         <RegistryNav
           currentTab={formViewActive ? listTab : profilingSubTab}
           onSelectTab={selectProfilingTab}
@@ -340,7 +368,7 @@ export default function ProfilingPage() {
             sireMaterial: registryCounts.sireMaterial,
           }}
         />
-      </div>
+      </div>}
 
       {!breedsViewOpen && formViewActive && (
         <EncodeForm
