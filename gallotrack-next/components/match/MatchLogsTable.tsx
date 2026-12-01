@@ -9,14 +9,21 @@ import MatchRecordForm from '@/components/match/MatchRecordForm';
 import ChickenEntryName from '@/components/match/ChickenEntryName';
 import LinkChickenModal from '@/components/match/LinkChickenModal';
 import HistoricalGroupModal from '@/components/match/HistoricalGroupModal';
-import { groupUnlinkedMatches, historicalGroupKey, type HistoricalMatchGroup } from '@/lib/historical-matches';
+import {
+  groupUnlinkedMatches,
+  historicalGroupKey,
+  type HistoricalMatchGroup,
+} from '@/lib/historical-matches';
 import { Modal } from '@/components/ui';
 import { formatBirdCodeForDisplay } from '@/lib/bird-code';
 import { useFowl } from '@/lib/contexts/fowl-context';
-import { useUI } from '@/lib/contexts/ui-context';
+import { useOpenFowlProfile } from '@/lib/hooks/use-open-fowl-profile';
 import { useT } from '@/lib/i18n';
 import { photosFor, postersFor, videosFor } from '@/lib/services/media-service';
-import { linkHistoricalMatchesToFowl, unlinkHistoricalMatch } from '@/lib/services/match-link-service';
+import {
+  linkHistoricalMatchesToFowl,
+  unlinkHistoricalMatch,
+} from '@/lib/services/match-link-service';
 import { fetchFowls } from '@/lib/services/fowl-service';
 import { canFight, sexLabel } from '@/lib/helpers';
 import type { FowlRecord, MatchRecord } from '@/lib/types';
@@ -41,7 +48,7 @@ export default function MatchLogsTable({
   returnTo = '/dashboard',
 }: Props) {
   const t = useT();
-  const ui = useUI();
+  const { openFowlProfile } = useOpenFowlProfile();
   const { fowls, matchHistory, matchMedia, birdCodes, fetchDatabaseResources } = useFowl();
   const rows = matches ?? matchHistory;
   const [editingMatch, setEditingMatch] = React.useState<MatchRecord | null>(null);
@@ -64,10 +71,7 @@ export default function MatchLogsTable({
     () => buildChickenMatchStatsMap(matchHistory, fowls),
     [matchHistory, fowls],
   );
-  const unlinkedGroups = React.useMemo(
-    () => groupUnlinkedMatches(rows),
-    [rows],
-  );
+  const unlinkedGroups = React.useMemo(() => groupUnlinkedMatches(rows), [rows]);
 
   const handleLinkChicken = async (
     fowl: FowlRecord,
@@ -138,8 +142,7 @@ export default function MatchLogsTable({
             </tr>
           ) : (
             rows.map((log) => {
-              const fowl =
-                log.fowl_id != null ? fowlById.get(log.fowl_id) ?? null : null;
+                const fowl = log.fowl_id != null ? (fowlById.get(log.fowl_id) ?? null) : null;
               const code = fowl ? birdCodes.get(String(fowl.id)) : '';
               const hatch = fowl?.birthdate;
               const isOrphan = !fowl;
@@ -147,7 +150,7 @@ export default function MatchLogsTable({
               const openFowlInfo = fowl
                 ? (event: React.MouseEvent) => {
                     event.stopPropagation();
-                    ui.setSelectedFowlForDetails(fowl);
+                      openFowlProfile(fowl);
                   }
                 : undefined;
               return (
@@ -270,8 +273,12 @@ export default function MatchLogsTable({
                         className={`inline-flex items-center rounded-full border px-2 py-1 text-sm font-black tracking-wider break-words uppercase ${
                           (log.post_fight_condition || '').toLowerCase().includes('deceased')
                             ? 'text-danger border-rose-500/20 bg-rose-500/10'
-                            : (log.post_fight_condition || '').toLowerCase().includes('critical') ||
-                                (log.post_fight_condition || '').toLowerCase().includes('severely')
+                              : (log.post_fight_condition || '')
+                                    .toLowerCase()
+                                    .includes('critical') ||
+                                  (log.post_fight_condition || '')
+                                    .toLowerCase()
+                                    .includes('severely')
                               ? 'text-warning border-amber-500/20 bg-amber-500/10'
                               : 'text-teal border-teal-500/20 bg-teal-500/10'
                         }`}
@@ -295,7 +302,7 @@ export default function MatchLogsTable({
                           onClick={() => setUnlinkingMatch(log)}
                           aria-label={`Unlink chicken profile from ${log.entry_name}`}
                           title="Unlink from profile"
-                          className="border-border bg-card text-muted-foreground hover:border-rose-400 hover:text-rose-700 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded border transition-colors"
+                            className="border-border bg-card text-muted-foreground inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded border transition-colors hover:border-rose-400 hover:text-rose-700"
                         >
                           <Unlink className="h-3.5 w-3.5" aria-hidden="true" />
                         </button>

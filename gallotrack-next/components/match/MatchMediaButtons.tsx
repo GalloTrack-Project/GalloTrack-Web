@@ -4,6 +4,7 @@ import Link from 'next/link';
 import { usePathname, useSearchParams } from 'next/navigation';
 import { Play, Pencil, Share2 } from 'lucide-react';
 import { useUI } from '@/lib/contexts/ui-context';
+import { useOpenFowlProfile } from '@/lib/hooks/use-open-fowl-profile';
 import type { MatchRecord } from '@/lib/types';
 
 type Props = {
@@ -36,6 +37,7 @@ export default function MatchMediaButtons({
   returnTo,
 }: Props) {
   const ui = useUI();
+  const { closeFowlProfile } = useOpenFowlProfile();
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
@@ -101,7 +103,7 @@ export default function MatchMediaButtons({
   const editHref = `/match-logs/${match.id}/edit${safeReturn ? `?returnTo=${encodeURIComponent(safeReturn)}` : ''}`;
 
   const closeModals = () => {
-    if (ui.selectedFowlForDetails) ui.setSelectedFowlForDetails(null);
+    if (ui.selectedFowlForDetails) closeFowlProfile();
     if (ui.fightHistoryFowl) ui.setFightHistoryFowl(null);
   };
 

@@ -7,8 +7,8 @@ import { cn } from '@/components/ui/utils';
 import { HighlightText } from '@/components/ui/HighlightText';
 import { useAuth } from '@/lib/contexts/auth-context';
 import { useFowl } from '@/lib/contexts/fowl-context';
-import { useUI } from '@/lib/contexts/ui-context';
 import ChickenIcon from '@/components/ChickenIcon';
+import { useOpenFowlProfile } from '@/lib/hooks/use-open-fowl-profile';
 import type { FowlRecord } from '@/lib/types';
 import {
   OWNER_NAV,
@@ -76,7 +76,7 @@ export default function GlobalSearch({ triggerClassName }: { triggerClassName?: 
 
   const isAdmin = auth.isAdmin;
   const fowl = useFowl();
-  const ui = useUI();
+  const { openFowlProfile } = useOpenFowlProfile();
   const allItems = useMemo(() => buildSearchResults(isAdmin), [isAdmin]);
   const pageActionResults = useMemo(() => matchSearchItems(allItems, query), [allItems, query]);
   const birdCodes = useMemo(() => resolveBirdCodes(fowl.fowls), [fowl.fowls]);
@@ -134,7 +134,7 @@ export default function GlobalSearch({ triggerClassName }: { triggerClassName?: 
   function go(item: PaletteItem) {
     setOpen(false);
     if ('fowl' in item) {
-      ui.setSelectedFowlForDetails(item.fowl);
+      openFowlProfile(item.fowl);
     } else {
       router.push(item.href);
     }

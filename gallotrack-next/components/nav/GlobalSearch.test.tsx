@@ -133,8 +133,12 @@ describe('GlobalSearch', () => {
     expect(within(listbox).getByRole('option', { name: /sweater crimson/i })).toBeInTheDocument();
     fireEvent.keyDown(input, { key: 'Enter' });
     // Crimson Belle ranks first (name prefix) and opens via the details modal.
-    expect(mocks.setSelectedFowlForDetails).toHaveBeenCalledWith(mocks.fowls[1] as unknown as FowlRecord);
-    expect(mocks.push).not.toHaveBeenCalled();
+    expect(mocks.setSelectedFowlForDetails).toHaveBeenCalledWith(
+      mocks.fowls[1] as unknown as FowlRecord,
+    );
+    expect(mocks.push).toHaveBeenCalledWith(expect.stringMatching(/^\/dashboard\?.*profile=2/), {
+      scroll: false,
+    });
     expect(screen.queryByRole('dialog')).toBeNull();
   });
 

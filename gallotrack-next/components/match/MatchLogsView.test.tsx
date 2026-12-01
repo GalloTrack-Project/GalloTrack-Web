@@ -162,7 +162,9 @@ describe('MatchLogsView', () => {
     fireEvent.click(screen.getAllByRole('button', { name: /View info for Storm Rooster/i })[0]);
 
     expect(mockOpenFowlDetails).toHaveBeenCalledWith(expect.objectContaining({ id: 10 }));
-    expect(mockPush).not.toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith(expect.stringMatching(/^\/match-logs\?.*profile=10/), {
+      scroll: false,
+    });
   });
 
   it('filters matches by search query', () => {
@@ -322,11 +324,11 @@ describe('MatchLogsView', () => {
     render(<MatchLogsView />);
     expect(screen.queryByText(/Historical entry.*Link profile/i)).not.toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' })
+      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' }),
     );
 
     expect(
-      screen.getByRole('heading', { name: 'Individual Chicken Analytics & Match Logs' })
+      screen.getByRole('heading', { name: 'Individual Chicken Analytics & Match Logs' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Not registered, no parents recorded/i)).toBeInTheDocument();
     expect(screen.queryByText(/No chicken profile is linked/i)).not.toBeInTheDocument();
@@ -358,7 +360,7 @@ describe('MatchLogsView', () => {
 
     render(<MatchLogsView />);
     fireEvent.click(
-      screen.getByRole('button', { name: 'View historical analytics for Storm Rooster' })
+      screen.getByRole('button', { name: 'View historical analytics for Storm Rooster' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Link to registered profile' }));
     const picker = screen.getByRole('listbox', { name: 'Eligible chickens' });
@@ -368,14 +370,11 @@ describe('MatchLogsView', () => {
   });
 
   it('rejects hens and non-male recorded sex from being linked', () => {
+    expect(validateMatchLinkCandidate({ id: 1, name: 'Hen', gender: 'Hen' } as FowlRecord)).toBe(
+      'Only cocks can be linked to a fight.',
+    );
     expect(
-      validateMatchLinkCandidate({ id: 1, name: 'Hen', gender: 'Hen' } as FowlRecord)
-    ).toBe('Only cocks can be linked to a fight.');
-    expect(
-      validateMatchLinkCandidate(
-        { id: 2, name: 'Cock', gender: 'Rooster' } as FowlRecord,
-        'Hen',
-      )
+      validateMatchLinkCandidate({ id: 2, name: 'Cock', gender: 'Rooster' } as FowlRecord, 'Hen'),
     ).toBe('Only cocks can be linked to a fight.');
   });
 
@@ -398,7 +397,7 @@ describe('MatchLogsView', () => {
 
     render(<MatchLogsView />);
     fireEvent.click(
-      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' })
+      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Link to registered profile' }));
     const picker = screen.getByRole('listbox', { name: 'Eligible chickens' });
@@ -432,7 +431,7 @@ describe('MatchLogsView', () => {
 
     render(<MatchLogsView />);
     fireEvent.click(
-      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' })
+      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Link to registered profile' }));
     const picker = screen.getByRole('listbox', { name: 'Eligible chickens' });
@@ -463,9 +462,7 @@ describe('MatchLogsView', () => {
     expect(within(review).getByText('Hatch Silver')).toBeInTheDocument();
     expect(within(review).getByText(/2 matches/i)).toBeInTheDocument();
 
-    fireEvent.click(
-      within(review).getByRole('button', { name: 'Link to registered chicken' })
-    );
+    fireEvent.click(within(review).getByRole('button', { name: 'Link to registered chicken' }));
     const picker = screen.getByRole('listbox', { name: 'Eligible chickens' });
     fireEvent.click(within(picker).getByRole('option', { name: /Storm Rooster/ }));
     fireEvent.click(screen.getByRole('button', { name: /Link 2 matches/i }));
@@ -494,7 +491,7 @@ describe('MatchLogsView', () => {
 
     render(<MatchLogsView />);
     fireEvent.click(
-      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' })
+      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Create profile' }));
 
@@ -504,15 +501,12 @@ describe('MatchLogsView', () => {
         initialBreed: 'Hatch',
         initialSex: 'Rooster',
         historicalEntryName: 'Hatch Silver',
-      })
+      }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Create chicken stub' }));
 
     await waitFor(() =>
-      expect(mockUpdateMatch).toHaveBeenCalledWith(
-        99,
-        expect.objectContaining({ fowl_id: 123 })
-      )
+      expect(mockUpdateMatch).toHaveBeenCalledWith(99, expect.objectContaining({ fowl_id: 123 })),
     );
     expect(mockFetchFowls).toHaveBeenCalled();
   });
@@ -547,8 +541,16 @@ describe('MatchLogsView', () => {
       outcome: 'Win',
       date: '2025-02-09',
     } as MatchRecord;
-    const unlinkedB = { ...unlinkedA, id: 201, entry_name: 'Other Historical', opponent: 'Unlinked B' } as MatchRecord;
-    mockFowlContext = { ...mockFowlContext, matchHistory: [...mockMatches, unlinkedA, unlinkedB] } as typeof mockFowlContext;
+    const unlinkedB = {
+      ...unlinkedA,
+      id: 201,
+      entry_name: 'Other Historical',
+      opponent: 'Unlinked B',
+    } as MatchRecord;
+    mockFowlContext = {
+      ...mockFowlContext,
+      matchHistory: [...mockMatches, unlinkedA, unlinkedB],
+    } as typeof mockFowlContext;
 
     render(<MatchLogsView />);
     const badge = screen.getByRole('button', { name: /2 historical entries need a profile/i });
@@ -584,9 +586,7 @@ describe('MatchLogsView', () => {
     expect(nameButton).toBeInTheDocument();
     fireEvent.click(nameButton);
     expect(screen.queryByText(/No chicken profile is linked/i)).not.toBeInTheDocument();
-    expect(
-      screen.getByRole('button', { name: 'Link to registered profile' })
-    ).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'Link to registered profile' })).toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'Create profile' })).toBeInTheDocument();
   });
 
@@ -608,7 +608,7 @@ describe('MatchLogsView', () => {
 
     render(<MatchLogsView />);
     fireEvent.click(
-      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' })
+      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Link to registered profile' }));
 
@@ -618,9 +618,7 @@ describe('MatchLogsView', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Link chicken' }));
 
-    await waitFor(() =>
-      expect(mockUpdateMatch).toHaveBeenCalledWith(99, { fowl_id: 10 })
-    );
+    await waitFor(() => expect(mockUpdateMatch).toHaveBeenCalledWith(99, { fowl_id: 10 }));
     expect(mockFetchDatabaseResources).toHaveBeenCalled();
   });
 
@@ -642,7 +640,7 @@ describe('MatchLogsView', () => {
 
     const { rerender } = render(<MatchLogsView />);
     fireEvent.click(
-      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' })
+      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Link to registered profile' }));
     const picker = screen.getByRole('listbox', { name: 'Eligible chickens' });
@@ -656,7 +654,7 @@ describe('MatchLogsView', () => {
         fowl_id: 10,
         entry_name: 'Storm Rooster',
         breed: 'Hatch',
-      })
+      }),
     );
 
     mockFowlContext = {
@@ -666,7 +664,7 @@ describe('MatchLogsView', () => {
     rerender(<MatchLogsView />);
     const row = screen.getByText('Old Rival').closest('tr') as HTMLElement;
     fireEvent.click(
-      within(row).getByRole('button', { name: 'Unlink chicken profile from Storm Rooster' })
+      within(row).getByRole('button', { name: 'Unlink chicken profile from Storm Rooster' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Unlink' }));
 
@@ -674,7 +672,7 @@ describe('MatchLogsView', () => {
       expect(mockUpdateMatch).toHaveBeenCalledWith(99, {
         fowl_id: null,
         entry_name: 'Hatch Silver',
-      })
+      }),
     );
   });
 
@@ -682,7 +680,7 @@ describe('MatchLogsView', () => {
     render(<MatchLogsView />);
     const row = screen.getByText('Vintage Rival D').closest('tr') as HTMLElement;
     fireEvent.click(
-      within(row).getByRole('button', { name: 'Unlink chicken profile from Storm Rooster' })
+      within(row).getByRole('button', { name: 'Unlink chicken profile from Storm Rooster' }),
     );
     fireEvent.click(screen.getByRole('button', { name: 'Unlink' }));
 
@@ -692,11 +690,46 @@ describe('MatchLogsView', () => {
 
   it('sorts deterministically by date then id and exposes the header indicator', () => {
     const dated = [
-      { id: 1, fowl_id: 10, entry_name: 'Storm Rooster', opponent: 'A', outcome: 'Win', date: '2025-02-09' },
-      { id: 2, fowl_id: 10, entry_name: 'Storm Rooster', opponent: 'B', outcome: 'Win', date: '2025-03-10' },
-      { id: 3, fowl_id: 10, entry_name: 'Storm Rooster', opponent: 'C', outcome: 'Win', date: '2025-02-21' },
-      { id: 4, fowl_id: 10, entry_name: 'Storm Rooster', opponent: 'D', outcome: 'Win', date: '2026-02-09' },
-      { id: 5, fowl_id: 10, entry_name: 'Storm Rooster', opponent: 'E', outcome: 'Win', date: '2026-09-08' },
+      {
+        id: 1,
+        fowl_id: 10,
+        entry_name: 'Storm Rooster',
+        opponent: 'A',
+        outcome: 'Win',
+        date: '2025-02-09',
+      },
+      {
+        id: 2,
+        fowl_id: 10,
+        entry_name: 'Storm Rooster',
+        opponent: 'B',
+        outcome: 'Win',
+        date: '2025-03-10',
+      },
+      {
+        id: 3,
+        fowl_id: 10,
+        entry_name: 'Storm Rooster',
+        opponent: 'C',
+        outcome: 'Win',
+        date: '2025-02-21',
+      },
+      {
+        id: 4,
+        fowl_id: 10,
+        entry_name: 'Storm Rooster',
+        opponent: 'D',
+        outcome: 'Win',
+        date: '2026-02-09',
+      },
+      {
+        id: 5,
+        fowl_id: 10,
+        entry_name: 'Storm Rooster',
+        opponent: 'E',
+        outcome: 'Win',
+        date: '2026-09-08',
+      },
     ] as MatchRecord[];
     mockFowlContext = { ...mockFowlContext, matchHistory: dated };
 
@@ -728,8 +761,7 @@ describe('MatchLogsView', () => {
     ]);
     expect(screen.getByRole('columnheader', { name: /Match Date/ })).toHaveAttribute(
       'aria-sort',
-      'ascending'
+      'ascending',
     );
   });
-
 });

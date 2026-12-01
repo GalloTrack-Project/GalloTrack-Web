@@ -393,8 +393,13 @@ describe('Chicken Inventory heritage page', () => {
     renderMarketplace({ setSelectedFowlForDetails: onOpen, onRestore: vi.fn() });
 
     const firstCard = screen.getByRole('heading', { level: 4, name: /Archived Bird/i }).closest('article');
-    fireEvent.click(within(firstCard as HTMLElement).getByRole('button', { name: /Full profile/i }));
-    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 3 }));
+    const fullProfile = within(firstCard as HTMLElement).getByRole('button', {
+      name: 'Open full profile of Archived Bird',
+    });
+    expect(fullProfile).toHaveClass('min-h-11');
+    expect(fullProfile).toHaveAttribute('data-fowl-profile-opener', '3');
+    fireEvent.click(fullProfile);
+    expect(onOpen).toHaveBeenCalledWith(expect.objectContaining({ id: 3 }), fullProfile);
 
     const archivedCard = screen.getByRole('heading', { level: 4, name: /Archived Bird/i }).closest('article');
     fireEvent.click(within(archivedCard as HTMLElement).getByRole('button', { name: /Restore to Active/i }));

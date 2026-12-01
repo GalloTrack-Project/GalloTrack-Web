@@ -6,6 +6,12 @@ import type { FowlRecord } from '@/lib/types';
 import { resolveBirdCodes } from '@/lib/bird-code';
 import { UIProvider } from '@/lib/contexts/ui-context';
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => '/lineage',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 const sampleFowls = [
   {
     id: 1,
@@ -127,7 +133,7 @@ function renderWithUI(ui: React.ReactNode) {
   return render(
     <UIProvider theme="light" setTheme={vi.fn()}>
       {ui}
-    </UIProvider>
+    </UIProvider>,
   );
 }
 
@@ -135,12 +141,7 @@ describe('PedigreeTree Component & Grid Layout', () => {
   it('renders Subject 2E1 and merges unregistered grandparents into Unknown parent nodes', () => {
     const codes = resolveBirdCodes(sampleFowls);
     renderWithUI(
-      <PedigreeTree
-        fowls={sampleFowls}
-        codes={codes}
-        selectedId={1}
-        canRegisterAncestor={true}
-      />
+      <PedigreeTree fowls={sampleFowls} codes={codes} selectedId={1} canRegisterAncestor={true} />,
     );
 
     // Subject node
@@ -161,12 +162,7 @@ describe('PedigreeTree Component & Grid Layout', () => {
     const codes = resolveBirdCodes(sampleFowls);
     const onSelect = vi.fn();
     renderWithUI(
-      <PedigreeTree
-        fowls={sampleFowls}
-        codes={codes}
-        selectedId={1}
-        onSelect={onSelect}
-      />
+      <PedigreeTree fowls={sampleFowls} codes={codes} selectedId={1} onSelect={onSelect} />,
     );
 
     const titanElements = screen.getAllByText('Titan Sweater');
@@ -181,12 +177,7 @@ describe('PedigreeTree Component & Grid Layout', () => {
     const codes = resolveBirdCodes(sampleFowls);
     const onSelect = vi.fn();
     renderWithUI(
-      <PedigreeTree
-        fowls={sampleFowls}
-        codes={codes}
-        selectedId={1}
-        onSelect={onSelect}
-      />
+      <PedigreeTree fowls={sampleFowls} codes={codes} selectedId={1} onSelect={onSelect} />,
     );
 
     const prevButton = screen.getByRole('button', { name: /Previous chicken/i });
