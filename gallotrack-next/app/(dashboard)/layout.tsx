@@ -3,7 +3,7 @@ import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useTheme } from 'next-themes';
-import { AlertTriangle, Menu, Moon, RefreshCw, Settings, Sun, X } from 'lucide-react';
+import { AlertTriangle, Menu, RefreshCw, X } from 'lucide-react';
 import Logo from '@/components/brand/Logo';
 import { useAuth } from '@/lib/contexts/auth-context';
 import { useFowl } from '@/lib/contexts/fowl-context';
@@ -34,7 +34,6 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import FooterBand from '@/components/layout/FooterBand';
 import { useT } from '@/lib/i18n';
 import { BRAND_TAGLINE_KEY } from '@/lib/brand-tagline';
-import { CompactLanguageSwitcher } from '@/components/i18n/LanguageSwitcher';
 import { unreadBadgeText } from '@/lib/notifications/format';
 import { ACTIVE_THEME_PRESET, getThemeTokens, themeCssVariables } from '@/lib/theme/heritage';
 
@@ -373,32 +372,6 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
             <div className="flex shrink-0 items-center gap-1.5 sm:gap-2.5">
               {isDashboard && !isAdmin && <DashboardHeaderActions />}
               <GlobalSearch />
-              <div className="hidden items-center gap-1.5 md:flex">
-                <CompactLanguageSwitcher />
-                <Link
-                  href={settingsHref}
-                  aria-label={t('header.settings')}
-                  title={t('header.settings')}
-                  className="border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring flex h-11 w-11 items-center justify-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                >
-                  <Settings className="h-4 w-4" aria-hidden="true" />
-                </Link>
-                {mounted && (
-                  <button
-                    type="button"
-                    onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
-                    aria-label={t('header.toggleTheme')}
-                    title={t('header.toggleTheme')}
-                    className="border-border bg-card text-muted-foreground hover:bg-muted hover:text-foreground focus-visible:ring-ring flex h-11 w-11 items-center justify-center rounded-full border transition-colors focus-visible:ring-2 focus-visible:outline-none"
-                  >
-                    {resolvedTheme === 'dark' ? (
-                      <Sun className="h-4 w-4" aria-hidden="true" />
-                    ) : (
-                      <Moon className="h-4 w-4" aria-hidden="true" />
-                    )}
-                  </button>
-                )}
-              </div>
               <NotificationBell />
               <UserMenu />
             </div>
