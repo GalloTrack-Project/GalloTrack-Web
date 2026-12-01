@@ -6,7 +6,8 @@ import { useNotifications } from '@/lib/contexts/notification-context';
 import type { NotificationMember, NotificationView } from '@/lib/notifications/types';
 
 vi.mock('next/navigation', () => ({
-  useRouter: () => ({ push: vi.fn() }),
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => '/notifications',
 }));
 
 vi.mock('@/lib/contexts/fowl-context', () => ({

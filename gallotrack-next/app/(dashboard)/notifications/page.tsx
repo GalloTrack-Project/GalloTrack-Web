@@ -5,14 +5,11 @@ import { useRouter } from 'next/navigation';
 import { ArrowLeft, Bell, Search } from 'lucide-react';
 import { useFowl } from '@/lib/contexts/fowl-context';
 import { useNotifications } from '@/lib/contexts/notification-context';
-import { useUI } from '@/lib/contexts/ui-context';
 import { useT } from '@/lib/i18n';
+import { useOpenFowlProfile } from '@/lib/hooks/use-open-fowl-profile';
 import { Pagination } from '@/components/ui';
 import NotificationItem from '@/components/notifications/NotificationItem';
-import type {
-  NotificationMember,
-  NotificationView,
-} from '@/lib/notifications/types';
+import type { NotificationMember, NotificationView } from '@/lib/notifications/types';
 
 type Filter = 'all' | 'unread' | 'upcoming' | 'reached';
 
@@ -42,7 +39,7 @@ export default function NotificationsPage() {
   const t = useT();
   const router = useRouter();
   const fowl = useFowl();
-  const ui = useUI();
+  const { openFowlProfile } = useOpenFowlProfile();
   const {
     notifications,
     unreadCount,
@@ -85,7 +82,7 @@ export default function NotificationsPage() {
     if (fowlId !== null) {
       const target = fowl.fowls.find((item) => item.id === fowlId);
       if (target) {
-        ui.setSelectedFowlForDetails(target);
+        openFowlProfile(target);
         return;
       }
     }
@@ -122,7 +119,7 @@ export default function NotificationsPage() {
   ];
 
   return (
-    <div className="space-y-5 animate-fadeIn">
+    <div className="animate-fadeIn space-y-5">
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div className="flex min-w-0 items-start gap-3">
           <button
@@ -160,7 +157,11 @@ export default function NotificationsPage() {
       )}
 
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex flex-wrap gap-1.5" role="group" aria-label={t('notifications.filtersLabel')}>
+        <div
+          className="flex flex-wrap gap-1.5"
+          role="group"
+          aria-label={t('notifications.filtersLabel')}
+        >
           {filters.map((item) => (
             <button
               key={item.id}
@@ -199,7 +200,9 @@ export default function NotificationsPage() {
           </div>
         ) : error && notifications.length === 0 ? (
           <div className="space-y-2 p-8 text-center">
-            <p className="text-card-foreground text-sm font-black">{t('notifications.loadError')}</p>
+            <p className="text-card-foreground text-sm font-black">
+              {t('notifications.loadError')}
+            </p>
             <p className="text-muted-foreground text-xs font-semibold">{error}</p>
           </div>
         ) : pageItems.length === 0 ? (
@@ -207,9 +210,13 @@ export default function NotificationsPage() {
             <div className="mx-auto flex h-11 w-11 items-center justify-center rounded-full bg-emerald-50 text-emerald-600 dark:bg-emerald-950/50 dark:text-emerald-300">
               <Bell className="h-5 w-5" aria-hidden="true" />
             </div>
-            <p className="text-card-foreground text-sm font-black">{t('notifications.emptyTitle')}</p>
+            <p className="text-card-foreground text-sm font-black">
+              {t('notifications.emptyTitle')}
+            </p>
             <p className="text-muted-foreground text-xs font-semibold">
-              {search || filter !== 'all' ? t('notifications.noResults') : t('notifications.emptyDescription')}
+              {search || filter !== 'all'
+                ? t('notifications.noResults')
+                : t('notifications.emptyDescription')}
             </p>
           </div>
         ) : (

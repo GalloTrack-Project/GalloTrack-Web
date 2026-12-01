@@ -212,6 +212,8 @@
     "tryAgain": "Subukan Muli",
     "unauthorizedTitle": "Limitado ang Akses",
     "unauthorizedDesc": "Mangyaring mag-sign in gamit ang awtorisadong account upang makita ang bahaging ito.",
+    "profileInvalidLink": "Hindi wasto ang link ng profile. Ipinapakita ang listahan sa halip.",
+    "profileUnauthorized": "Wala kang access sa manok na ito.",
     "syncFailed": "Pumalya ang pag-sync ng rehistro",
     "syncFailedDesc": "Maaaring luma na ang mga numerong nakikita sa screen."
   },
@@ -534,6 +536,8 @@
     "offspringFarmTooltip": "Offspring sa linyadang ito",
     "openSireProfileTooltip": "Buksan ang profile ng Sire",
     "openDamProfileTooltip": "Buksan ang profile ng Dam",
+    "fullProfile": "Buong profile",
+    "openFullProfileAria": "Buksan ang buong profile ni {name}",
     "badgeMale": "Male",
     "badgeFemale": "Female",
     "searchPlaceholderShort": "Maghanap ng pangalan, ID, wing band…",

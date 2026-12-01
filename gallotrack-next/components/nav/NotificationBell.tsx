@@ -5,16 +5,10 @@ import { useRouter } from 'next/navigation';
 import { Bell } from 'lucide-react';
 import { useFowl } from '@/lib/contexts/fowl-context';
 import { useNotifications } from '@/lib/contexts/notification-context';
-import { useUI } from '@/lib/contexts/ui-context';
 import { useT } from '@/lib/i18n';
-import {
-  notificationsAriaLabel,
-  unreadBadgeText,
-} from '@/lib/notifications/format';
-import type {
-  NotificationMember,
-  NotificationView,
-} from '@/lib/notifications/types';
+import { useOpenFowlProfile } from '@/lib/hooks/use-open-fowl-profile';
+import { notificationsAriaLabel, unreadBadgeText } from '@/lib/notifications/format';
+import type { NotificationMember, NotificationView } from '@/lib/notifications/types';
 import NotificationPanel from './NotificationPanel';
 
 export default function NotificationBell() {
@@ -29,7 +23,7 @@ export default function NotificationBell() {
     dismiss,
   } = useNotifications();
   const fowl = useFowl();
-  const ui = useUI();
+  const { openFowlProfile } = useOpenFowlProfile();
   const router = useRouter();
   const t = useT();
   const [open, setOpen] = useState(false);
@@ -56,7 +50,7 @@ export default function NotificationBell() {
     if (fowlId !== null) {
       const target = fowl.fowls.find((item) => item.id === fowlId);
       if (target) {
-        ui.setSelectedFowlForDetails(target);
+        openFowlProfile(target);
         return;
       }
     }

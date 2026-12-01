@@ -42,7 +42,7 @@ import {
   extractFoughtLookups,
 } from '@/lib/registry-roles';
 import RetiredFighterBadge from '@/components/profiling/RetiredFighterBadge';
-import { Search, X } from 'lucide-react';
+import { ArrowRight, Search, X } from 'lucide-react';
 import { useUrlTab } from '@/lib/hooks/use-url-tab';
 import { INVENTORY_STATUS_TABS } from '@/lib/nav-manifest';
 import {
@@ -95,7 +95,7 @@ type Props = {
   /** Deceased restore is owner-only. */
   canRestoreDeceased?: boolean;
   /** Open the full profile modal (Registry details) from a card. */
-  setSelectedFowlForDetails?: (fowl: FowlRecord) => void;
+  setSelectedFowlForDetails?: (fowl: FowlRecord, opener?: HTMLElement) => void;
 };
 
 function getWinRate(fowl: FowlRecord, statsMap: Map<string, ChickenMatchStats>) {
@@ -163,10 +163,11 @@ function FowlCard({
   code?: string;
   query?: string;
   parentHint?: string;
-  onOpenProfile?: () => void;
+  onOpenProfile?: (opener: HTMLElement) => void;
   onRestore?: () => void;
   classification?: BreedingClassification;
 }) {
+  const { t } = useT();
   const unitPrefs = useUnitPrefs();
   const stats = useMemo(() => getWinRate(fowl, statsMap), [fowl, statsMap]);
   const sireBreed = parentBreedOf(fowl.sire, fowls);
@@ -251,7 +252,7 @@ function FowlCard({
           photoPath={fowl.photo_path}
           photoThumbPath={fowl.photo_thumb_path}
           size={64}
-          className="h-16 w-16 rounded-md border-border shadow-inner"
+          className="border-border h-16 w-16 rounded-md shadow-inner"
           fallback={
             <svg
               xmlns="http://www.w3.org/2000/svg"
@@ -302,9 +303,7 @@ function FowlCard({
           </div>
           <div className="mt-1 flex items-center gap-2">
             <GenderIcon gender={fowl.gender} />
-            <span className="text-muted-foreground text-xs font-semibold">
-              {sexLabel(fowl)}
-            </span>
+            <span className="text-muted-foreground text-xs font-semibold">{sexLabel(fowl)}</span>
             <span className="text-muted-foreground/40">{'\u00B7'}</span>
             <span className="text-muted-foreground text-xs font-semibold">
               {getAgeDisplay(fowl.birthdate)}
@@ -337,21 +336,23 @@ function FowlCard({
 
       {/* Data grid */}
       <div className={`${DASHBOARD_SUMMARY_GRID} mb-3 text-center`}>
-        <div className="min-w-0 rounded-md bg-muted/50 px-1 py-2">
-          <p className="break-words text-xs font-bold uppercase text-muted-foreground">Age</p>
-          <p className="break-words text-sm font-black text-card-foreground">{getAgeDisplay(fowl.birthdate)}</p>
+        <div className="bg-muted/50 min-w-0 rounded-md px-1 py-2">
+          <p className="text-muted-foreground text-xs font-bold break-words uppercase">Age</p>
+          <p className="text-card-foreground text-sm font-black break-words">
+            {getAgeDisplay(fowl.birthdate)}
+          </p>
         </div>
-        <div className="min-w-0 rounded-md bg-muted/50 px-1 py-2">
-          <p className="break-words text-xs font-bold uppercase text-muted-foreground">Weight</p>
-          <p className="break-words text-sm font-black text-card-foreground">
+        <div className="bg-muted/50 min-w-0 rounded-md px-1 py-2">
+          <p className="text-muted-foreground text-xs font-bold break-words uppercase">Weight</p>
+          <p className="text-card-foreground text-sm font-black break-words">
             {regWeight
               ? `${weightFromStorage(regWeight, unitPrefs.weightUnit)} ${weightUnitLabel(unitPrefs.weightUnit)}`
               : '\u2014'}
           </p>
         </div>
-        <div className="min-w-0 rounded-md bg-muted/50 px-1 py-2">
-          <p className="break-words text-xs font-bold uppercase text-muted-foreground">Stage</p>
-          <p className="break-words text-sm font-black text-card-foreground">
+        <div className="bg-muted/50 min-w-0 rounded-md px-1 py-2">
+          <p className="text-muted-foreground text-xs font-bold break-words uppercase">Stage</p>
+          <p className="text-card-foreground text-sm font-black break-words">
             {fowl.growth_stage || '\u2014'}
           </p>
         </div>
@@ -402,13 +403,16 @@ function FowlCard({
           {onOpenProfile && (
             <button
               type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpenProfile();
+              data-fowl-profile-opener={fowl.id}
+              aria-label={t('registry.openFullProfileAria', { name: fowl.name })}
+              onClick={(event) => {
+                event.stopPropagation();
+                onOpenProfile(event.currentTarget);
               }}
-              className="cursor-pointer text-xs font-black text-emerald-700 hover:underline dark:text-emerald-300"
+              className="text-brand focus-visible:ring-focus-ring inline-flex min-h-11 cursor-pointer items-center gap-1 rounded-md text-xs font-black underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:outline-none"
             >
-              Full profile →
+              {t('registry.fullProfile')}
+              <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </button>
           )}
           {onRestore && (
@@ -512,7 +516,7 @@ function FowlDetailModal({
             photoPath={fowl.photo_path}
             photoThumbPath={fowl.photo_thumb_path}
             size={80}
-            className="h-20 w-20 rounded-lg border-border shadow-inner"
+            className="border-border h-20 w-20 rounded-lg shadow-inner"
             fallback={
               <svg
                 xmlns="http://www.w3.org/2000/svg"
@@ -651,28 +655,36 @@ function FowlDetailModal({
               Match Performance
             </h4>
             <div className={`${DASHBOARD_SUMMARY_GRID} text-center`}>
-              <div className="min-w-0 rounded-md border border-border bg-card py-2.5">
-                <p className="break-words text-xl font-black text-card-foreground">{isDamRecord ? '—' : stats.total}</p>
-                <p className="break-words text-xs font-bold uppercase text-muted-foreground">Total</p>
+              <div className="border-border bg-card min-w-0 rounded-md border py-2.5">
+                <p className="text-card-foreground text-xl font-black break-words">
+                  {isDamRecord ? '—' : stats.total}
+                </p>
+                <p className="text-muted-foreground text-xs font-bold break-words uppercase">
+                  Total
+                </p>
               </div>
               <div className="min-w-0 rounded-md border border-emerald-500/30 bg-emerald-500/10 py-2.5">
-                <p className="break-words text-xl font-black text-success">{isDamRecord ? '—' : stats.wins}</p>
-                <p className="break-words text-xs font-bold uppercase text-success">Wins</p>
+                <p className="text-success text-xl font-black break-words">
+                  {isDamRecord ? '—' : stats.wins}
+                </p>
+                <p className="text-success text-xs font-bold break-words uppercase">Wins</p>
               </div>
               <div className="min-w-0 rounded-md border border-rose-500/30 bg-rose-500/10 py-2.5">
-                <p className="break-words text-xl font-black text-danger">{isDamRecord ? '—' : stats.losses}</p>
-                <p className="break-words text-xs font-bold uppercase text-danger">Losses</p>
+                <p className="text-danger text-xl font-black break-words">
+                  {isDamRecord ? '—' : stats.losses}
+                </p>
+                <p className="text-danger text-xs font-bold break-words uppercase">Losses</p>
               </div>
               <div
                 className={`min-w-0 rounded-md border py-2.5 ${(stats.winRate ?? 0) >= 50 ? 'border-emerald-500/30 bg-emerald-500/10' : 'border-rose-500/30 bg-rose-500/10'}`}
               >
                 <p
-                  className={`break-words text-xl font-black ${(stats.winRate ?? 0) >= 50 ? 'text-success' : 'text-danger'}`}
+                  className={`text-xl font-black break-words ${(stats.winRate ?? 0) >= 50 ? 'text-success' : 'text-danger'}`}
                 >
                   {isDamRecord ? '—' : stats.winRate === null ? '—%' : `${stats.winRate}%`}
                 </p>
                 <p
-                  className={`break-words text-xs font-bold uppercase ${(stats.winRate ?? 0) >= 50 ? 'text-success' : 'text-danger'}`}
+                  className={`text-xs font-bold break-words uppercase ${(stats.winRate ?? 0) >= 50 ? 'text-success' : 'text-danger'}`}
                 >
                   Win Rate
                 </p>
@@ -1097,7 +1109,7 @@ export default function MarketplacePage({
                   : 'text-muted-foreground hover:bg-muted hover:text-foreground',
               )}
             >
-              <span className="min-w-0 break-words text-left leading-snug whitespace-normal sm:text-center">
+              <span className="min-w-0 text-left leading-snug break-words whitespace-normal sm:text-center">
                 {tab.label}
               </span>
               <span
@@ -1249,9 +1261,7 @@ export default function MarketplacePage({
       <div id="inventory-tabpanel" role="tabpanel" aria-labelledby={`inventory-tab-${activeTab}`}>
         {filteredFowls.length === 0 ? (
           <div className="bg-card border-border mx-auto my-6 max-w-md space-y-3.5 rounded-lg border p-12 text-center shadow-sm">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-2xl text-emerald-600 dark:text-emerald-400">
-
-            </div>
+            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl border border-emerald-500/20 bg-emerald-500/10 text-2xl text-emerald-600 dark:text-emerald-400"></div>
             <div className="space-y-1">
               <h2 className="text-card-foreground text-base font-extrabold">
                 {debouncedQuery.trim()
@@ -1298,7 +1308,9 @@ export default function MarketplacePage({
                   query={debouncedQuery}
                   parentHint={parentHint}
                   onOpenProfile={
-                    setSelectedFowlForDetails ? () => setSelectedFowlForDetails(fowl) : undefined
+                    setSelectedFowlForDetails
+                      ? (opener) => setSelectedFowlForDetails(fowl, opener)
+                      : undefined
                   }
                   onRestore={onRestore && restorable ? () => setRestoreTarget(fowl) : undefined}
                   classification={classificationMap.get(String(fowl.id))}

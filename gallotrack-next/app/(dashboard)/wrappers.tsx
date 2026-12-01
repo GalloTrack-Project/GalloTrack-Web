@@ -11,6 +11,8 @@ import { useUI } from '@/lib/contexts/ui-context';
 import { useAuth } from '@/lib/contexts/auth-context';
 import { useRouter } from 'next/navigation';
 import { useBreedsView } from '@/lib/hooks/use-breeds-view';
+import { useOpenFowlProfile } from '@/lib/hooks/use-open-fowl-profile';
+import FowlProfileUrlSync from '@/components/profile/FowlProfileUrlSync';
 
 export function DashboardPageWrapper() {
   return <DashboardPage />;
@@ -25,6 +27,7 @@ export function MarketplacePageWrapper() {
   const ui = useUI();
   const router = useRouter();
   const { isAdmin } = useAuth();
+  const { openFowlProfile } = useOpenFowlProfile();
 
   const navigate = (page: string, subTab?: string) => {
     if (subTab) ui.setProfilingSubTab(subTab as never);
@@ -46,14 +49,14 @@ export function MarketplacePageWrapper() {
       setProfilingSubTab={(v: string) => ui.setProfilingSubTab(v as never)}
       onRestore={(id) => fowl.handleRestoreFowlOnly(id)}
       canRestoreDeceased={isAdmin}
-      setSelectedFowlForDetails={(f) => ui.setSelectedFowlForDetails(f)}
+      setSelectedFowlForDetails={openFowlProfile}
     />
   );
 }
 
 export function LineageDirectoryWrapper() {
   const fowl = useFowl();
-  const ui = useUI();
+  const { openFowlProfile } = useOpenFowlProfile();
   return (
     <LineageDirectory
       fowls={fowl.fowls}
@@ -62,20 +65,20 @@ export function LineageDirectoryWrapper() {
       search={fowl.search}
       setSearch={fowl.setSearch}
       debouncedSearch={fowl.debouncedSearch}
-      setSelectedFowlForDetails={(f) => ui.setSelectedFowlForDetails(f)}
+      setSelectedFowlForDetails={openFowlProfile}
     />
   );
 }
 
 export function BreedingHubWrapper() {
   const fowl = useFowl();
-  const ui = useUI();
+  const { openFowlProfile } = useOpenFowlProfile();
   return (
     <BreedingHub
       fowls={fowl.fowls}
       matchHistory={fowl.matchHistory}
       pairingAnalytics={fowl.pairingAnalytics}
-      setSelectedFowlForDetails={(f) => ui.setSelectedFowlForDetails(f)}
+      setSelectedFowlForDetails={openFowlProfile}
     />
   );
 }
@@ -84,6 +87,12 @@ export function ModalsWrapper() {
   const store = useFowl();
   const ui = useUI();
   const { breedsViewOpen, openBreeds } = useBreedsView();
+  const { closeFowlProfile, openFowlProfile } = useOpenFowlProfile();
+
+  const handleFowlDetailsChange = (fowl: typeof ui.selectedFowlForDetails) => {
+    if (fowl) openFowlProfile(fowl);
+    else closeFowlProfile();
+  };
 
   const handleAddBreedsFromEdit = () => {
     if (!ui.editingFowl) return;
@@ -110,9 +119,11 @@ export function ModalsWrapper() {
   } = useAuth();
   const canCreateBreed = !authChecked || (Boolean(currentUserId) && userActive);
   return (
+    <>
+      <FowlProfileUrlSync />
     <Modals
       selectedFowlForDetails={ui.selectedFowlForDetails}
-      setSelectedFowlForDetails={ui.setSelectedFowlForDetails}
+        setSelectedFowlForDetails={handleFowlDetailsChange}
       selectedFowlForDeceased={ui.selectedFowlForDeceased}
       setSelectedFowlForDeceased={ui.setSelectedFowlForDeceased}
       handleMarkFowlDeceased={store.handleMarkFowlDeceased}
@@ -161,9 +172,7 @@ export function ModalsWrapper() {
       getAgeMetrics={store.getAgeMetrics}
       generationOf={store.generationOf}
       generationPurity={store.generationPurity}
-      canEditPhoto={
-        !ui.editingFowl?.user_id || String(ui.editingFowl.user_id) === currentUserId
-      }
+        canEditPhoto={!ui.editingFowl?.user_id || String(ui.editingFowl.user_id) === currentUserId}
       generationInfo={store.generationInfo}
       bloodlineOf={store.bloodlineOf}
       getSiblingRelations={store.getSiblingRelations}
@@ -224,5 +233,6 @@ export function ModalsWrapper() {
       setShowPerFowlBreakdownModal={ui.setShowPerFowlBreakdownModal}
       dateRangePreset={store.dateRangePreset}
     />
+    </>
   );
 }

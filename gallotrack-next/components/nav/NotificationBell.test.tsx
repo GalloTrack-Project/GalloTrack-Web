@@ -7,6 +7,7 @@ import type { NotificationView } from '@/lib/notifications/types';
 
 vi.mock('next/navigation', () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => '/dashboard',
 }));
 
 vi.mock('@/lib/contexts/fowl-context', () => ({

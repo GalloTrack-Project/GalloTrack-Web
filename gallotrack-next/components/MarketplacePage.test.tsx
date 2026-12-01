@@ -83,11 +83,29 @@ function renderMarketplace(overrides = {}) {
       setCurrentPage={vi.fn()}
       setProfilingSubTab={vi.fn()}
       {...overrides}
-    />
+    />,
   );
 }
 
 describe('MarketplacePage (Chicken Inventory) search and filtering', () => {
+  it('exposes an accessible 44px full-profile control and passes its opener', () => {
+    const onOpenProfile = vi.fn();
+    renderMarketplace({ setSelectedFowlForDetails: onOpenProfile });
+
+    const button = screen.getByRole('button', {
+      name: 'Open full profile of Sweater Crimson',
+    });
+    expect(button).toHaveClass('min-h-11');
+    expect(button).toHaveAttribute('data-fowl-profile-opener', '1');
+
+    button.focus();
+    fireEvent.click(button);
+    expect(onOpenProfile).toHaveBeenCalledWith(
+      expect.objectContaining({ id: 1, name: 'Sweater Crimson' }),
+      button,
+    );
+  });
+
   it('renders search input with placeholder "Search name, ID, or wing band…"', () => {
     renderMarketplace();
     const searchInput = screen.getByLabelText(/Search Inventory/i);
@@ -112,7 +130,9 @@ describe('MarketplacePage (Chicken Inventory) search and filtering', () => {
     expect(screen.getByRole('heading', { level: 4, name: /Sweater Crimson/i })).toBeInTheDocument();
 
     // Sweater Red Storm should NOT appear (even though dam is Crimson Belle)
-    expect(screen.queryByRole('heading', { level: 4, name: /Sweater Red Storm/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 4, name: /Sweater Red Storm/i }),
+    ).not.toBeInTheDocument();
 
     // Ranking verification: Crimson Belle (starts with "crim") should appear before Sweater Crimson
     const cards = screen.getAllByRole('heading', { level: 4 });
@@ -140,7 +160,9 @@ describe('MarketplacePage (Chicken Inventory) search and filtering', () => {
       expect(banner).toHaveTextContent(/Showing 3 results for “crim”/i);
     });
 
-    expect(screen.getByRole('heading', { level: 4, name: /Sweater Red Storm/i })).toBeInTheDocument();
+    expect(
+      screen.getByRole('heading', { level: 4, name: /Sweater Red Storm/i }),
+    ).toBeInTheDocument();
     // Hint badge displayed for parent match
     expect(screen.getByText(/Dam: Crimson Belle/i)).toBeInTheDocument();
   });
@@ -155,7 +177,9 @@ describe('MarketplacePage (Chicken Inventory) search and filtering', () => {
       expect(banner).toHaveTextContent(/Showing 1 result for “1A2”/i);
     });
     expect(screen.getByRole('heading', { level: 4, name: /Iron Thunder/i })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 4, name: /Crimson Belle/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 4, name: /Crimson Belle/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('matches by wing band (e.g. "WB-99")', async () => {
@@ -239,7 +263,7 @@ describe('MarketplacePage agriculturist terminology (Fight Prospects / Ready to 
     expect(activeBreedersBtn).toBeInTheDocument();
     expect(activeBreedersBtn).toHaveAttribute(
       'title',
-      'Living breeding herd — Breeding Males (sires) and Breeding Females (dams).'
+      'Living breeding herd — Breeding Males (sires) and Breeding Females (dams).',
     );
     expect(screen.getByRole('tab', { name: /^Ready to Breed/ })).toBeInTheDocument();
   });
@@ -252,20 +276,32 @@ describe('MarketplacePage agriculturist terminology (Fight Prospects / Ready to 
     expect(screen.getByRole('heading', { level: 4, name: /Sweater Crimson/i })).toBeInTheDocument();
     expect(screen.getByRole('heading', { level: 4, name: /Crimson Belle/i })).toBeInTheDocument();
     // …while their offspring (fight prospects) are not.
-    expect(screen.queryByRole('heading', { level: 4, name: /Sweater Red Storm/i })).not.toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 4, name: /Iron Thunder/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 4, name: /Sweater Red Storm/i }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 4, name: /Iron Thunder/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('excludes offspring with breeding_role = breeder from Active Breeders (stays in Registry until promoted)', () => {
     renderMarketplace({
       fowls: [
         {
-          id: 1, name: 'Iron Sire', gender: 'Rooster', status: 'Active',
-          registry_role: 'Breeding Male', breeding_role: 'breeder',
+          id: 1,
+          name: 'Iron Sire',
+          gender: 'Rooster',
+          status: 'Active',
+          registry_role: 'Breeding Male',
+          breeding_role: 'breeder',
         } as FowlRecord,
         {
-          id: 2, name: 'Prospect Breeder', gender: 'Rooster', status: 'Active',
-          registry_role: 'Non-Breeding', breeding_role: 'breeder',
+          id: 2,
+          name: 'Prospect Breeder',
+          gender: 'Rooster',
+          status: 'Active',
+          registry_role: 'Non-Breeding',
+          breeding_role: 'breeder',
         } as FowlRecord,
       ],
     });
@@ -275,21 +311,38 @@ describe('MarketplacePage agriculturist terminology (Fight Prospects / Ready to 
     fireEvent.click(activeBreedersTab);
 
     expect(screen.getByRole('heading', { level: 4, name: /Iron Sire/i })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 4, name: /Prospect Breeder/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 4, name: /Prospect Breeder/i }),
+    ).not.toBeInTheDocument();
   });
 
   it('shows a "Ready in N days" badge only inside the 30-day window', () => {
-    const born = (days: number) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+    const born = (days: number) =>
+      new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
     renderMarketplace({
       fowls: [
         {
-          id: 11, name: 'Soon Hen', gender: 'Hen', breed: 'Kelso', status: 'Active',
-          growth_stage: 'Hen', birthdate: born(220), sire: 'Foundation Stock', dam: 'Foundation Stock',
+          id: 11,
+          name: 'Soon Hen',
+          gender: 'Hen',
+          breed: 'Kelso',
+          status: 'Active',
+          growth_stage: 'Hen',
+          birthdate: born(220),
+          sire: 'Foundation Stock',
+          dam: 'Foundation Stock',
           bird_code: '1A1',
         } as FowlRecord,
         {
-          id: 12, name: 'Baby Chick', gender: 'Hen', breed: 'Kelso', status: 'Active',
-          growth_stage: 'Chick', birthdate: born(30), sire: 'Foundation Stock', dam: 'Foundation Stock',
+          id: 12,
+          name: 'Baby Chick',
+          gender: 'Hen',
+          breed: 'Kelso',
+          status: 'Active',
+          growth_stage: 'Chick',
+          birthdate: born(30),
+          sire: 'Foundation Stock',
+          dam: 'Foundation Stock',
           bird_code: '1A2',
         } as FowlRecord,
       ],
@@ -303,8 +356,15 @@ describe('MarketplacePage agriculturist terminology (Fight Prospects / Ready to 
     renderMarketplace({
       fowls: [
         {
-          id: 201, name: 'Dateless Hen', gender: 'Hen', breed: 'Kelso', status: 'Active',
-          growth_stage: 'Hen', birthdate: '', sire: 'Foundation Stock', dam: 'Foundation Stock',
+          id: 201,
+          name: 'Dateless Hen',
+          gender: 'Hen',
+          breed: 'Kelso',
+          status: 'Active',
+          growth_stage: 'Hen',
+          birthdate: '',
+          sire: 'Foundation Stock',
+          dam: 'Foundation Stock',
           bird_code: 'D1',
         } as FowlRecord,
       ],
@@ -314,19 +374,41 @@ describe('MarketplacePage agriculturist terminology (Fight Prospects / Ready to 
   });
 
   it('derives Ready to Breed tab count dynamically from fixtures under the active specification', () => {
-    const born = (days: number) => new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
+    const born = (days: number) =>
+      new Date(Date.now() - days * 86400000).toISOString().slice(0, 10);
     const testFowls: FowlRecord[] = [
       {
-        id: 301, name: 'Ready Sire', gender: 'Rooster', breed: 'Kelso', status: 'Active',
-        registry_role: 'Breeding Male', birthdate: born(250), sire: 'Foundation Stock', dam: 'Foundation Stock',
+        id: 301,
+        name: 'Ready Sire',
+        gender: 'Rooster',
+        breed: 'Kelso',
+        status: 'Active',
+        registry_role: 'Breeding Male',
+        birthdate: born(250),
+        sire: 'Foundation Stock',
+        dam: 'Foundation Stock',
       } as FowlRecord,
       {
-        id: 302, name: 'Young Breeder', gender: 'Rooster', breed: 'Kelso', status: 'Active',
-        registry_role: 'Breeding Male', birthdate: born(180), sire: 'Foundation Stock', dam: 'Foundation Stock',
+        id: 302,
+        name: 'Young Breeder',
+        gender: 'Rooster',
+        breed: 'Kelso',
+        status: 'Active',
+        registry_role: 'Breeding Male',
+        birthdate: born(180),
+        sire: 'Foundation Stock',
+        dam: 'Foundation Stock',
       } as FowlRecord,
       {
-        id: 303, name: 'No Date Breeder', gender: 'Rooster', breed: 'Kelso', status: 'Active',
-        registry_role: 'Breeding Male', birthdate: '', sire: 'Foundation Stock', dam: 'Foundation Stock',
+        id: 303,
+        name: 'No Date Breeder',
+        gender: 'Rooster',
+        breed: 'Kelso',
+        status: 'Active',
+        registry_role: 'Breeding Male',
+        birthdate: '',
+        sire: 'Foundation Stock',
+        dam: 'Foundation Stock',
       } as FowlRecord,
     ];
 
@@ -352,12 +434,16 @@ describe('MarketplacePage agriculturist terminology (Fight Prospects / Ready to 
     // Filter to unverified
     fireEvent.change(breedingTypeSelect, { target: { value: 'unverified' } });
     expect(screen.getByRole('heading', { level: 4, name: /Iron Thunder/i })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 4, name: /Sweater Crimson/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 4, name: /Sweater Crimson/i }),
+    ).not.toBeInTheDocument();
 
     // Filter to purebred
     fireEvent.change(breedingTypeSelect, { target: { value: 'purebred' } });
     expect(screen.getByRole('heading', { level: 4, name: /Sweater Crimson/i })).toBeInTheDocument();
-    expect(screen.queryByRole('heading', { level: 4, name: /Iron Thunder/i })).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 4, name: /Iron Thunder/i }),
+    ).not.toBeInTheDocument();
   });
 });
 
@@ -399,4 +485,3 @@ describe('MarketplacePage mobile layout regression protection', () => {
     });
   });
 });
-
