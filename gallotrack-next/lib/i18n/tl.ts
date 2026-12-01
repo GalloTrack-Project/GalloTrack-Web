@@ -404,7 +404,7 @@ export const tl: AppTranslations = {
     cancelButton: 'Kanselahin',
     cancelRegistration: 'Kanselahin ang pagpaparehistro',
     viewRegistryBtn: 'Tingnan ang Rehistro',
-    registerChickenBtn: '+ Magrehistro ng Manok',
+    registerChickenBtn: 'Magrehistro ng manok',
     tabMales: 'Cocks',
     tabMalesShort: 'Cocks',
     tabFemales: 'Hens',
