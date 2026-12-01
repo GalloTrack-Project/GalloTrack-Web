@@ -227,10 +227,10 @@ describe('Match Media Resolution and MatchLogsTable', () => {
 
     expect(screen.queryByText(/Historical entry.*Link profile/i)).not.toBeInTheDocument();
     fireEvent.click(
-      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' })
+      screen.getByRole('button', { name: 'View historical analytics for Hatch Silver' }),
     );
     expect(
-      screen.getByRole('heading', { name: 'Individual Chicken Analytics & Match Logs' })
+      screen.getByRole('heading', { name: 'Individual Chicken Analytics & Match Logs' }),
     ).toBeInTheDocument();
     expect(screen.getByText(/Not registered, no parents recorded/i)).toBeInTheDocument();
   });
@@ -261,7 +261,9 @@ describe('Match Media Resolution and MatchLogsTable', () => {
     fireEvent.click(screen.getByRole('button', { name: /View info for Lemon/i }));
 
     expect(mockOpenFowlDetails).toHaveBeenCalledWith(fowl);
-    expect(mockPush).not.toHaveBeenCalled();
+    expect(mockPush).toHaveBeenCalledWith(expect.stringMatching(/^\/match-logs\?.*profile=501/), {
+      scroll: false,
+    });
 
     mockFowlContext.fowls = [];
   });

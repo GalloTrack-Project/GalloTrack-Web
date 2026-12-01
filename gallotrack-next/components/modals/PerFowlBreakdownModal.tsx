@@ -6,6 +6,7 @@ import { BarChart3, Filter, ArrowUpDown } from 'lucide-react';
 import type { FowlRecord, MatchRecord } from '@/lib/types';
 import { Modal } from '@/components/ui';
 import { useUI } from '@/lib/contexts/ui-context';
+import { useOpenFowlProfile } from '@/lib/hooks/use-open-fowl-profile';
 import { formatBirdCodeForDisplay, resolveBirdCodes } from '@/lib/bird-code';
 import { buildRegistryContext, roleOf, roleLabel, type RegistryRole } from '@/lib/registry-roles';
 import {
@@ -45,6 +46,7 @@ export default function PerFowlBreakdownModal({
   initialDatePreset = 'all',
 }: Props) {
   const uiContext = useUI();
+  const { openFowlProfile } = useOpenFowlProfile();
 
   const fowls = propFowls;
   const matchHistory = propMatches;
@@ -163,7 +165,7 @@ export default function PerFowlBreakdownModal({
   if (!show) return null;
 
   const handleChickenClick = (f: FowlRecord) => {
-    uiContext.setSelectedFowlForDetails(f);
+    openFowlProfile(f);
   };
 
   const handleFightsClick = (f: FowlRecord) => {
@@ -176,25 +178,25 @@ export default function PerFowlBreakdownModal({
       onClose={onClose}
       title="Win rate by chicken"
       description="Individual chicken win rates and reconciled farm totals"
-      icon={<BarChart3 className="w-5 h-5" />}
-      className="max-w-4xl max-h-[90vh] flex flex-col"
+      icon={<BarChart3 className="h-5 w-5" />}
+      className="flex max-h-[90vh] max-w-4xl flex-col"
     >
       {/* Filters and Controls Bar */}
-      <div className="px-6 pt-3 pb-3 shrink-0 border-b border-border space-y-2.5">
+      <div className="border-border shrink-0 space-y-2.5 border-b px-6 pt-3 pb-3">
         <div className="flex flex-wrap items-center justify-between gap-2.5">
           {/* Role Filter Chips */}
-          <div className="flex items-center gap-1.5 flex-wrap">
-            <span className="text-xs font-bold text-muted-foreground mr-1 flex items-center gap-1">
-              <Filter className="w-3 h-3" /> Role:
+          <div className="flex flex-wrap items-center gap-1.5">
+            <span className="text-muted-foreground mr-1 flex items-center gap-1 text-xs font-bold">
+              <Filter className="h-3 w-3" /> Role:
             </span>
             {(['all', 'Breeding Male', 'Breeding Female', 'Non-Breeding'] as const).map((r) => (
               <button
                 key={r}
                 type="button"
                 onClick={() => setRoleFilter(r)}
-                className={`text-xs font-bold px-2.5 py-1 rounded-md border transition-colors cursor-pointer ${
+                className={`cursor-pointer rounded-md border px-2.5 py-1 text-xs font-bold transition-colors ${
                   roleFilter === r
-                    ? 'bg-slate-900 text-white dark:bg-emerald-600 dark:border-emerald-600 border-slate-900 shadow-2xs'
+                    ? 'border-slate-900 bg-slate-900 text-white shadow-2xs dark:border-emerald-600 dark:bg-emerald-600'
                     : 'bg-card text-muted-foreground border-border hover:border-slate-400'
                 }`}
               >
@@ -204,13 +206,13 @@ export default function PerFowlBreakdownModal({
           </div>
 
           {/* Date and Sort controls */}
-          <div className="flex items-center gap-2 flex-wrap">
+          <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-1">
-              <span className="text-xs font-bold text-muted-foreground">Range:</span>
+              <span className="text-muted-foreground text-xs font-bold">Range:</span>
               <select
                 value={datePreset}
                 onChange={(e) => setDatePreset(e.target.value as DateRangePreset)}
-                className="text-xs font-bold bg-muted/60 text-foreground border border-input-border rounded-md px-2 py-1 cursor-pointer focus:ring-1 focus:ring-emerald-500"
+                className="bg-muted/60 text-foreground border-input-border cursor-pointer rounded-md border px-2 py-1 text-xs font-bold focus:ring-1 focus:ring-emerald-500"
                 aria-label="Filter matches by date range"
               >
                 <option value="all">All Time</option>
@@ -223,13 +225,13 @@ export default function PerFowlBreakdownModal({
             </div>
 
             <div className="flex items-center gap-1">
-              <span className="text-xs font-bold text-muted-foreground flex items-center gap-0.5">
-                <ArrowUpDown className="w-3 h-3" /> Sort:
+              <span className="text-muted-foreground flex items-center gap-0.5 text-xs font-bold">
+                <ArrowUpDown className="h-3 w-3" /> Sort:
               </span>
               <select
                 value={sortBy}
                 onChange={(e) => setSortBy(e.target.value as SortOption)}
-                className="text-xs font-bold bg-muted/60 text-foreground border border-input-border rounded-md px-2 py-1 cursor-pointer focus:ring-1 focus:ring-emerald-500"
+                className="bg-muted/60 text-foreground border-input-border cursor-pointer rounded-md border px-2 py-1 text-xs font-bold focus:ring-1 focus:ring-emerald-500"
                 aria-label="Sort chickens"
               >
                 <option value="winrate">Win rate (highest first)</option>
@@ -253,13 +255,19 @@ export default function PerFowlBreakdownModal({
           <span className="text-foreground">
             {overallRows.length} chickens · {overallStats.total} matches
           </span>
-          <span className="text-border" aria-hidden="true">|</span>
+          <span className="text-border" aria-hidden="true">
+            |
+          </span>
           <span className="text-foreground">
             {overallStats.wins}W-{overallStats.losses}L
             {overallStats.draws > 0 ? `-${overallStats.draws}D` : ''}
           </span>
-          <span className="text-border" aria-hidden="true">|</span>
-          <span className={`inline-flex items-center rounded-full border px-2 py-0.5 font-black ${getWinRatePillClasses(overallStats)}`}>
+          <span className="text-border" aria-hidden="true">
+            |
+          </span>
+          <span
+            className={`inline-flex items-center rounded-full border px-2 py-0.5 font-black ${getWinRatePillClasses(overallStats)}`}
+          >
             {overallStats.winRate === null ? '—%' : `${overallStats.winRate}%`}
           </span>
         </div>
@@ -268,19 +276,22 @@ export default function PerFowlBreakdownModal({
       {/* Main Table Area */}
       <div className="flex-1 overflow-y-auto px-6 py-4">
         {/* Desktop Table View (>= sm) */}
-        <div className="hidden sm:block overflow-x-auto">
-          <table className="w-full text-xs border-collapse" aria-label="Chickens win rate breakdown">
+        <div className="hidden overflow-x-auto sm:block">
+          <table
+            className="w-full border-collapse text-xs"
+            aria-label="Chickens win rate breakdown"
+          >
             <thead>
-              <tr className="border-b border-border text-muted-foreground font-bold">
-                <th className="py-2.5 px-3 text-left w-10">#</th>
-                <th className="py-2.5 px-3 text-left">Chicken</th>
-                <th className="py-2.5 px-3 text-center">Matches</th>
-                <th className="py-2.5 px-3 text-center">W-L(-D)</th>
-                <th className="py-2.5 px-3 text-left min-w-[140px]">Win Rate</th>
-                <th className="py-2.5 px-3 text-right">Last Match</th>
+              <tr className="border-border text-muted-foreground border-b font-bold">
+                <th className="w-10 px-3 py-2.5 text-left">#</th>
+                <th className="px-3 py-2.5 text-left">Chicken</th>
+                <th className="px-3 py-2.5 text-center">Matches</th>
+                <th className="px-3 py-2.5 text-center">W-L(-D)</th>
+                <th className="min-w-[140px] px-3 py-2.5 text-left">Win Rate</th>
+                <th className="px-3 py-2.5 text-right">Last Match</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border/50">
+            <tbody className="divide-border/50 divide-y">
               {sortedRows.map((row, index) => {
                 const code =
                   row.fowl.birth_code ||
@@ -290,12 +301,9 @@ export default function PerFowlBreakdownModal({
                 const pct = row.stats.winRate ?? 0;
 
                 return (
-                  <tr
-                    key={row.fowl.id}
-                    className="hover:bg-muted/40 transition-colors"
-                  >
-                    <td className="py-2.5 px-3 text-muted-foreground font-bold">{index + 1}</td>
-                    <td className="py-2.5 px-3">
+                  <tr key={row.fowl.id} className="hover:bg-muted/40 transition-colors">
+                    <td className="text-muted-foreground px-3 py-2.5 font-bold">{index + 1}</td>
+                    <td className="px-3 py-2.5">
                       <div className="flex items-center gap-2.5">
                         <ChickenPhoto
                           name={row.fowl.name}
@@ -304,56 +312,64 @@ export default function PerFowlBreakdownModal({
                           photoPath={row.fowl.photo_path}
                           photoThumbPath={row.fowl.photo_thumb_path}
                           size={32}
-                          className="h-8 w-8 border-border"
+                          className="border-border h-8 w-8"
                           fallback={
-                            <span className="text-xs font-black text-muted-foreground select-none">
+                            <span className="text-muted-foreground text-xs font-black select-none">
                               {row.fowl.name.slice(0, 2).toUpperCase()}
                             </span>
                           }
                         />
                         <div className="min-w-0">
-                          <div className="flex items-center gap-1.5 flex-wrap">
+                          <div className="flex flex-wrap items-center gap-1.5">
                             {code && (
-                              <span className="font-mono text-xs font-black px-1.5 py-0.5 rounded bg-muted text-foreground border border-border shrink-0">
+                              <span className="bg-muted text-foreground border-border shrink-0 rounded border px-1.5 py-0.5 font-mono text-xs font-black">
                                 [{formatBirdCodeForDisplay(code)}]
                               </span>
                             )}
                             <button
                               type="button"
                               onClick={() => handleChickenClick(row.fowl)}
-                              className="font-bold text-card-foreground hover:text-emerald-600 dark:hover:text-emerald-400 truncate text-left cursor-pointer hover:underline"
+                              className="text-card-foreground cursor-pointer truncate text-left font-bold hover:text-emerald-600 hover:underline dark:hover:text-emerald-400"
                             >
                               {row.fowl.name}
                             </button>
                           </div>
-                          <p className="text-xs text-muted-foreground font-semibold">
+                          <p className="text-muted-foreground text-xs font-semibold">
                             {roleLabel(row.role)} · {row.fowl.breed || '—'}
                           </p>
                         </div>
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-center font-bold text-foreground">
+                    <td className="text-foreground px-3 py-2.5 text-center font-bold">
                       {row.stats.total}
                     </td>
-                    <td className="py-2.5 px-3 text-center whitespace-nowrap">
+                    <td className="px-3 py-2.5 text-center whitespace-nowrap">
                       <button
                         type="button"
                         onClick={() => handleFightsClick(row.fowl)}
-                        className="font-mono font-bold text-foreground hover:text-emerald-600 hover:underline cursor-pointer"
+                        className="text-foreground cursor-pointer font-mono font-bold hover:text-emerald-600 hover:underline"
                         title="View match history"
                       >
                         {row.stats.wins}W-{row.stats.losses}L
                         {row.stats.draws > 0 ? `-${row.stats.draws}D` : ''}
                       </button>
                     </td>
-                    <td className="py-2.5 px-3 whitespace-nowrap">
+                    <td className="px-3 py-2.5 whitespace-nowrap">
                       <div className="flex items-center gap-2">
-                        <WinRatePill stats={row.stats} wins={row.stats.wins} losses={row.stats.losses} />
+                        <WinRatePill
+                          stats={row.stats}
+                          wins={row.stats.wins}
+                          losses={row.stats.losses}
+                        />
                         {row.stats.decided > 0 && (
-                          <div className="w-14 bg-muted rounded-full h-1.5 overflow-hidden shrink-0 hidden md:block">
+                          <div className="bg-muted hidden h-1.5 w-14 shrink-0 overflow-hidden rounded-full md:block">
                             <div
                               className={`h-full rounded-full ${
-                                pct >= 60 ? 'bg-emerald-500' : pct >= 40 ? 'bg-amber-500' : 'bg-rose-500'
+                                pct >= 60
+                                  ? 'bg-emerald-500'
+                                  : pct >= 40
+                                    ? 'bg-amber-500'
+                                    : 'bg-rose-500'
                               }`}
                               style={{ width: `${pct}%` }}
                             />
@@ -361,7 +377,7 @@ export default function PerFowlBreakdownModal({
                         )}
                       </div>
                     </td>
-                    <td className="py-2.5 px-3 text-right text-muted-foreground font-semibold whitespace-nowrap">
+                    <td className="text-muted-foreground px-3 py-2.5 text-right font-semibold whitespace-nowrap">
                       {row.lastMatchDate || '—'}
                     </td>
                   </tr>
@@ -369,7 +385,10 @@ export default function PerFowlBreakdownModal({
               })}
               {sortedRows.length === 0 && (
                 <tr>
-                  <td colSpan={6} className="py-8 text-center text-muted-foreground text-sm font-semibold">
+                  <td
+                    colSpan={6}
+                    className="text-muted-foreground py-8 text-center text-sm font-semibold"
+                  >
                     No chickens match the current filter.
                   </td>
                 </tr>
@@ -377,22 +396,28 @@ export default function PerFowlBreakdownModal({
             </tbody>
             {/* Pinned TOTAL Row */}
             <tfoot>
-              <tr data-testid="breakdown-total-row" className="bg-muted/80 font-black border-t-2 border-border text-foreground">
-                <td colSpan={2} className="py-3 px-3 text-left">
-                  In selected range · {sortedRows.length} chickens · {totalStats.total} matches · {totalStats.wins}W-{totalStats.losses}L · {totalStats.winRate !== null ? `${totalStats.winRate}%` : '—%'}
+              <tr
+                data-testid="breakdown-total-row"
+                className="bg-muted/80 border-border text-foreground border-t-2 font-black"
+              >
+                <td colSpan={2} className="px-3 py-3 text-left">
+                  In selected range · {sortedRows.length} chickens · {totalStats.total} matches ·{' '}
+                  {totalStats.wins}W-{totalStats.losses}L ·{' '}
+                  {totalStats.winRate !== null ? `${totalStats.winRate}%` : '—%'}
                 </td>
-                <td className="py-3 px-3 text-center">{totalStats.total}</td>
-                <td className="py-3 px-3 text-center whitespace-nowrap">
+                <td className="px-3 py-3 text-center">{totalStats.total}</td>
+                <td className="px-3 py-3 text-center whitespace-nowrap">
                   {totalStats.wins}W-{totalStats.losses}L
                   {totalStats.draws > 0 ? `-${totalStats.draws}D` : ''}
                 </td>
-                <td colSpan={2} className="py-3 px-3 text-right whitespace-nowrap">
+                <td colSpan={2} className="px-3 py-3 text-right whitespace-nowrap">
                   <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full border text-xs ${getWinRatePillClasses(
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs ${getWinRatePillClasses(
                       totalStats,
                     )}`}
                   >
-                    {totalStats.winRate !== null ? `${totalStats.winRate}%` : '—%'} · {totalStats.wins}W-{totalStats.losses}L
+                    {totalStats.winRate !== null ? `${totalStats.winRate}%` : '—%'} ·{' '}
+                    {totalStats.wins}W-{totalStats.losses}L
                   </span>
                 </td>
               </tr>
@@ -401,7 +426,7 @@ export default function PerFowlBreakdownModal({
         </div>
 
         {/* Mobile View (< sm) */}
-        <div className="sm:hidden space-y-2.5">
+        <div className="space-y-2.5 sm:hidden">
           {sortedRows.map((row, index) => {
             const code =
               row.fowl.birth_code ||
@@ -412,33 +437,33 @@ export default function PerFowlBreakdownModal({
             return (
               <div
                 key={row.fowl.id}
-                className="bg-card border border-border rounded-lg p-3 space-y-2 shadow-2xs"
+                className="bg-card border-border space-y-2 rounded-lg border p-3 shadow-2xs"
               >
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2 min-w-0">
-                    <span className="text-xs font-bold text-muted-foreground">#{index + 1}</span>
+                  <div className="flex min-w-0 items-center gap-2">
+                    <span className="text-muted-foreground text-xs font-bold">#{index + 1}</span>
                     {code && (
-                      <span className="font-mono text-xs font-black px-1.5 py-0.5 rounded bg-muted text-foreground border border-border shrink-0">
+                      <span className="bg-muted text-foreground border-border shrink-0 rounded border px-1.5 py-0.5 font-mono text-xs font-black">
                         [{formatBirdCodeForDisplay(code)}]
                       </span>
                     )}
                     <button
                       type="button"
                       onClick={() => handleChickenClick(row.fowl)}
-                      className="text-xs font-bold text-card-foreground truncate text-left cursor-pointer hover:underline"
+                      className="text-card-foreground cursor-pointer truncate text-left text-xs font-bold hover:underline"
                     >
                       {row.fowl.name}
                     </button>
                   </div>
                   <WinRatePill stats={row.stats} wins={row.stats.wins} losses={row.stats.losses} />
                 </div>
-                <div className="flex items-center justify-between text-xs text-muted-foreground pt-1 border-t border-border/40">
+                <div className="text-muted-foreground border-border/40 flex items-center justify-between border-t pt-1 text-xs">
                   <span>{roleLabel(row.role)}</span>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
                       onClick={() => handleFightsClick(row.fowl)}
-                      className="font-mono font-bold text-foreground hover:underline"
+                      className="text-foreground font-mono font-bold hover:underline"
                     >
                       {row.stats.wins}W-{row.stats.losses}L
                     </button>
@@ -449,21 +474,33 @@ export default function PerFowlBreakdownModal({
             );
           })}
           {sortedRows.length === 0 && (
-            <div className="py-8 text-center text-muted-foreground text-sm font-semibold">
+            <div className="text-muted-foreground py-8 text-center text-sm font-semibold">
               No chickens match the current filter.
             </div>
           )}
 
           {/* Pinned Mobile Total Card */}
-          <div data-testid="breakdown-mobile-total" className="bg-muted/80 border-2 border-border rounded-lg p-3 font-black text-xs space-y-1.5 mt-3">
+          <div
+            data-testid="breakdown-mobile-total"
+            className="bg-muted/80 border-border mt-3 space-y-1.5 rounded-lg border-2 p-3 text-xs font-black"
+          >
             <div className="flex items-center justify-between gap-2">
-              <span>In selected range · {sortedRows.length} chickens · {totalStats.total} matches · {totalStats.wins}W-{totalStats.losses}L · {totalStats.winRate !== null ? `${totalStats.winRate}%` : '—%'}</span>
-              <span className={`px-2 py-0.5 rounded-full border text-xs ${getWinRatePillClasses(totalStats)}`}>
+              <span>
+                In selected range · {sortedRows.length} chickens · {totalStats.total} matches ·{' '}
+                {totalStats.wins}W-{totalStats.losses}L ·{' '}
+                {totalStats.winRate !== null ? `${totalStats.winRate}%` : '—%'}
+              </span>
+              <span
+                className={`rounded-full border px-2 py-0.5 text-xs ${getWinRatePillClasses(totalStats)}`}
+              >
                 {totalStats.winRate !== null ? `${totalStats.winRate}%` : '—%'}
               </span>
             </div>
-            <div className="text-xs text-muted-foreground font-semibold flex items-center justify-between">
-              <span>Combined record: {totalStats.wins}W-{totalStats.losses}L{totalStats.draws > 0 ? `-${totalStats.draws}D` : ''}</span>
+            <div className="text-muted-foreground flex items-center justify-between text-xs font-semibold">
+              <span>
+                Combined record: {totalStats.wins}W-{totalStats.losses}L
+                {totalStats.draws > 0 ? `-${totalStats.draws}D` : ''}
+              </span>
               <span>Decided: {totalStats.decided} matches</span>
             </div>
           </div>
@@ -471,8 +508,8 @@ export default function PerFowlBreakdownModal({
       </div>
 
       {/* Note under the table */}
-      <div className="px-6 py-3 border-t border-border bg-muted/20 shrink-0">
-        <p className="text-xs text-muted-foreground font-medium">
+      <div className="border-border bg-muted/20 shrink-0 border-t px-6 py-3">
+        <p className="text-muted-foreground text-xs font-medium">
           Note: Draws are excluded. Percentages with few matches are less reliable.
         </p>
       </div>

@@ -14,6 +14,7 @@ import RegistryNav from '@/components/profiling/RegistryNav';
 import BreedsPage from '@/app/(dashboard)/breeds/page';
 import { useUrlTab } from '@/lib/hooks/use-url-tab';
 import { useBreedsView } from '@/lib/hooks/use-breeds-view';
+import { useOpenFowlProfile } from '@/lib/hooks/use-open-fowl-profile';
 import { REGISTRY_TABS } from '@/lib/nav-manifest';
 import { toastMessage } from '@/lib/toast-bus';
 import { SIRE_MATERIAL_MOVED_MESSAGE } from '@/lib/registry-labels';
@@ -24,6 +25,7 @@ export default function ProfilingPage() {
   const fowl = useFowl();
   const ui = useUI();
   const router = useRouter();
+  const { openFowlProfile } = useOpenFowlProfile();
 
   const {
     fowls,
@@ -119,9 +121,8 @@ export default function ProfilingPage() {
   const setProfilingSubTab = ui.setProfilingSubTab;
   const { breedsViewOpen, openBreeds, closeBreeds } = useBreedsView();
   const auth = useAuthOptional();
-  const canCreateBreeds = !auth
-    || !auth.authChecked
-    || (Boolean(auth.currentUserId) && auth.userActive);
+  const canCreateBreeds =
+    !auth || !auth.authChecked || (Boolean(auth.currentUserId) && auth.userActive);
 
   // Handle redirect from legacy ?tab=sire-material or ?tab=sireMaterial
   useEffect(() => {
@@ -160,11 +161,7 @@ export default function ProfilingPage() {
       if (urlTab !== profilingSubTab) setProfilingSubTab(urlTab);
       return;
     }
-    if (
-      urlTabMeta.change === 'mount'
-      && urlTabMeta.paramPresent
-      && !mountUrlAppliedRef.current
-    ) {
+    if (urlTabMeta.change === 'mount' && urlTabMeta.paramPresent && !mountUrlAppliedRef.current) {
       // The mount read stays 'mount' until the user changes the tab, so guard
       // it: otherwise a programmatic switch (save, cancel, return from Breeds)
       // snaps back to whatever ?tab= the user landed on.
@@ -189,9 +186,8 @@ export default function ProfilingPage() {
       : null;
 
   const formViewActive = profilingSubTab === 'form' && !breedsViewOpen;
-  const breedsFromForm = Boolean(ui.breedFlow)
-    || Boolean(ui.editingFowl)
-    || profilingSubTab === 'form';
+  const breedsFromForm =
+    Boolean(ui.breedFlow) || Boolean(ui.editingFowl) || profilingSubTab === 'form';
   const breedsBackLabel = breedsFromForm
     ? t('registry.backToRegistration')
     : t('registry.backToRegistry');
@@ -230,18 +226,13 @@ export default function ProfilingPage() {
     if (flow.target.kind === 'create') {
       selectCreatedBreed(flow.target, name);
       selected = true;
-    } else if (
-      ui.editingFowl
-      && String(ui.editingFowl.id) === String(flow.target.fowlId)
-    ) {
+    } else if (ui.editingFowl && String(ui.editingFowl.id) === String(flow.target.fowlId)) {
       selectCreatedBreed(flow.target, name);
       selected = true;
     }
 
     toastMessage(
-      selected
-        ? t('registry.breedAddedSelected')
-        : t('registry.breedCreated', { name }),
+      selected ? t('registry.breedAddedSelected') : t('registry.breedCreated', { name }),
       'success',
     );
     ui.setBreedFlow(null);
@@ -377,7 +368,7 @@ export default function ProfilingPage() {
           onGoToInventory={() => router.push('/catalog')}
           handleOpenEditModal={handleOpenEditModal}
           handleSetActiveStatus={handleSetActiveStatus}
-          setSelectedFowlForDetails={ui.setSelectedFowlForDetails}
+          setSelectedFowlForDetails={openFowlProfile}
           setSelectedFowlForArchive={ui.setSelectedFowlForArchive}
           setSelectedFowlForDeceased={ui.setSelectedFowlForDeceased}
         />

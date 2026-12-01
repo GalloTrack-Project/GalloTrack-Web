@@ -27,22 +27,25 @@ import ChickenEntryName from '@/components/match/ChickenEntryName';
 import LinkChickenModal from '@/components/match/LinkChickenModal';
 import HistoricalGroupModal from '@/components/match/HistoricalGroupModal';
 import ReviewUnlinkedGroupsModal from '@/components/match/ReviewUnlinkedGroupsModal';
-import { groupUnlinkedMatches, historicalGroupKey, type HistoricalMatchGroup } from '@/lib/historical-matches';
+import {
+  groupUnlinkedMatches,
+  historicalGroupKey,
+  type HistoricalMatchGroup,
+} from '@/lib/historical-matches';
 import { Modal } from '@/components/ui';
 import { formatBirdCodeForDisplay } from '@/lib/bird-code';
 import { useFowl } from '@/lib/contexts/fowl-context';
-import { useUI } from '@/lib/contexts/ui-context';
 import { useT } from '@/lib/i18n';
+import { useOpenFowlProfile } from '@/lib/hooks/use-open-fowl-profile';
 import { canFight, sexLabel } from '@/lib/helpers';
 import { photosFor, postersFor, videosFor } from '@/lib/services/media-service';
-import { linkHistoricalMatchesToFowl, unlinkHistoricalMatch } from '@/lib/services/match-link-service';
+import {
+  linkHistoricalMatchesToFowl,
+  unlinkHistoricalMatch,
+} from '@/lib/services/match-link-service';
 import { fetchFowls } from '@/lib/services/fowl-service';
 import type { MatchRecord, FowlRecord } from '@/lib/types';
-import {
-  buildChickenMatchStatsMap,
-  computeWinRate,
-  getWinRatePillClasses,
-} from '@/lib/win-rate';
+import { buildChickenMatchStatsMap, computeWinRate, getWinRatePillClasses } from '@/lib/win-rate';
 
 const PAGE_SIZE = 10;
 
@@ -52,7 +55,7 @@ export default function MatchLogsView() {
   const searchParams = useSearchParams();
 
   const t = useT();
-  const ui = useUI();
+  const { openFowlProfile } = useOpenFowlProfile();
   const { fowls, matchHistory, matchMedia, birdCodes, loading, fetchDatabaseResources } = useFowl();
   const [editingMatch, setEditingMatch] = useState<MatchRecord | null>(null);
   const [linkingMatch, setLinkingMatch] = useState<MatchRecord | null>(null);
@@ -106,7 +109,17 @@ export default function MatchLogsView() {
     setSortOrder(urlSort);
     setUnlinkedOnly(urlUnlinked);
     setCurrentPage(isNaN(urlPage) || urlPage < 1 ? 1 : urlPage);
-  }, [urlSearch, urlOutcome, urlChickenId, urlClass, urlStartDate, urlEndDate, urlSort, urlUnlinked, urlPage]);
+  }, [
+    urlSearch,
+    urlOutcome,
+    urlChickenId,
+    urlClass,
+    urlStartDate,
+    urlEndDate,
+    urlSort,
+    urlUnlinked,
+    urlPage,
+  ]);
 
   // Update URL helper
   const updateUrlParams = useCallback(
@@ -379,13 +392,7 @@ export default function MatchLogsView() {
       });
       return false;
     }
-    return linkMatchesToFowl(
-      matches,
-      fowl.id,
-      fowl.name,
-      fowl.breed || 'Unknown',
-      options,
-    );
+    return linkMatchesToFowl(matches, fowl.id, fowl.name, fowl.breed || 'Unknown', options);
   };
 
   const handleCreateAndLink = async (
@@ -429,10 +436,7 @@ export default function MatchLogsView() {
     setUnlinkingMatch(null);
   };
 
-  const unlinkedGroups = useMemo(
-    () => groupUnlinkedMatches(matchHistory),
-    [matchHistory],
-  );
+  const unlinkedGroups = useMemo(() => groupUnlinkedMatches(matchHistory), [matchHistory]);
 
   const closeLinkModal = () => {
     setLinkingMatch(null);
@@ -482,7 +486,8 @@ export default function MatchLogsView() {
                     : 'border-border bg-muted text-muted-foreground hover:text-foreground'
                 }`}
               >
-                {unlinkedCount} historical {unlinkedCount === 1 ? 'entry needs' : 'entries need'} a profile
+                {unlinkedCount} historical {unlinkedCount === 1 ? 'entry needs' : 'entries need'} a
+                profile
               </button>
               <button
                 type="button"
@@ -666,9 +671,7 @@ export default function MatchLogsView() {
             </div>
             <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
               <span className="text-foreground">
-                {filteredMatches.length === 1
-                  ? '1 match'
-                  : `${filteredMatches.length} matches`}
+                {filteredMatches.length === 1 ? '1 match' : `${filteredMatches.length} matches`}
               </span>
               <span className="text-border" aria-hidden="true">
                 |
@@ -759,9 +762,7 @@ export default function MatchLogsView() {
                   >
                     <button
                       type="button"
-                      onClick={() =>
-                        handleSortChange(sortOrder === 'newest' ? 'oldest' : 'newest')
-                      }
+                      onClick={() => handleSortChange(sortOrder === 'newest' ? 'oldest' : 'newest')}
                       aria-label={`Sort by match date ${
                         sortOrder === 'newest' ? 'ascending' : 'descending'
                       }`}
@@ -789,7 +790,7 @@ export default function MatchLogsView() {
               </thead>
               <tbody className="divide-border text-muted-foreground divide-y font-semibold">
                 {paginatedRows.map((log) => {
-                  const fowl = log.fowl_id != null ? fowlById.get(log.fowl_id) ?? null : null;
+                  const fowl = log.fowl_id != null ? (fowlById.get(log.fowl_id) ?? null) : null;
                   const code = fowl ? birdCodes.get(String(fowl.id)) : '';
                   const hatch = fowl?.birthdate;
                   const isOrphan = !fowl;
@@ -799,7 +800,7 @@ export default function MatchLogsView() {
                   const openFowlInfo = fowl
                     ? (event: React.MouseEvent) => {
                         event.stopPropagation();
-                        ui.setSelectedFowlForDetails(fowl);
+                        openFowlProfile(fowl);
                       }
                     : undefined;
 
@@ -867,7 +868,7 @@ export default function MatchLogsView() {
                             className="focus-visible:ring-ring flex w-full min-w-0 cursor-pointer flex-col items-start rounded-md text-left focus-visible:ring-2 focus-visible:outline-none"
                           >
                             <div className="flex min-w-0 flex-wrap items-center gap-2">
-                              <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-border bg-muted">
+                              <div className="border-border bg-muted flex h-8 w-8 shrink-0 items-center justify-center rounded-full border">
                                 <ChickenIcon className="text-muted-foreground h-3.5 w-3.5" />
                               </div>
                               <ChickenEntryName name={log.entry_name} variant="historical" />
@@ -963,7 +964,7 @@ export default function MatchLogsView() {
                               onClick={() => setUnlinkingMatch(log)}
                               aria-label={`Unlink chicken profile from ${log.entry_name}`}
                               title="Unlink from profile"
-                              className="border-border bg-card text-muted-foreground hover:border-rose-400 hover:text-rose-700 inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded border transition-colors"
+                              className="border-border bg-card text-muted-foreground inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded border transition-colors hover:border-rose-400 hover:text-rose-700"
                             >
                               <Unlink className="h-3.5 w-3.5" aria-hidden="true" />
                             </button>

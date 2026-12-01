@@ -168,14 +168,14 @@ describe('Match Actions Regression & Accessibility Suite', () => {
     it('opens chicken details instead of navigating to the edit page when the chicken identifier is clicked', () => {
       render(<MatchLogsTable matches={mockMatches} />);
 
-      fireEvent.click(
-        screen.getAllByRole('button', { name: /View info for Thunder King/i })[0],
-      );
+      fireEvent.click(screen.getAllByRole('button', { name: /View info for Thunder King/i })[0]);
 
       expect(mockSetSelectedFowlForDetails).toHaveBeenCalledWith(
         expect.objectContaining({ id: 10 }),
       );
-      expect(mockPush).not.toHaveBeenCalled();
+      expect(mockPush).toHaveBeenCalledWith(expect.stringMatching(/^\/match-logs\?.*profile=10/), {
+        scroll: false,
+      });
     });
 
     it('does not navigate to the edit page when an unlinked historical chicken cell is clicked', () => {
@@ -225,7 +225,9 @@ describe('Match Actions Regression & Accessibility Suite', () => {
     it('preselects valid active rooster without warning', () => {
       render(<MatchRecordForm mode="add" initialFowlId={10} />);
 
-      const select = screen.getByRole('combobox', { name: /Select Local Chicken Entry/i }) as HTMLSelectElement;
+      const select = screen.getByRole('combobox', {
+        name: /Select Local Chicken Entry/i,
+      }) as HTMLSelectElement;
       expect(select.value).toBe('10');
       expect(screen.queryByRole('status')).toBeNull();
     });
@@ -233,7 +235,9 @@ describe('Match Actions Regression & Accessibility Suite', () => {
     it('fails gracefully with empty selector and clear message when fowl is not found', () => {
       render(<MatchRecordForm mode="add" initialFowlId={999} />);
 
-      const select = screen.getByRole('combobox', { name: /Select Local Chicken Entry/i }) as HTMLSelectElement;
+      const select = screen.getByRole('combobox', {
+        name: /Select Local Chicken Entry/i,
+      }) as HTMLSelectElement;
       expect(select.value).toBe('');
       const warning = screen.getByRole('status');
       expect(warning).toHaveTextContent(/Chicken #999 was not found in your registry/i);
@@ -242,7 +246,9 @@ describe('Match Actions Regression & Accessibility Suite', () => {
     it('fails gracefully with empty selector and clear message when fowl is inactive (Deceased)', () => {
       render(<MatchRecordForm mode="add" initialFowlId={20} />);
 
-      const select = screen.getByRole('combobox', { name: /Select Local Chicken Entry/i }) as HTMLSelectElement;
+      const select = screen.getByRole('combobox', {
+        name: /Select Local Chicken Entry/i,
+      }) as HTMLSelectElement;
       expect(select.value).toBe('');
       const warning = screen.getByRole('status');
       expect(warning).toHaveTextContent(/"Inactive Veteran" is marked as Deceased/i);
@@ -251,7 +257,9 @@ describe('Match Actions Regression & Accessibility Suite', () => {
     it('fails gracefully with empty selector and clear message when fowl is female (Hen)', () => {
       render(<MatchRecordForm mode="add" initialFowlId={30} />);
 
-      const select = screen.getByRole('combobox', { name: /Select Local Chicken Entry/i }) as HTMLSelectElement;
+      const select = screen.getByRole('combobox', {
+        name: /Select Local Chicken Entry/i,
+      }) as HTMLSelectElement;
       expect(select.value).toBe('');
       const warning = screen.getByRole('status');
       expect(warning).toHaveTextContent(/"Queen Mother" is female/i);

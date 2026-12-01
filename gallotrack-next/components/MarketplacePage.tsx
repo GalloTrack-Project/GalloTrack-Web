@@ -353,7 +353,7 @@ type Props = {
   /** Deceased restore is owner-only. */
   canRestoreDeceased?: boolean;
   /** Open the full profile modal (Registry details) from a card. */
-  setSelectedFowlForDetails?: (fowl: FowlRecord) => void;
+  setSelectedFowlForDetails?: (fowl: FowlRecord, opener?: HTMLElement) => void;
   /** Show skeleton cards while the flock is still loading. */
   loading?: boolean;
 };
@@ -412,7 +412,7 @@ function FowlCard({
   code?: string;
   query?: string;
   parentHint?: string;
-  onOpenProfile?: () => void;
+  onOpenProfile?: (opener: HTMLElement) => void;
   onRestore?: () => void;
   classification?: BreedingClassification;
 }) {
@@ -617,9 +617,11 @@ function FowlCard({
         <div className="border-border/60 mt-auto flex min-w-0 flex-wrap items-center justify-between gap-2 border-t pt-3">
           <button
             type="button"
+            data-fowl-profile-opener={fowl.id}
+            aria-label={t('registry.openFullProfileAria', { name: fowl.name })}
             onClick={(event) => {
               event.stopPropagation();
-              if (onOpenProfile) onOpenProfile();
+              if (onOpenProfile) onOpenProfile(event.currentTarget);
               else onClick();
             }}
             className="text-brand focus-visible:ring-focus-ring focus-visible:ring-offset-background inline-flex min-h-11 items-center gap-1 rounded-md text-xs font-black underline-offset-4 hover:underline focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:outline-none"
@@ -1524,7 +1526,9 @@ export default function MarketplacePage({
                     query={debouncedQuery}
                     parentHint={parentHint}
                     onOpenProfile={
-                      setSelectedFowlForDetails ? () => setSelectedFowlForDetails(fowl) : undefined
+                      setSelectedFowlForDetails
+                        ? (opener) => setSelectedFowlForDetails(fowl, opener)
+                        : undefined
                     }
                     onRestore={restorable ? () => setRestoreTarget(fowl) : undefined}
                     classification={classificationMap.get(String(fowl.id))}

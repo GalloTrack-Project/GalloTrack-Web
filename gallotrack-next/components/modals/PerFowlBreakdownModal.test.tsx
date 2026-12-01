@@ -4,6 +4,12 @@ import { render, screen, fireEvent, within } from '@testing-library/react';
 import PerFowlBreakdownModal from './PerFowlBreakdownModal';
 import type { FowlRecord, MatchRecord } from '@/lib/types';
 
+vi.mock('next/navigation', () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn(), back: vi.fn() }),
+  usePathname: () => '/dashboard',
+  useSearchParams: () => new URLSearchParams(),
+}));
+
 // Mock UI context
 const mockSetFightHistoryFowl = vi.fn();
 const mockSetSelectedFowlForDetails = vi.fn();
@@ -16,20 +22,103 @@ vi.mock('@/lib/contexts/ui-context', () => ({
 }));
 
 const mockFowls: FowlRecord[] = [
-  { id: 1, name: 'Sweater Red Storm', gender: 'Rooster', breed: 'Sweater', registry_role: 'Breeding Male', status: 'Active', chicken_code: '1A1' } as FowlRecord,
-  { id: 2, name: 'Iron Lemon', gender: 'Rooster', breed: 'Lemon', registry_role: 'Breeding Male', status: 'Active', chicken_code: '2B1' } as FowlRecord,
-  { id: 3, name: 'Hatch Crown', gender: 'Rooster', breed: 'Hatch', registry_role: 'Non-Breeding', status: 'Active', chicken_code: '3C1' } as FowlRecord,
-  { id: 4, name: 'Hatch Mountain', gender: 'Rooster', breed: 'Hatch', registry_role: 'Non-Breeding', status: 'Active', chicken_code: '3C2' } as FowlRecord,
-  { id: 5, name: 'Hatch Silver', gender: 'Rooster', breed: 'Hatch', registry_role: 'Non-Breeding', status: 'Active', chicken_code: '3C3' } as FowlRecord,
-  { id: 6, name: 'Untested Hen', gender: 'Hen', breed: 'Kelso', registry_role: 'Breeding Female', status: 'Active', chicken_code: '4D1' } as FowlRecord,
+  {
+    id: 1,
+    name: 'Sweater Red Storm',
+    gender: 'Rooster',
+    breed: 'Sweater',
+    registry_role: 'Breeding Male',
+    status: 'Active',
+    chicken_code: '1A1',
+  } as FowlRecord,
+  {
+    id: 2,
+    name: 'Iron Lemon',
+    gender: 'Rooster',
+    breed: 'Lemon',
+    registry_role: 'Breeding Male',
+    status: 'Active',
+    chicken_code: '2B1',
+  } as FowlRecord,
+  {
+    id: 3,
+    name: 'Hatch Crown',
+    gender: 'Rooster',
+    breed: 'Hatch',
+    registry_role: 'Non-Breeding',
+    status: 'Active',
+    chicken_code: '3C1',
+  } as FowlRecord,
+  {
+    id: 4,
+    name: 'Hatch Mountain',
+    gender: 'Rooster',
+    breed: 'Hatch',
+    registry_role: 'Non-Breeding',
+    status: 'Active',
+    chicken_code: '3C2',
+  } as FowlRecord,
+  {
+    id: 5,
+    name: 'Hatch Silver',
+    gender: 'Rooster',
+    breed: 'Hatch',
+    registry_role: 'Non-Breeding',
+    status: 'Active',
+    chicken_code: '3C3',
+  } as FowlRecord,
+  {
+    id: 6,
+    name: 'Untested Hen',
+    gender: 'Hen',
+    breed: 'Kelso',
+    registry_role: 'Breeding Female',
+    status: 'Active',
+    chicken_code: '4D1',
+  } as FowlRecord,
 ];
 
 const mockMatches: MatchRecord[] = [
-  { id: 101, fowl_id: 1, entry_name: 'Sweater Red Storm', outcome: 'Win', date: '2026-05-01', status: 'Completed' } as MatchRecord,
-  { id: 102, fowl_id: 2, entry_name: 'Iron Lemon', outcome: 'Win', date: '2026-05-02', status: 'Completed' } as MatchRecord,
-  { id: 103, fowl_id: 3, entry_name: 'Hatch Crown', outcome: 'Win', date: '2026-05-03', status: 'Completed' } as MatchRecord,
-  { id: 104, fowl_id: 4, entry_name: 'Hatch Mountain', outcome: 'Win', date: '2026-05-04', status: 'Completed' } as MatchRecord,
-  { id: 105, fowl_id: 5, entry_name: 'Hatch Silver', outcome: 'Loss', date: '2026-05-05', status: 'Completed' } as MatchRecord,
+  {
+    id: 101,
+    fowl_id: 1,
+    entry_name: 'Sweater Red Storm',
+    outcome: 'Win',
+    date: '2026-05-01',
+    status: 'Completed',
+  } as MatchRecord,
+  {
+    id: 102,
+    fowl_id: 2,
+    entry_name: 'Iron Lemon',
+    outcome: 'Win',
+    date: '2026-05-02',
+    status: 'Completed',
+  } as MatchRecord,
+  {
+    id: 103,
+    fowl_id: 3,
+    entry_name: 'Hatch Crown',
+    outcome: 'Win',
+    date: '2026-05-03',
+    status: 'Completed',
+  } as MatchRecord,
+  {
+    id: 104,
+    fowl_id: 4,
+    entry_name: 'Hatch Mountain',
+    outcome: 'Win',
+    date: '2026-05-04',
+    status: 'Completed',
+  } as MatchRecord,
+  {
+    id: 105,
+    fowl_id: 5,
+    entry_name: 'Hatch Silver',
+    outcome: 'Loss',
+    date: '2026-05-05',
+    status: 'Completed',
+  } as MatchRecord,
 ];
 
 describe('PerFowlBreakdownModal', () => {
@@ -40,7 +129,7 @@ describe('PerFowlBreakdownModal', () => {
         onClose={vi.fn()}
         fowls={mockFowls}
         matchHistory={mockMatches}
-      />
+      />,
     );
 
     expect(screen.getByText('Win rate by chicken')).toBeInTheDocument();
@@ -63,7 +152,7 @@ describe('PerFowlBreakdownModal', () => {
         onClose={vi.fn()}
         fowls={mockFowls}
         matchHistory={mockMatches}
-      />
+      />,
     );
 
     const totalRow = screen.getByTestId('breakdown-total-row');
@@ -88,7 +177,12 @@ describe('PerFowlBreakdownModal', () => {
     ] as MatchRecord[];
 
     render(
-      <PerFowlBreakdownModal show={true} onClose={vi.fn()} fowls={[renamed]} matchHistory={matches} />,
+      <PerFowlBreakdownModal
+        show={true}
+        onClose={vi.fn()}
+        fowls={[renamed]}
+        matchHistory={matches}
+      />,
     );
 
     expect(screen.getAllByText('Renamed Cock').length).toBeGreaterThanOrEqual(1);
@@ -119,7 +213,7 @@ describe('PerFowlBreakdownModal', () => {
         onClose={vi.fn()}
         fowls={mockFowls}
         matchHistory={mockMatches}
-      />
+      />,
     );
 
     const breedingMaleFilter = screen.getByRole('button', { name: /Breeding Male/i });
@@ -149,8 +243,22 @@ describe('PerFowlBreakdownModal', () => {
       vi.setSystemTime(new Date('2026-06-01T14:00:00Z'));
 
       const testMatches: MatchRecord[] = [
-        { id: 201, fowl_id: 1, entry_name: 'Sweater Red Storm', outcome: 'Win', date: '2026-06-01', status: 'Completed' } as MatchRecord,
-        { id: 202, fowl_id: 2, entry_name: 'Iron Lemon', outcome: 'Win', date: '2026-06-02', status: 'Completed' } as MatchRecord,
+        {
+          id: 201,
+          fowl_id: 1,
+          entry_name: 'Sweater Red Storm',
+          outcome: 'Win',
+          date: '2026-06-01',
+          status: 'Completed',
+        } as MatchRecord,
+        {
+          id: 202,
+          fowl_id: 2,
+          entry_name: 'Iron Lemon',
+          outcome: 'Win',
+          date: '2026-06-02',
+          status: 'Completed',
+        } as MatchRecord,
       ];
 
       // 1. Open modal on Day 1 with "today" preset
@@ -161,7 +269,7 @@ describe('PerFowlBreakdownModal', () => {
           fowls={mockFowls}
           matchHistory={testMatches}
           initialDatePreset="today"
-        />
+        />,
       );
 
       // On Day 1, only Sweater Red Storm's match matches today (2026-06-01)
@@ -176,7 +284,7 @@ describe('PerFowlBreakdownModal', () => {
           fowls={mockFowls}
           matchHistory={testMatches}
           initialDatePreset="today"
-        />
+        />,
       );
       expect(screen.queryByText('Win rate by chicken')).not.toBeInTheDocument();
 
@@ -191,7 +299,7 @@ describe('PerFowlBreakdownModal', () => {
           fowls={mockFowls}
           matchHistory={testMatches}
           initialDatePreset="today"
-        />
+        />,
       );
 
       // On Day 2, nowMs refreshed on reopen, so today is now 2026-06-02

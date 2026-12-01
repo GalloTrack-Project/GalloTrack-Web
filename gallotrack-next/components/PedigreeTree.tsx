@@ -12,6 +12,7 @@ import { getOffspringParentageRelatedness } from '@/lib/relatedness-classificati
 import RelatednessBadge from '@/components/RelatednessBadge';
 import { birdCodeOf, compareBirdCodesNatural, formatBirdCodeForDisplay } from '@/lib/bird-code';
 import { useUI } from '@/lib/contexts/ui-context';
+import { useOpenFowlProfile } from '@/lib/hooks/use-open-fowl-profile';
 import { useT } from '@/lib/i18n';
 import BloodlineBreakdown from '@/components/BloodlineBreakdown';
 import ChickenIcon from '@/components/ChickenIcon';
@@ -333,7 +334,7 @@ export function CompactNodeCard(props: CompactNodeCardProps) {
                 onRegisterMerged({ breed: childBreedHint, childName: childName || '' })
               }
               aria-label={t('registry.registerAncestor')}
-              className="bg-muted text-muted-foreground flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-win/20 hover:text-primary "
+              className="bg-muted text-muted-foreground hover:bg-win/20 hover:text-primary flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -363,7 +364,8 @@ export function CompactNodeCard(props: CompactNodeCardProps) {
   };
 
   if (missing) {
-    const missingDisplayName = name && !isFoundationName(name) ? name : t('registry.unknownParents');
+    const missingDisplayName =
+      name && !isFoundationName(name) ? name : t('registry.unknownParents');
     return (
       <div
         data-node-box="true"
@@ -399,7 +401,7 @@ export function CompactNodeCard(props: CompactNodeCardProps) {
                 })
               }
               aria-label={t('registry.registerAncestor')}
-              className="bg-muted text-muted-foreground flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-win/20 hover:text-primary "
+              className="bg-muted text-muted-foreground hover:bg-win/20 hover:text-primary flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -424,14 +426,21 @@ export function CompactNodeCard(props: CompactNodeCardProps) {
       aria-level={node.gen + 1}
       onClick={recenter}
       onKeyDown={onKey}
-      className={`group h-[64px] w-[220px] shrink-0 rounded-md border text-left ${roleBorder} flex cursor-pointer items-center justify-between gap-2 self-center px-2.5 py-1.5 shadow-2xs transition-all hover:border-brand-orange/60 hover:shadow-xs focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:outline-none`}
+      className={`group h-[64px] w-[220px] shrink-0 rounded-md border text-left ${roleBorder} hover:border-brand-orange/60 focus-visible:ring-brand-orange flex cursor-pointer items-center justify-between gap-2 self-center px-2.5 py-1.5 shadow-2xs transition-all hover:shadow-xs focus-visible:ring-2 focus-visible:outline-none`}
     >
       <div className="flex min-w-0 flex-1 items-center gap-2">
-        <AncestorAvatar image_url={fowl.image_url} photo_path={fowl.photo_path} photo_thumb_path={fowl.photo_thumb_path} name={fowl.name} code={code} gender={fowl.gender} />
+        <AncestorAvatar
+          image_url={fowl.image_url}
+          photo_path={fowl.photo_path}
+          photo_thumb_path={fowl.photo_thumb_path}
+          name={fowl.name}
+          code={code}
+          gender={fowl.gender}
+        />
         <div className="min-w-0 flex-1 space-y-0.5">
           <div className="flex min-w-0 items-center gap-1">
             {code && (
-              <span className="py-0.2 shrink-0 rounded bg-accent-soft/80 px-1 font-mono text-[10px] font-black text-primary  ">
+              <span className="py-0.2 bg-accent-soft/80 text-primary shrink-0 rounded px-1 font-mono text-[10px] font-black">
                 [{code}]
               </span>
             )}
@@ -446,7 +455,7 @@ export function CompactNodeCard(props: CompactNodeCardProps) {
             <span>{baseSummary}</span>
             {isAssumed && baseSummary !== 'Not registered' && (
               <span
-                className="ml-1 text-xs font-extrabold text-low-sample "
+                className="text-low-sample ml-1 text-xs font-extrabold"
                 aria-label="Assumed lineage"
               >
                 ~
@@ -458,22 +467,22 @@ export function CompactNodeCard(props: CompactNodeCardProps) {
 
       <div className="flex shrink-0 items-center gap-1">
         {fowl.status === 'Archived' ? (
-          <span className="rounded bg-low-sample-bg px-1 text-[9px] font-extrabold text-low-sample uppercase  ">
+          <span className="bg-low-sample-bg text-low-sample rounded px-1 text-[9px] font-extrabold uppercase">
             Archived
           </span>
         ) : fowl.status === 'Deceased' ? (
-          <span className="rounded bg-loss-bg px-1 text-[9px] font-extrabold text-loss uppercase  ">
+          <span className="bg-loss-bg text-loss rounded px-1 text-[9px] font-extrabold uppercase">
             Deceased
           </span>
         ) : (
-          <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-win" title="Active" />
+          <span className="bg-win h-1.5 w-1.5 shrink-0 rounded-full" title="Active" />
         )}
         <button
           type="button"
           onClick={viewProfile}
           aria-label={`View profile of ${name}`}
           title={`View profile of ${name}`}
-          className="text-muted-foreground cursor-pointer rounded p-1 transition-colors hover:text-primary "
+          className="text-muted-foreground hover:text-primary cursor-pointer rounded p-1 transition-colors"
         >
           <ExternalLink className="h-3.5 w-3.5" />
         </button>
@@ -561,7 +570,7 @@ function SubjectSelector({ fowls, codes, subject, onSelect }: SubjectSelectorPro
           }}
           expanded={dropdownOpen}
           controls={dropdownOpen ? 'pedigree-subject-listbox' : undefined}
-          className="border-input-border bg-card text-card-foreground placeholder:text-foreground/90 h-9 w-full rounded-md border py-2 pr-8 pl-9 text-xs font-bold transition-all focus:border-primary focus:ring-2 focus:ring-primary/20 sm:text-sm [&::-webkit-search-cancel-button]:appearance-none"
+          className="border-input-border bg-card text-card-foreground placeholder:text-foreground/90 focus:border-primary focus:ring-primary/20 h-9 w-full rounded-md border py-2 pr-8 pl-9 text-xs font-bold transition-all focus:ring-2 sm:text-sm [&::-webkit-search-cancel-button]:appearance-none"
         />
         {searchQuery.length > 0 && (
           <button
@@ -606,11 +615,11 @@ function SubjectSelector({ fowls, codes, subject, onSelect }: SubjectSelectorPro
               >
                 <div className="flex min-w-0 items-center gap-2">
                   {code && (
-                    <span className="shrink-0 rounded border border-primary/20 bg-accent-soft px-1.5 py-0.5 font-mono text-xs font-black text-primary   ">
+                    <span className="border-primary/20 bg-accent-soft text-primary shrink-0 rounded border px-1.5 py-0.5 font-mono text-xs font-black">
                       [{formatBirdCodeForDisplay(code)}]
                     </span>
                   )}
-                  <span className="text-card-foreground truncate text-xs font-bold group-hover:text-primary ">
+                  <span className="text-card-foreground group-hover:text-primary truncate text-xs font-bold">
                     {f.name}
                   </span>
                 </div>
@@ -829,15 +838,17 @@ export default function PedigreeTree({
     });
   }, [fowls, onSelect]);
 
+  const { openFowlProfile } = useOpenFowlProfile();
+
   const handleViewProfile = useCallback(
     (f: FowlRecord) => {
       if (onViewProfile) {
         onViewProfile(f);
       } else {
-        ui.setSelectedFowlForDetails(f);
+        openFowlProfile(f);
       }
     },
-    [onViewProfile, ui],
+    [onViewProfile, openFowlProfile],
   );
 
   const handleRegisterMerged = useCallback(
