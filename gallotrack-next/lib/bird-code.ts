@@ -1,4 +1,5 @@
 import type { FowlRecord } from './types';
+import { parentRoleLabel } from './parent-role-labels';
 
 /**
  * Standardized bird tagging / coding scheme (adviser convention).
@@ -85,20 +86,29 @@ export function validateIdentifierFormat(
 
   if (role === 'sire') {
     if (!/^[1-9]\d*$/.test(norm)) {
-      return { valid: false, error: 'Sire identifier must be numbers only (e.g. 1, 2, 3).' };
+      return {
+        valid: false,
+        error: `${parentRoleLabel('sire', { long: true })} identifier must be numbers only (e.g. 1, 2, 3).`,
+      };
     }
   } else if (role === 'dam') {
     if (!/^[A-Za-z]+$/.test(norm)) {
-      return { valid: false, error: 'Dam identifier must be letters only (e.g. A, B, C, AA).' };
+      return {
+        valid: false,
+        error: `${parentRoleLabel('dam', { long: true })} identifier must be letters only (e.g. A, B, C, AA).`,
+      };
     }
     if (norm.toUpperCase() === UNKNOWN_DAM_CODE) {
-      return { valid: false, error: 'The letter "X" is reserved for unknown dam.' };
+      return {
+        valid: false,
+        error: `The letter "X" is reserved for the unknown ${parentRoleLabel('dam')}.`,
+      };
     }
   } else if (role === 'offspring') {
     if (!/^\d+[A-Za-z]+\d+$/.test(norm)) {
       return {
         valid: false,
-        error: 'Offspring identifier must be sire number + dam letter + sequence (e.g. 1A1, 2B1, 1X1, 0B1).',
+        error: `Offspring identifier must be ${parentRoleLabel('sire')} number + ${parentRoleLabel('dam')} letter + sequence (e.g. 1A1, 2B1, 1X1, 0B1).`,
       };
     }
   }
@@ -122,7 +132,7 @@ export function checkParentageMatch(
   if (actualPrefix !== expectedPrefix) {
     return {
       matches: false,
-      warning: `Identifier "${norm}" starts with "${m[1]}", but selected Sire (${expectedSire}) and Dam (${expectedDam}) suggest prefix "${expectedPrefix}".`,
+      warning: `Identifier "${norm}" starts with "${m[1]}", but selected ${parentRoleLabel('sire', { long: true })} (${expectedSire}) and ${parentRoleLabel('dam', { long: true })} (${expectedDam}) suggest prefix "${expectedPrefix}".`,
     };
   }
   return { matches: true };

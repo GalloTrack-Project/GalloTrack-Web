@@ -40,7 +40,7 @@ function fill(template: string, values: Record<string, string>): string {
 function legend(labels: HubLabels): string {
   const items = [
     {
-      type: 'SIRE',
+      type: 'COCK',
       code: '1',
       desc: labels.legendSireDesc,
       bg: 'bg-sky-100 dark:bg-sky-950/50',
@@ -48,7 +48,7 @@ function legend(labels: HubLabels): string {
       border: 'border-sky-200 dark:border-sky-800',
     },
     {
-      type: 'DAM',
+      type: 'HEN',
       code: 'A',
       desc: labels.legendDamDesc,
       bg: 'bg-pink-100 dark:bg-pink-950/50',

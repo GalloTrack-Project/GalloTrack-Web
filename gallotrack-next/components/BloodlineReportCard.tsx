@@ -306,11 +306,11 @@ export default function BloodlineReportCard({ fowl, compact = false }: Props) {
       {/* Expanded Details */}
       {expanded && (
         <div className="animate-fadeIn min-w-0 space-y-3">
-          {/* Sire / Dam Strains */}
+          {/* Cock / Hen Strains */}
           <div className="grid min-w-0 grid-cols-1 gap-2 sm:grid-cols-2">
             <div className="min-w-0 rounded-md border border-sky-200 bg-sky-50 p-2 dark:border-sky-900/50 dark:bg-sky-950/40">
               <p className="text-info text-xs font-black uppercase dark:text-sky-300">
-                <ChickenIcon className="h-3 w-3" /> Sire Strain
+                <ChickenIcon className="h-3 w-3" /> Cock Strain
               </p>
               <p className="dark:text-card-foreground text-xs font-bold break-words text-slate-800">
                 {formatBloodlineDisplayValue(report.sireStrain)}
@@ -318,7 +318,7 @@ export default function BloodlineReportCard({ fowl, compact = false }: Props) {
             </div>
             <div className="min-w-0 rounded-md border border-pink-200 bg-pink-50 p-2 dark:border-pink-900/50 dark:bg-pink-950/40">
               <p className="text-pink text-xs font-black uppercase">
-                <ChickenIcon className="h-3 w-3" /> Dam Strain
+                <ChickenIcon className="h-3 w-3" /> Hen Strain
               </p>
               <p className="dark:text-card-foreground text-xs font-bold break-words text-slate-800">
                 {formatBloodlineDisplayValue(report.damStrain)}

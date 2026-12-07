@@ -238,7 +238,7 @@ function breedingTableCard(): string {
       <div class="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-4">
         <div class="min-w-0">
           <h3 data-fit data-clamp class="${DASHBOARD_KPI_LABEL} font-black text-card-foreground tracking-tight" title="Breeding Pair Performance Analytics">Breeding Pair Performance Analytics</h3>
-          <p data-fit class="${DASHBOARD_KPI_CAPTION} mt-0.5 font-semibold text-muted-foreground">Empirical win-rate ranking per Sire x Dam cross</p>
+          <p data-fit class="${DASHBOARD_KPI_CAPTION} mt-0.5 font-semibold text-muted-foreground">Empirical win-rate ranking per Cock x Hen cross</p>
         </div>
       </div>
       <div class="overflow-x-auto">
@@ -246,7 +246,7 @@ function breedingTableCard(): string {
           <thead>
             <tr class="border-b border-border bg-muted/50 font-extrabold uppercase text-muted-foreground">
               <th class="whitespace-normal break-words p-4 pl-6 leading-tight">Rank</th>
-              <th class="whitespace-normal break-words p-4 leading-tight">Sire x Dam Cross</th>
+              <th class="whitespace-normal break-words p-4 leading-tight">Cock x Hen Cross</th>
               <th class="whitespace-normal break-words p-4 text-center leading-tight">Offspring</th>
               <th class="whitespace-normal break-words p-4 text-center leading-tight">Fights</th>
               <th class="whitespace-normal break-words p-4 text-center leading-tight">Wins</th>

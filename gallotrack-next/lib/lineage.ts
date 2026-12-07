@@ -3,6 +3,7 @@ import { isKnownParent, nameKey, normalizeParentName } from './family-tree';
 import { normalizeBirdCode } from './bird-code';
 import { offspringBaseCode } from './breeding';
 import { canFight, sexLabel } from './helpers';
+import { parentRoleLabel } from './parent-role-labels';
 import type { LineageIndex } from './lineage-graph';
 
 /** 'foundation stock' and blank names never resolve to a registry row. */
@@ -286,7 +287,7 @@ export function inspectFowlMatch(
       return {
         matched: true,
         reason: 'dam',
-        parentHint: `Dam: ${fowl.dam}`,
+        parentHint: `${parentRoleLabel('dam', { long: true })}: ${fowl.dam}`,
         nameStarts: false,
         nameContains: false,
       };
@@ -296,7 +297,7 @@ export function inspectFowlMatch(
       return {
         matched: true,
         reason: 'sire',
-        parentHint: `Sire: ${fowl.sire}`,
+        parentHint: `${parentRoleLabel('sire', { long: true })}: ${fowl.sire}`,
         nameStarts: false,
         nameContains: false,
       };
@@ -455,6 +456,8 @@ export function classifyCrisscross(
     ? indexOrFowls
     : Array.from(indexOrFowls.byId.values());
 
+  const cock = parentRoleLabel('sire', { long: true });
+  const hen = parentRoleLabel('dam', { long: true });
   const sireLine = lineOf(sire);
   const damSire = dam ? parentRecordOf(dam, 'sire', fowls) : null;
   const damDam = dam ? parentRecordOf(dam, 'dam', fowls) : null;
@@ -463,7 +466,7 @@ export function classifyCrisscross(
 
   if (!sire || !dam) {
     return crisscrossUnknown(
-      'Sire and dam must both be recorded.',
+      `${cock} and ${hen} must both be recorded.`,
       sireLine,
       damSireLine,
       damDamLine
@@ -472,7 +475,7 @@ export function classifyCrisscross(
 
   if (!canFight(sire)) {
     return crisscrossUnknown(
-      `Sire ${sire.name} is not a cock.`,
+      `${cock} ${sire.name} is not male.`,
       sireLine,
       damSireLine,
       damDamLine
@@ -481,7 +484,7 @@ export function classifyCrisscross(
 
   if (sexLabel(dam) !== 'Hen') {
     return crisscrossUnknown(
-      `Dam ${dam.name} is not a hen.`,
+      `${hen} ${dam.name} is not female.`,
       sireLine,
       damSireLine,
       damDamLine
@@ -490,7 +493,7 @@ export function classifyCrisscross(
 
   if (!sireLine) {
     return crisscrossUnknown(
-      `Sire ${sire.name} has no recorded line (Foundation Stock or unknown).`,
+      `${cock} ${sire.name} has no recorded line (Foundation Stock or unknown).`,
       sireLine,
       damSireLine,
       damDamLine
@@ -499,7 +502,7 @@ export function classifyCrisscross(
 
   if (!damSire) {
     return crisscrossUnknown(
-      `Dam ${dam.name}'s sire is not registered.`,
+      `${hen} ${dam.name}'s father is not registered.`,
       sireLine,
       damSireLine,
       damDamLine
@@ -508,7 +511,7 @@ export function classifyCrisscross(
 
   if (!damDam) {
     return crisscrossUnknown(
-      `Dam ${dam.name}'s dam is not registered.`,
+      `${hen} ${dam.name}'s mother is not registered.`,
       sireLine,
       damSireLine,
       damDamLine
@@ -517,7 +520,7 @@ export function classifyCrisscross(
 
   if (!damSireLine) {
     return crisscrossUnknown(
-      `Dam ${dam.name}'s sire has no recorded line (Foundation Stock or unknown).`,
+      `${hen} ${dam.name}'s father has no recorded line (Foundation Stock or unknown).`,
       sireLine,
       damSireLine,
       damDamLine
@@ -526,7 +529,7 @@ export function classifyCrisscross(
 
   if (!damDamLine) {
     return crisscrossUnknown(
-      `Dam ${dam.name}'s dam has no recorded line (Foundation Stock or unknown).`,
+      `${hen} ${dam.name}'s mother has no recorded line (Foundation Stock or unknown).`,
       sireLine,
       damSireLine,
       damDamLine
@@ -535,7 +538,7 @@ export function classifyCrisscross(
 
   if (damSireLine.key === damDamLine.key) {
     return crisscrossNo(
-      `Dam is not crossbred; both parents are ${damSireLine.label}.`,
+      `${hen} is not crossbred; both parents are ${damSireLine.label}.`,
       sireLine,
       damSireLine,
       damDamLine
@@ -544,7 +547,7 @@ export function classifyCrisscross(
 
   if (sireLine.key !== damSireLine.key && sireLine.key !== damDamLine.key) {
     return crisscrossNo(
-      `Sire is ${sireLine.label}; the dam's parents are ${damSireLine.label} × ${damDamLine.label}.`,
+      `${cock} is ${sireLine.label}; the ${hen}'s parents are ${damSireLine.label} × ${damDamLine.label}.`,
       sireLine,
       damSireLine,
       damDamLine
@@ -553,7 +556,7 @@ export function classifyCrisscross(
 
   if (sireLine.key === damSireLine.key) {
     return crisscrossNo(
-      `Dam's sire was ${damSireLine.label}, this sire is ${sireLine.label}, so the line does not alternate.`,
+      `The ${hen}'s father was ${damSireLine.label}, this ${cock} is ${sireLine.label}, so the line does not alternate.`,
       sireLine,
       damSireLine,
       damDamLine
@@ -564,7 +567,7 @@ export function classifyCrisscross(
     status: 'crisscross',
     isCrisscross: true,
     ...crisscrossPartial(sireLine, damSireLine, damDamLine),
-    reason: `Dam is ${damSireLine.label} × ${damDamLine.label}. Her sire was ${damSireLine.label}, this sire is ${sireLine.label}, so the line alternates.`,
+    reason: `The ${hen} is ${damSireLine.label} × ${damDamLine.label}. Her father was ${damSireLine.label}, this ${cock} is ${sireLine.label}, so the line alternates.`,
   };
 }
 

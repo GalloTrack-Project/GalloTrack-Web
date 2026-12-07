@@ -166,7 +166,7 @@ export async function POST(request: NextRequest) {
       const total = payload.sire_pct + payload.dam_pct;
       if (total !== 0 && total !== 100) {
         return NextResponse.json(
-          { error: `Sire and Dam purity must total 100% (got ${total}%). Foundation Stock pairs are exempt.` },
+          { error: `Cock (father) and Hen (mother) purity must total 100% (got ${total}%). Foundation Stock pairs are exempt.` },
           { status: 400 }
         );
       }

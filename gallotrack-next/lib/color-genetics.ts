@@ -1,6 +1,8 @@
 // Coat color genetics system for gamefowl
 // Tracks dominant/recessive color traits, sex-linked inheritance, and plumage patterns
 
+import { parentRoleLabel } from './parent-role-labels';
+
 export type ColorTrait = {
   name: string;
   dominance: 'dominant' | 'recessive' | 'codominant' | 'polygenic' | 'sex-linked';
@@ -148,11 +150,11 @@ export function predictColorInheritance(
     }
   } else if (sireTrait) {
     predicted.push(sireTrait);
-    notes.push(`Sire: ${sireTrait.name} — dam trait unknown`);
+    notes.push(`${parentRoleLabel('sire', { long: true })}: ${sireTrait.name} — ${parentRoleLabel('dam', { long: true })} trait unknown`);
     probabilityTable.push({ phenotype: sireTrait.name, probability: 50 });
   } else if (damTrait) {
     predicted.push(damTrait);
-    notes.push(`Dam: ${damTrait.name} — sire trait unknown`);
+    notes.push(`${parentRoleLabel('dam', { long: true })}: ${damTrait.name} — ${parentRoleLabel('sire', { long: true })} trait unknown`);
     probabilityTable.push({ phenotype: damTrait.name, probability: 50 });
   }
 

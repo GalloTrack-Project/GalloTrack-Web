@@ -56,7 +56,7 @@ function ParentChip({
   onPick,
   fowls = [],
 }: {
-  roleLabel: 'Sire' | 'Dam';
+  roleLabel: 'Cock' | 'Hen';
   name: string;
   fowl?: FowlRecord;
   codes: Map<string, string>;
@@ -64,7 +64,7 @@ function ParentChip({
   fowls?: FowlRecord[];
 }) {
   const accent =
-    roleLabel === 'Sire'
+    roleLabel === 'Cock'
       ? 'bg-sky-50 dark:bg-sky-950/40 border-sky-200 dark:border-sky-800 text-sky-700 dark:text-sky-400'
       : 'bg-pink-50 dark:bg-pink-950/40 border-pink-200 dark:border-pink-800 text-pink-700 dark:text-pink-400';
   const code = fowl ? formatBirdCodeForDisplay(codes.get(String(fowl.id)) || '') : '';
@@ -347,7 +347,7 @@ function PairTree({
       <div className="flex flex-wrap items-start gap-3 px-5 pt-5 pb-0">
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
           <ParentChip
-            roleLabel="Sire"
+            roleLabel="Cock"
             name={pair.sire}
             fowl={sireFowl}
             codes={codes}
@@ -356,7 +356,7 @@ function PairTree({
           />
           <span className="text-muted-foreground text-base leading-none font-black">×</span>
           <ParentChip
-            roleLabel="Dam"
+            roleLabel="Hen"
             name={pair.dam}
             fowl={damFowl}
             codes={codes}
@@ -646,7 +646,7 @@ export default function FamilyTree({
       <div className="bg-card border-border space-y-2 rounded-3xl border p-10 text-center shadow-sm">
         <p className="text-card-foreground text-sm font-extrabold">No Chickens Yet</p>
         <p className="text-muted-foreground text-xs font-medium">
-          Encode chickens with Sire and Dam to build the family tree.
+          Encode chickens with Cock (father) and Hen (mother) to build the family tree.
         </p>
       </div>
     );
@@ -657,10 +657,10 @@ export default function FamilyTree({
       <div className="bg-card border-border flex flex-col gap-4 rounded-3xl border p-4 shadow-sm sm:p-5 lg:flex-row lg:items-center">
         <div className="min-w-0 flex-1">
           <p className="text-xs font-black tracking-widest text-emerald-700 uppercase dark:text-emerald-400">
-             Family Tree — Sire + Dam → Offspring
+             Family Tree — Cock + Hen → Offspring
           </p>
           <p className="text-muted-foreground text-xs font-semibold">
-            Each pair shows the sire, dam, and their offspring down to the selected generation.
+            Each pair shows the Cock (father), Hen (mother), and their offspring down to the selected generation.
             {normalizeParentName(query) && ' Searching for: "' + query + '"'}
           </p>
         </div>
@@ -691,7 +691,7 @@ export default function FamilyTree({
           <p className="text-muted-foreground mx-auto max-w-sm text-xs font-medium">
             {normalizeParentName(query)
               ? 'No breeding pair or chicken matches your search.'
-              : 'Encode chickens with both Sire and Dam names to see the sire + dam → offspring family tree.'}
+              : 'Encode chickens with both Cock (father) and Hen (mother) names to see the Cock + Hen → offspring family tree.'}
           </p>
         </div>
       ) : (

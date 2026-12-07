@@ -42,8 +42,13 @@ vi.mock('@/lib/context', () => ({
 }));
 
 vi.mock('@/lib/profile-report', () => ({
-  buildProfileReportSections: vi.fn(() => []),
-  buildProfileReportDocument: vi.fn(() => ({ title: 'profile-report' })),
+  buildProfileReportSections: vi.fn((input: { profileFields?: unknown[] }) => [
+    { heading: 'Profile', fields: input.profileFields ?? [] },
+  ]),
+  buildProfileReportDocument: vi.fn((input: { sections?: unknown }) => ({
+    title: 'profile-report',
+    sections: input.sections ?? [],
+  })),
   withProfileReportAssets: vi.fn(
     async (
       _input: unknown,
@@ -211,6 +216,16 @@ describe('Hook Order Regression Tests (React Error 310 Prevention)', () => {
       expect(printReport).toHaveBeenCalledTimes(1);
     });
     expect(printReport).toHaveBeenCalledWith(expect.objectContaining({ title: 'profile-report' }));
+    const report = vi.mocked(printReport).mock.calls[0][0] as {
+      sections: Array<{ heading: string; fields?: Array<{ label: string; value: unknown }> }>;
+    };
+    const profileSection = report.sections.find((section) => section.heading === 'Profile');
+    expect(profileSection?.fields).toEqual(
+      expect.arrayContaining([
+        { label: 'Cock (father)', value: 'Sire King' },
+        { label: 'Hen (mother)', value: 'Dam Queen' },
+      ]),
+    );
     expect(screen.getByText(/Champion Stag/i)).toBeInTheDocument();
     expect(document.querySelector('[data-relatedness-badge]')).not.toBeNull();
   });

@@ -178,8 +178,8 @@ describe('Breeding Hub chicken identity', () => {
       'Offspring 1A10',
       'Custom Bird',
     ]);
-    expect(screen.getByTestId('identity-pair-heading')).toHaveTextContent('Sire 1 × Dam A');
-    expect(screen.getAllByText('Offspring of Sire 1 × Dam A').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('identity-pair-heading')).toHaveTextContent('Cock 1 × Hen A');
+    expect(screen.getAllByText('Offspring of Cock 1 × Hen A').length).toBeGreaterThan(0);
     expect(screen.getByText('Code for a new bird cock')).toBeInTheDocument();
     expect(screen.getByText('Code for a new bird hen')).toBeInTheDocument();
     expect(screen.getByTestId('identity-legend')).toHaveClass('hub-identity-legend');
@@ -268,8 +268,8 @@ describe('Breeding Hub chicken identity', () => {
   });
 
   it.each([
-    ['tl', 'Code para sa new bird cock', 'Offspring nina Sire 1 at Dam A'],
-    ['hil', 'Code para sa new bird cock', 'Offspring ni Sire 1 kag Dam A'],
+    ['tl', 'Code para sa new bird cock', 'Offspring nina Cock 1 at Hen A'],
+    ['hil', 'Code para sa new bird cock', 'Offspring ni Cock 1 kag Hen A'],
   ] as const)('shows translated legend and offspring caption in %s', async (lang, legend, caption) => {
     render(
       <LanguageProvider initialLanguage={lang}>
@@ -303,6 +303,20 @@ describe('Breeding Hub coding system', () => {
     expect(screen.getAllByText('1A1').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('1A2').length).toBeGreaterThanOrEqual(1);
     expect(screen.getAllByText('2B1').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('COCK').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getAllByText('HEN').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('Male chicken')).toBeInTheDocument();
+    expect(screen.getByText('Female chicken')).toBeInTheDocument();
+    expect(screen.getByText('Numbers are used to identify cocks')).toBeInTheDocument();
+    expect(screen.getByText('Letters are used to identify hens')).toBeInTheDocument();
+    expect(screen.getByText('= Cock 1 + Hen A, 1st chick')).toBeInTheDocument();
+
+    const glossaryTrigger = screen.getByTestId('parent-role-glossary');
+    fireEvent.focus(glossaryTrigger);
+    expect(screen.getByRole('tooltip')).toHaveTextContent(
+      'Cock = the father (sire). Hen = the mother (dam).',
+    );
+
     expect(screen.queryByText('Sire 7')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /\+2 more/i }));
     expect(screen.getByText('Sire 7')).toBeInTheDocument();

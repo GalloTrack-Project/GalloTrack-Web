@@ -1576,7 +1576,7 @@ export default function SettingsPage() {
                           </li>
                           <li>Status history audit records and photo links (cascaded)</li>
                           <li>
-                            Identifier sequence counters (resets future chickens to Sire 1 / Dam A)
+                            Identifier sequence counters (resets future chickens to Cock 1 / Hen A)
                           </li>
                           <li>
                             <strong className="font-bold text-amber-700 dark:text-amber-300">
@@ -1642,7 +1642,7 @@ export default function SettingsPage() {
                           </li>
                           <li>All photo/video metadata, status histories, and lineage links</li>
                           <li>
-                            Identifier sequence counters (resets future chickens to Sire 1 / Dam A)
+                            Identifier sequence counters (resets future chickens to Cock 1 / Hen A)
                           </li>
                         </>
                       )}

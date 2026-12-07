@@ -152,7 +152,15 @@ export function parseCsv(text: string): Array<Record<string, string>> {
 
   if (rows.length === 0) return [];
 
-  const headers = rows[0].map(h => h.trim().replace(/^[\uFEFF]/, ''));
+  const headers = rows[0].map((h) => {
+    const clean = h.trim().replace(/^[\uFEFF]/, '');
+    // CSV import compatibility: old Sire/Dam headers and current Cock/Hen
+    // display headers both map to the stable import field names.
+    const alias = clean.toLowerCase();
+    if (alias === 'sire' || alias === 'cock' || alias === 'cock (father)') return 'sire_identifier';
+    if (alias === 'dam' || alias === 'hen' || alias === 'hen (mother)') return 'dam_identifier';
+    return clean;
+  });
   const results: Array<Record<string, string>> = [];
 
   for (let r = 1; r < rows.length; r++) {
@@ -387,7 +395,7 @@ export function validateWorkbook(
           sheet: 'Chickens',
           row: rowNum,
           identifier: c.identifier,
-          message: `Sire "${c.sire_identifier}" is not registered prior to offspring`,
+          message: `Cock (father) "${c.sire_identifier}" is not registered prior to offspring`,
         });
       } else if (c.birth_date && sire.birth_date) {
         const sireBirth = new Date(sire.birth_date);
@@ -399,7 +407,7 @@ export function validateWorkbook(
             sheet: 'Chickens',
             row: rowNum,
             identifier: c.identifier,
-            message: `Sire ${sire.identifier} was younger than MIN_BREEDING_AGE_DAYS (${MIN_BREEDING_AGE_DAYS} days) at offspring birth (${Math.round(ageAtOffspringDays)} days)`,
+            message: `Cock (father) ${sire.identifier} was younger than MIN_BREEDING_AGE_DAYS (${MIN_BREEDING_AGE_DAYS} days) at offspring birth (${Math.round(ageAtOffspringDays)} days)`,
           });
         }
       }
@@ -413,7 +421,7 @@ export function validateWorkbook(
           sheet: 'Chickens',
           row: rowNum,
           identifier: c.identifier,
-          message: `Dam "${c.dam_identifier}" is not registered prior to offspring`,
+          message: `Hen (mother) "${c.dam_identifier}" is not registered prior to offspring`,
         });
       } else if (c.birth_date && dam.birth_date) {
         const damBirth = new Date(dam.birth_date);
@@ -425,7 +433,7 @@ export function validateWorkbook(
             sheet: 'Chickens',
             row: rowNum,
             identifier: c.identifier,
-            message: `Dam ${dam.identifier} was younger than MIN_BREEDING_AGE_DAYS (${MIN_BREEDING_AGE_DAYS} days) at offspring birth (${Math.round(ageAtOffspringDays)} days)`,
+            message: `Hen (mother) ${dam.identifier} was younger than MIN_BREEDING_AGE_DAYS (${MIN_BREEDING_AGE_DAYS} days) at offspring birth (${Math.round(ageAtOffspringDays)} days)`,
           });
         }
       }
@@ -444,15 +452,15 @@ export function validateWorkbook(
     const dam = chickenById.get(p.dam_identifier);
 
     if (!sire) {
-      issues.push({ severity: 'error', sheet: 'Pairings', row: rowNum, message: `Sire ${p.sire_identifier} not found in Chickens` });
+      issues.push({ severity: 'error', sheet: 'Pairings', row: rowNum, message: `Cock (father) ${p.sire_identifier} not found in Chickens` });
     } else if (sire.sex !== 'Rooster') {
-      issues.push({ severity: 'error', sheet: 'Pairings', row: rowNum, message: `Sire ${p.sire_identifier} has sex ${sire.sex}, expected Rooster` });
+      issues.push({ severity: 'error', sheet: 'Pairings', row: rowNum, message: `Cock (father) ${p.sire_identifier} has sex ${sire.sex}, expected male` });
     }
 
     if (!dam) {
-      issues.push({ severity: 'error', sheet: 'Pairings', row: rowNum, message: `Dam ${p.dam_identifier} not found in Chickens` });
+      issues.push({ severity: 'error', sheet: 'Pairings', row: rowNum, message: `Hen (mother) ${p.dam_identifier} not found in Chickens` });
     } else if (dam.sex !== 'Hen') {
-      issues.push({ severity: 'error', sheet: 'Pairings', row: rowNum, message: `Dam ${p.dam_identifier} has sex ${dam.sex}, expected Hen` });
+      issues.push({ severity: 'error', sheet: 'Pairings', row: rowNum, message: `Hen (mother) ${p.dam_identifier} has sex ${dam.sex}, expected female` });
     }
   }
 

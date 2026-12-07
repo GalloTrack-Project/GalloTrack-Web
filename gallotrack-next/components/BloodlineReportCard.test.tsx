@@ -38,7 +38,7 @@ const { mockReport } = vi.hoisted(() => ({
     heritability: {
       overall: 30,
       label: 'Low Predictability',
-      factors: ['Sire lineage incomplete', 'Dam lineage incomplete'],
+      factors: ['Cock (father) lineage incomplete', 'Hen (mother) lineage incomplete'],
     },
     performanceBenchmark: null,
     confidence: 50,
@@ -81,11 +81,11 @@ describe('BloodlineReportCard', () => {
   it('reveals the detailed sections on demand', () => {
     render(<BloodlineReportCard fowl={foundationFowl} />);
 
-    expect(screen.queryByText('Sire Strain')).not.toBeInTheDocument();
+    expect(screen.queryByText('Cock Strain')).not.toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: /show bloodline report details/i }));
 
-    expect(screen.getByText('Sire Strain')).toBeInTheDocument();
-    expect(screen.getByText('Dam Strain')).toBeInTheDocument();
+    expect(screen.getByText('Cock Strain')).toBeInTheDocument();
+    expect(screen.getByText('Hen Strain')).toBeInTheDocument();
     expect(screen.getByText('Heritability')).toBeInTheDocument();
   });
 });

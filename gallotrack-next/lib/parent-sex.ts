@@ -2,19 +2,21 @@ import type { FowlRecord } from './types';
 import { isKnownParent, nameKey } from './family-tree';
 import { canFight, isFemale, sexLabel } from './helpers';
 import { parentRecordOf, resolveParentId } from './lineage';
+import { parentRoleLabel } from './parent-role-labels';
 
 /**
  * A sire is always a cock (male) and a dam is always a hen (female).
  * These helpers are the single source of truth for that rule in pickers,
  * forms, the lineage tabs, the server fowl route and the integrity report.
+ * Database identifiers stay `sire`/`dam`; the labels shown are Cock/Hen.
  */
 export type ParentRole = 'sire' | 'dam';
 
 export const PARENT_ROLES: readonly ParentRole[] = ['sire', 'dam'];
 
 export const PARENT_ROLE_LABEL: Record<ParentRole, string> = {
-  sire: 'Sire',
-  dam: 'Dam',
+  sire: parentRoleLabel('sire', { long: true }),
+  dam: parentRoleLabel('dam', { long: true }),
 };
 
 export const PARENT_SEX_EXPECTATION: Record<ParentRole, 'Cock' | 'Hen'> = {

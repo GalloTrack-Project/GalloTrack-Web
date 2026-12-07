@@ -57,6 +57,7 @@ import { generateColorReport } from '@/lib/color-genetics';
 import { nameKey } from '@/lib/family-tree';
 import { parentLinkIds } from '@/lib/lineage';
 import { parentSexMismatchMessage, validateParentRoles } from '@/lib/parent-sex';
+import { parentRoleLabel } from '@/lib/parent-role-labels';
 import { generateBreedCompliance } from '@/lib/breed-standards';
 import { useFowlAnalytics, type CrossbreedChartData, type PopulationHistory } from '@/lib/hooks/use-fowl-analytics';
 import { validateFowlForm, validateMatchForm } from '@/lib/validation';
@@ -737,7 +738,7 @@ export function FowlProviderInternal({ children }: { children: React.ReactNode }
       const sireBird = fowls.find((f) => f.name.trim().toLowerCase() === sireName.trim().toLowerCase());
       const damBird = fowls.find((f) => f.name.trim().toLowerCase() === damName.trim().toLowerCase());
       if (!sireBird || !damBird) {
-        toastMessage('Select a registered Sire and a registered Dam for an offspring.', 'error');
+        toastMessage('Select a registered Cock (father) and a registered Hen (mother) for an offspring.', 'error');
         return;
       }
 
@@ -1032,10 +1033,10 @@ export function FowlProviderInternal({ children }: { children: React.ReactNode }
       // ── Success: show final ID, clean up form & trigger sync ──
       const finalDisplayCode = formatBirdCodeForDisplay(codeToUse);
       const finalIdLabel =
-        role === 'sire' && !finalDisplayCode.toLowerCase().startsWith('sire')
-          ? `Sire ${finalDisplayCode}`
-          : role === 'dam' && !finalDisplayCode.toLowerCase().startsWith('dam')
-            ? `Dam ${finalDisplayCode}`
+        role === 'sire' && !finalDisplayCode.toLowerCase().startsWith('cock')
+          ? `${parentRoleLabel('sire')} ${finalDisplayCode}`
+          : role === 'dam' && !finalDisplayCode.toLowerCase().startsWith('hen')
+            ? `${parentRoleLabel('dam')} ${finalDisplayCode}`
             : finalDisplayCode;
       toastMessage(`Chicken registered successfully (ID: ${finalIdLabel}).`, 'success');
 

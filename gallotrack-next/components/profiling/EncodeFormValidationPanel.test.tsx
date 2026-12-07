@@ -85,8 +85,8 @@ describe('Validation & Summary Panel', () => {
 
     expect(screen.getByTestId('chicken-photo-field')).toBeInTheDocument();
 
-    // Header badge check: Next ID: Sire 4
-    expect(screen.getByText(/Next ID: Sire 4/i)).toBeInTheDocument();
+    // Header badge check: Next ID: Cock 4
+    expect(screen.getByText(/Next ID: Cock 4/i)).toBeInTheDocument();
 
     // Required progress and statuses
     expect(screen.getByText('Required fields')).toBeInTheDocument();
@@ -147,7 +147,7 @@ describe('Validation & Summary Panel', () => {
     expect(wingBandInput).toBeInTheDocument();
     expect(wingBandInput).toHaveAttribute('maxLength', '50');
 
-    expect(screen.getByText(/Auto · Sire/i)).toBeInTheDocument();
+    expect(screen.getByText(/Auto · Cock/i)).toBeInTheDocument();
     expect(screen.getByText(/This number will be banded on the chicken’s wing/i)).toBeInTheDocument();
   });
   it('keeps register enabled when idle and shows the missing-field summary on click', async () => {

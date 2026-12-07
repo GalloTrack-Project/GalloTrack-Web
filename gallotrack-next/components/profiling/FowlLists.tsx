@@ -49,6 +49,7 @@ import RetiredFighterBadge from '@/components/profiling/RetiredFighterBadge';
 import { useUrlTab } from '@/lib/hooks/use-url-tab';
 import { cn } from '@/components/ui/utils';
 import { useT } from '@/lib/i18n';
+import { parentRoleLabel } from '@/lib/parent-role-labels';
 
 type ListTab = 'males' | 'females' | 'archived' | 'deceased' | 'offspring';
 
@@ -166,7 +167,7 @@ function FowlCard({
           </span>
           {isBreeder && (
             <span className="text-xs font-black border px-2.5 py-0.5 rounded-full uppercase bg-accent-soft text-accent border-accent/30" title={t('registry.registeredBreederTooltip')}>
-              {cardRole === 'Breeding Male' ? `Sire ${formatBirdCodeForDisplay(birdCodeOf(fowl, allFowls))}` : `Dam ${formatBirdCodeForDisplay(birdCodeOf(fowl, allFowls))}`}
+              {cardRole === 'Breeding Male' ? `${parentRoleLabel('sire')} ${formatBirdCodeForDisplay(birdCodeOf(fowl, allFowls))}` : `${parentRoleLabel('dam')} ${formatBirdCodeForDisplay(birdCodeOf(fowl, allFowls))}`}
               {fowl.birth_code ? (
                 <span className="ml-1 opacity-90 normal-case font-bold">{t('registry.cardBornAs', { code: fowl.birth_code })}</span>
               ) : null}

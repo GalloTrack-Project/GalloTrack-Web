@@ -270,7 +270,7 @@ export default function BloodlineBreakdown({
         <div className="space-y-0.5">
           {show5050 && (
             <p className="text-muted-foreground text-xs font-semibold">
-              50% Sire · 50% Dam · halved each gen
+              50% Cock · 50% Hen · halved each gen
             </p>
           )}
           {isAssumed && (
@@ -324,7 +324,7 @@ export default function BloodlineBreakdown({
           )}
           {show5050 && (
             <p className="text-muted-foreground mt-0.5 text-xs font-semibold">
-              {subtitle || '50% Sire · 50% Dam — halved each generation'}
+              {subtitle || '50% Cock · 50% Hen — halved each generation'}
             </p>
           )}
         </div>

@@ -231,7 +231,7 @@ describe('Chicken Inventory heritage page', () => {
     await waitFor(() => {
       expect(screen.getByText('3 chickens')).toBeInTheDocument();
       expect(screen.getByRole('heading', { level: 4, name: /Sweater Red Storm/i })).toBeInTheDocument();
-      expect(screen.getByText(/Dam: Crimson Belle/i)).toBeInTheDocument();
+      expect(screen.getByText(/Hen \(mother\): Crimson Belle/i)).toBeInTheDocument();
     });
   });
 

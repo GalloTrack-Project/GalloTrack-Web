@@ -147,7 +147,7 @@ describe('Match Logs records match the Lineage Directory', () => {
       </UIProvider>,
     );
 
-    fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
     const sireRegion = screen.getByRole('region', { name: /Sire X details/i });
     const sireTable = within(sireRegion).getByRole('table');
 

@@ -1,4 +1,5 @@
 import type { FowlRecord } from './types';
+import { parentRoleLabel } from './parent-role-labels';
 import { isFemale, isMale } from './helpers';
 
 /** Pairing status values stored in `breeding_pairings.outcome`. */
@@ -64,10 +65,12 @@ export function validatePairing(
   sire: FowlRecord | null | undefined,
   dam: FowlRecord | null | undefined
 ): string | null {
-  if (!sire || !dam) return 'Select a sire and a dam first.';
-  if (sire.id === dam.id) return 'The sire and dam must be different chickens.';
-  if (!isMale(sire.gender)) return `"${sire.name}" is not a male chicken (sire).`;
-  if (!isFemale(dam.gender)) return `"${dam.name}" is not a female chicken (dam).`;
+  const cock = parentRoleLabel('sire', { long: true });
+  const hen = parentRoleLabel('dam', { long: true });
+  if (!sire || !dam) return `Select a ${cock} and a ${hen} first.`;
+  if (sire.id === dam.id) return `The ${cock} and ${hen} must be different chickens.`;
+  if (!isMale(sire.gender)) return `${cock} must be male. "${sire.name}" is not a male chicken.`;
+  if (!isFemale(dam.gender)) return `${hen} must be female. "${dam.name}" is not a female chicken.`;
   return null;
 }
 

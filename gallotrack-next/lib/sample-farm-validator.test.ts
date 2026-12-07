@@ -28,6 +28,29 @@ describe('Sample Farm Import Engine', () => {
     expect(parsed[1].code).toBe('1A1');
   });
 
+  it('accepts old Sire/Dam and new Cock/Hen CSV headers as parent aliases', () => {
+    const oldHeaders = parseCsv('Name,Sire,Dam\nChick,King,Queen\n');
+    expect(oldHeaders[0]).toMatchObject({
+      Name: 'Chick',
+      sire_identifier: 'King',
+      dam_identifier: 'Queen',
+    });
+
+    const newHeaders = parseCsv('Name,Cock (father),Hen (mother)\nChick,King,Queen\n');
+    expect(newHeaders[0]).toMatchObject({
+      Name: 'Chick',
+      sire_identifier: 'King',
+      dam_identifier: 'Queen',
+    });
+
+    const stableHeaders = parseCsv('name,sire_identifier,dam_identifier\nChick,King,Queen\n');
+    expect(stableHeaders[0]).toMatchObject({
+      name: 'Chick',
+      sire_identifier: 'King',
+      dam_identifier: 'Queen',
+    });
+  });
+
   it('parses the actual CSV files with expected row counts (47 chickens, 5 pairings, 23 matches)', () => {
     const chickens = parseCsv(chickensCsv);
     const pairings = parseCsv(pairingsCsv);

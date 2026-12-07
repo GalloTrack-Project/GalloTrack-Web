@@ -20,6 +20,7 @@ import {
   normalizeBirdCode,
 } from '@/lib/bird-code';
 import { isFoundationStock, isCustomOption, normalizeOptionValue, isMale, isFemale } from '@/lib/helpers';
+import { parentRoleLabel } from '@/lib/parent-role-labels';
 import { isOffspringRegistration, type RegistrationType } from '@/lib/registration-type';
 import { GENDER_CLASS_OPTIONS } from '@/lib/gender-class';
 import { useRegistryOptions } from '@/lib/hooks/use-registry-options';
@@ -763,10 +764,10 @@ export default function EncodeForm({
     const rawCode = formatBirdCodeForDisplay(birdCode.trim() || suggestedBirdCode);
     if (!rawCode) return currentRole === 'offspring' ? '— (Select parents)' : '—';
     if (currentRole === 'sire') {
-      return rawCode.toLowerCase().startsWith('sire') ? rawCode : `Sire ${rawCode}`;
+      return rawCode.toLowerCase().startsWith('cock') ? rawCode : `${parentRoleLabel('sire')} ${rawCode}`;
     }
     if (currentRole === 'dam') {
-      return rawCode.toLowerCase().startsWith('dam') ? rawCode : `Dam ${rawCode}`;
+      return rawCode.toLowerCase().startsWith('hen') ? rawCode : `${parentRoleLabel('dam')} ${rawCode}`;
     }
     return rawCode;
   }, [birdCode, suggestedBirdCode, currentRole]);

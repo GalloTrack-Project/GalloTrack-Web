@@ -129,7 +129,7 @@ function toolbarMarkup({
   open: boolean;
   summary: string;
 }) {
-  const noun = kind === 'sire' ? 'Sire' : 'Dam';
+  const noun = kind === 'sire' ? 'Cock' : 'Hen';
   const maleCount = selected.children.filter((child) => child.gender === 'Rooster').length;
   const femaleCount = selected.children.length - maleCount;
   return `
@@ -172,8 +172,8 @@ function shell(content: string) {
           <div class="flex flex-wrap gap-1.5 text-xs font-bold">
             <span class="border-border bg-card rounded-md border px-3 py-2">Family Tree</span>
             <span class="border-border bg-card rounded-md border px-3 py-2">Full Siblings</span>
-            <span class="border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 rounded-md border px-3 py-2">Dam Offspring Tree</span>
-            <span class="border-border bg-card rounded-md border px-3 py-2">Sire Offspring Tree</span>
+            <span class="border-emerald-300 bg-emerald-50 text-emerald-700 dark:border-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-300 rounded-md border px-3 py-2">Hen Offspring Tree</span>
+            <span class="border-border bg-card rounded-md border px-3 py-2">Cock Offspring Tree</span>
           </div>
         </div>
         ${content}
@@ -273,7 +273,7 @@ async function main() {
         root: damA,
         mate: sire1,
         children: children4,
-        summary: '<strong>4</strong> offspring · 2M 2F · 1 sire · 0 fights',
+        summary: '<strong>4</strong> offspring · 2M 2F · 1 cock · 0 fights',
         open: false,
       }),
     },
@@ -287,7 +287,7 @@ async function main() {
         root: bird(1000, 'Dam A', 'Hen', 'A'),
         mate: sire1,
         children: [bird(2000, 'Child A', 'Rooster', '1A1', 'Sire X', 'Dam A')],
-        summary: '<strong>1</strong> offspring · 1M 0F · 1 sire · 0 fights',
+        summary: '<strong>1</strong> offspring · 1M 0F · 1 cock · 0 fights',
         open: true,
       }),
     },
@@ -301,7 +301,7 @@ async function main() {
         root: damBig,
         mate: sireBig,
         children: children12,
-        summary: '<strong>12</strong> offspring · 6M 6F · 1 sire · 0 fights',
+        summary: '<strong>12</strong> offspring · 6M 6F · 1 cock · 0 fights',
         open: false,
       }),
     },

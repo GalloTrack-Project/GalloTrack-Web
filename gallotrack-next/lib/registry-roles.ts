@@ -1,6 +1,7 @@
 import type { FowlRecord, MatchRecord } from './types';
 import { isMale, isFemale } from './helpers';
 import { compareBirdCodesNatural, resolveBirdCodes } from './bird-code';
+import { parentRoleLabel } from './parent-role-labels';
 
 /**
  * Single source of truth for lifecycle status and registry role.
@@ -454,7 +455,8 @@ export function validateOffspringBirthdate(
     return { valid: false, errors: ['Invalid birth date format.'], warnings };
   }
 
-  const checkParent = (nameOrCode: string | null | undefined, roleLabel: 'Sire' | 'Dam') => {
+  const checkParent = (nameOrCode: string | null | undefined, role: 'sire' | 'dam') => {
+    const roleLabel = parentRoleLabel(role, { long: true });
     const raw = (nameOrCode || '').trim();
     if (!raw || raw.toLowerCase() === 'foundation stock') return;
     const lower = raw.toLowerCase();
@@ -474,7 +476,7 @@ export function validateOffspringBirthdate(
       );
     } else {
       const parentAgeDays = Math.floor((childTime - parentTime) / 86400000);
-      const minAge = getMinBreedingAgeDays(parent.gender || (roleLabel === 'Sire' ? 'Male' : 'Female'));
+      const minAge = getMinBreedingAgeDays(parent.gender || (role === 'sire' ? 'Male' : 'Female'));
       if (parentAgeDays < minAge) {
         warnings.push(
           `${roleLabel} (${parent.name || parent.bird_code}) was only ${parentAgeDays} days old when this offspring was born (recommended minimum breeding age is ${minAge} days).`,
@@ -483,8 +485,8 @@ export function validateOffspringBirthdate(
     }
   };
 
-  checkParent(sireNameOrCode, 'Sire');
-  checkParent(damNameOrCode, 'Dam');
+  checkParent(sireNameOrCode, 'sire');
+  checkParent(damNameOrCode, 'dam');
 
   return {
     valid: errors.length === 0,

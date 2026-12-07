@@ -182,12 +182,12 @@ describe('registration Step 1 flow', () => {
 
     fireEvent.change(screen.getByLabelText('Gender Class'), { target: { value: 'Rooster' } });
     expect(screen.getByTestId('identifier-status')).toHaveTextContent('2');
-    expect(screen.getByTestId('identifier-status')).toHaveTextContent('Auto · Sire');
+    expect(screen.getByTestId('identifier-status')).toHaveTextContent('Auto · Cock');
     unmount();
 
     render(<Harness initialGender="Hen" />);
     expect(screen.getByTestId('identifier-status')).toHaveTextContent('B');
-    expect(screen.getByTestId('identifier-status')).toHaveTextContent('Auto · Dam');
+    expect(screen.getByTestId('identifier-status')).toHaveTextContent('Auto · Hen');
   });
 
   it('keeps name and wing band when switching to Offspring', () => {
@@ -203,22 +203,22 @@ describe('registration Step 1 flow', () => {
     expect(screen.getByLabelText('Identifier Name')).toHaveValue('Thunder Hatch');
     expect(screen.getByLabelText(/Wing Banding/i)).toHaveValue('WB-007');
     expect(screen.getByTestId('identifier-status')).toHaveTextContent(
-      'Select a Sire and a Dam to generate the identifier.',
+      'Select a Cock (father) and a Hen (mother) to generate the identifier.',
     );
   });
 
   it('enables the offspring identifier only after both registered parents are chosen', () => {
     render(<Harness initialType="offspring" initialGender="Rooster" />);
     expect(screen.getByTestId('identifier-status')).toHaveTextContent(
-      'Select a Sire and a Dam to generate the identifier.',
+      'Select a Cock (father) and a Hen (mother) to generate the identifier.',
     );
 
-    chooseParent('Sire', 'Sire 1');
+    chooseParent('Cock (father)', 'Sire 1');
     expect(screen.getByTestId('identifier-status')).toHaveTextContent(
-      'Select a Sire and a Dam to generate the identifier.',
+      'Select a Cock (father) and a Hen (mother) to generate the identifier.',
     );
 
-    chooseParent('Dam', 'Dam A');
+    chooseParent('Hen (mother)', 'Dam A');
     expect(screen.getByTestId('identifier-status')).toHaveTextContent('1A5');
     expect(screen.getByTestId('identifier-status')).toHaveTextContent('Auto · Offspring');
     expect(screen.getByTestId('pair-summary')).toHaveTextContent(
@@ -235,10 +235,10 @@ describe('registration Step 1 flow', () => {
 
   it('keeps the identifier disabled when Offspring parent names are not registered', () => {
     render(<Harness initialType="offspring" initialGender="Rooster" />);
-    fireEvent.change(screen.getByLabelText('Sire'), { target: { value: 'External Sire' } });
-    fireEvent.change(screen.getByLabelText('Dam'), { target: { value: 'External Dam' } });
+    fireEvent.change(screen.getByLabelText('Cock (father)'), { target: { value: 'External Sire' } });
+    fireEvent.change(screen.getByLabelText('Hen (mother)'), { target: { value: 'External Dam' } });
     expect(screen.getByTestId('identifier-status')).toHaveTextContent(
-      'Offspring identifiers need a registered Sire and Dam.',
+      'Offspring identifiers need a registered Cock (father) and Hen (mother).',
     );
   });
 
@@ -246,10 +246,10 @@ describe('registration Step 1 flow', () => {
     render(<Harness initialGender="Rooster" />);
     const before = screen.getByTestId('identifier-status').textContent;
     fireEvent.click(screen.getByText('+ Add parents (optional)'));
-    fireEvent.change(screen.getByLabelText('External Sire (optional)'), {
+    fireEvent.change(screen.getByLabelText('External Cock (father) (optional)'), {
       target: { value: 'Bought Cock' },
     });
-    fireEvent.change(screen.getByLabelText('External Dam (optional)'), {
+    fireEvent.change(screen.getByLabelText('External Hen (mother) (optional)'), {
       target: { value: 'Gifted Hen' },
     });
     expect(screen.getByTestId('identifier-status').textContent).toBe(before);

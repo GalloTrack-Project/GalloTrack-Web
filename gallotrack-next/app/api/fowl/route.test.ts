@@ -66,7 +66,7 @@ describe('POST /api/fowl parent role/sex validation', () => {
 
     expect(res.status).toBe(400);
     const json = await res.json();
-    expect(json.error).toContain('Sire must be male (cock)');
+    expect(json.error).toContain('Cock (father) must be male (cock)');
     expect(json.error).toContain('"Henny" is recorded as Hen');
   });
 
@@ -79,7 +79,7 @@ describe('POST /api/fowl parent role/sex validation', () => {
 
     expect(res.status).toBe(400);
     const json = await res.json();
-    expect(json.error).toContain('Dam must be female (hen)');
+    expect(json.error).toContain('Hen (mother) must be female (hen)');
     expect(json.error).toContain('"Cocky" is recorded as Cock');
   });
 

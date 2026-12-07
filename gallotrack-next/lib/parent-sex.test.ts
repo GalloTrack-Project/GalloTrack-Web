@@ -31,19 +31,19 @@ describe('parent role / sex rules', () => {
 
   it('rejects a hen submitted as sire', () => {
     const error = validateParentRoles({ sire: 'Hen A' }, [cock, hen]);
-    expect(error).toContain('Sire must be male (cock)');
+    expect(error).toContain('Cock (father) must be male (cock)');
     expect(error).toContain('"Hen A" is recorded as Hen');
   });
 
   it('rejects a cock submitted as dam', () => {
     const error = validateParentRoles({ dam: 'Cock 1' }, [cock, hen]);
-    expect(error).toContain('Dam must be female (hen)');
+    expect(error).toContain('Hen (mother) must be female (hen)');
     expect(error).toContain('"Cock 1" is recorded as Cock');
   });
 
   it('rejects an unknown-sex registry bird in either role', () => {
-    expect(validateParentRoles({ sire: 'Unsexed' }, [unknown])).toContain('Sire must be male');
-    expect(validateParentRoles({ dam: 'Unsexed' }, [unknown])).toContain('Dam must be female');
+    expect(validateParentRoles({ sire: 'Unsexed' }, [unknown])).toContain('Cock (father) must be male');
+    expect(validateParentRoles({ dam: 'Unsexed' }, [unknown])).toContain('Hen (mother) must be female');
   });
 
   it('does not sex-check external / foundation parent names', () => {

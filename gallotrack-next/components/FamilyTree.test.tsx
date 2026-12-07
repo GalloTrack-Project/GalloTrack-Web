@@ -27,8 +27,8 @@ const family: FowlRecord[] = [
 describe('FamilyTree', () => {
   it('shows the breeding pair and its offspring', () => {
     render(<FamilyTree fowls={family} codes={new Map()} />);
-    expect(screen.getAllByText('Sire')).toHaveLength(2);
-    expect(screen.getAllByText('Dam')).toHaveLength(2);
+    expect(screen.getAllByText('Cock')).toHaveLength(2);
+    expect(screen.getAllByText('Hen')).toHaveLength(2);
     expect(screen.getByText('Sire 1')).toBeInTheDocument();
     expect(screen.getByText('Dam A')).toBeInTheDocument();
     expect(screen.getAllByText('Offspring 1A1')).toHaveLength(2);

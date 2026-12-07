@@ -805,11 +805,11 @@ function FowlDetailModal({
           <BloodlineBreakdown
             stats={getFowlBloodlineStats(fowl, fowls)}
             title="Bloodline Percentage"
-            subtitle="Blood split per breed — 50% Sire, 50% Dam"
+            subtitle="Blood split per breed — 50% Cock (father) · 50% Hen (mother)"
           />
           <div className="grid grid-cols-2 gap-3">
             <div className="rounded-md border border-sky-500/30 bg-sky-500/10 p-3">
-              <p className="text-info text-xs font-black uppercase">Sire</p>
+              <p className="text-info text-xs font-black uppercase">Cock (father)</p>
               <p className="text-card-foreground mt-1 text-sm font-black">
                 {fowl.sire || '\u2014'}
               </p>
@@ -828,7 +828,7 @@ function FowlDetailModal({
               })()}
             </div>
             <div className="rounded-md border border-pink-500/30 bg-pink-500/10 p-3">
-              <p className="text-pink text-xs font-black uppercase">Dam</p>
+              <p className="text-pink text-xs font-black uppercase">Hen (mother)</p>
               <p className="text-card-foreground mt-1 text-sm font-black">{fowl.dam || '\u2014'}</p>
               {parentBreedOf(fowl.dam, fowls) && (
                 <p className="text-muted-foreground text-xs font-bold">

@@ -188,7 +188,7 @@ export default function AdminFlockAuditPage() {
               </div>
               <div className="text-sm text-muted-foreground font-medium space-y-0.5">
                 <p>Owner: <span className="text-card-foreground font-bold">{fowl.owner_name}</span> · {fowl.farm_name}</p>
-                <p>Stage: {fowl.growth_stage || '—'} · Sire: {fowl.sire || '—'}{parentBreedOf(fowl.sire, fowls) ? ` (${parentBreedOf(fowl.sire, fowls)})` : ''} · Dam: {fowl.dam || '—'}{parentBreedOf(fowl.dam, fowls) ? ` (${parentBreedOf(fowl.dam, fowls)})` : ''}</p>
+                <p>Stage: {fowl.growth_stage || '—'} · Cock (father): {fowl.sire || '—'}{parentBreedOf(fowl.sire, fowls) ? ` (${parentBreedOf(fowl.sire, fowls)})` : ''} · Hen (mother): {fowl.dam || '—'}{parentBreedOf(fowl.dam, fowls) ? ` (${parentBreedOf(fowl.dam, fowls)})` : ''}</p>
                 <p>Registered: <span className="text-card-foreground font-bold">{fowl.created_at ? new Date(fowl.created_at).toLocaleDateString('en-PH', { month: 'short', day: 'numeric', year: 'numeric' }) + ' ' + new Date(fowl.created_at).toLocaleTimeString('en-PH', { hour: '2-digit', minute: '2-digit', hour12: true }) : '—'}</span></p>
               </div>
             </div>
@@ -207,7 +207,7 @@ export default function AdminFlockAuditPage() {
                   <th className="px-4 sm:px-5 py-3">Chicken</th>
                   <th className="px-4 py-3">Breed / Gender</th>
                   <th className="px-4 py-3">Stage</th>
-                  <th className="px-4 py-3">Sire / Dam</th>
+                  <th className="px-4 py-3">Cock / Hen</th>
                   <th className="px-4 py-3">Owner</th>
                   <th className="px-4 py-3">Registered</th>
                   <th className="px-4 py-3">Status</th>
@@ -235,8 +235,8 @@ export default function AdminFlockAuditPage() {
                     </td>
                     <td className="px-4 py-3.5 text-sm font-bold text-card-foreground">{fowl.growth_stage || '—'}</td>
                     <td className="px-4 py-3.5 text-sm text-muted-foreground font-medium">
-                      <span>Sire: {fowl.sire || '—'}{parentBreedOf(fowl.sire, fowls) ? ` (${parentBreedOf(fowl.sire, fowls)})` : ''}</span><br />
-                      <span>Dam: {fowl.dam || '—'}{parentBreedOf(fowl.dam, fowls) ? ` (${parentBreedOf(fowl.dam, fowls)})` : ''}</span>
+                      <span>Cock (father): {fowl.sire || '—'}{parentBreedOf(fowl.sire, fowls) ? ` (${parentBreedOf(fowl.sire, fowls)})` : ''}</span><br />
+                      <span>Hen (mother): {fowl.dam || '—'}{parentBreedOf(fowl.dam, fowls) ? ` (${parentBreedOf(fowl.dam, fowls)})` : ''}</span>
                     </td>
                     <td className="px-4 py-3.5">
                       <p className="text-sm font-bold text-card-foreground truncate">{fowl.owner_name}</p>

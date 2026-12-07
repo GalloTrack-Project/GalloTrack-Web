@@ -206,7 +206,7 @@ export default function ParentSelector({ id, value, onChange, onPick, fowls, pre
         >
           {/* SECTION 1: Breeding Stock (Exclusive role) */}
           <div className="px-3 py-2 bg-slate-50 dark:bg-muted/50 border-b border-slate-100 dark:border-border text-xs font-black uppercase tracking-widest text-muted-foreground flex items-center justify-between">
-            <span>{preferredGender === 'Male' ? 'Breeding Males (Sires)' : 'Breeding Females (Dams)'}</span>
+            <span>{preferredGender === 'Male' ? t('registry.tabMales') : t('registry.tabFemales')}</span>
             <span className="font-mono text-emerald-700 dark:text-emerald-300 font-bold">{breederCandidates.length}</span>
           </div>
 

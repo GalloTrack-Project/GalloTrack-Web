@@ -142,8 +142,8 @@ describe('LineageFlow pedigree canvas', () => {
     fireEvent.click(cardFor('Offspring 1A1'));
     const details = screen.getByTestId('lineage-details');
     expect(within(details).getByText('Offspring 1A1')).toBeInTheDocument();
-    expect(within(details).getByText('Sire')).toBeInTheDocument();
-    expect(within(details).getByText('Dam')).toBeInTheDocument();
+    expect(within(details).getByText('Cock (father)')).toBeInTheDocument();
+    expect(within(details).getByText('Hen (mother)')).toBeInTheDocument();
     expect(within(details).getByTitle('Grandchild')).toBeInTheDocument();
     expect(within(details).getByText(/1W-0L/)).toBeInTheDocument();
 
@@ -265,12 +265,14 @@ describe('LineageFlow pedigree canvas', () => {
   it('shows pair details with Sire and Dam role boxes and every offspring', () => {
     render(<Harness />);
 
+    expect(screen.getAllByTestId('lineage-pair-hub')[0]).toHaveTextContent('Cock × Hen · 3');
+
     fireEvent.click(
       screen.getByRole('button', { name: 'Breeding pair Sire 1 × Dam A, 3 offspring' })
     );
     const details = screen.getByTestId('lineage-details');
-    expect(within(details).getByText('Sire')).toBeInTheDocument();
-    expect(within(details).getByText('Dam')).toBeInTheDocument();
+    expect(within(details).getAllByText('Cock').length).toBeGreaterThanOrEqual(1);
+    expect(within(details).getAllByText('Hen').length).toBeGreaterThanOrEqual(1);
     expect(within(details).getAllByText('Offspring 1A1').length).toBeGreaterThanOrEqual(1);
     expect(within(details).getByText('Offspring 1A2')).toBeInTheDocument();
     expect(within(details).getByText('Offspring 1A3')).toBeInTheDocument();
@@ -402,7 +404,7 @@ describe('LineageFlow pedigree canvas', () => {
     fireEvent.click(hub);
     const details = screen.getByTestId('lineage-details');
     expect(within(details).getByTestId('crisscross-badge')).toBeInTheDocument();
-    expect(within(details).getByText(/Her sire was Lemon/i)).toBeInTheDocument();
+    expect(within(details).getByText(/Her father was Lemon/i)).toBeInTheDocument();
   });
 
   it('never fabricates a parent that is not registered', () => {
@@ -481,9 +483,9 @@ describe('LineageFlow pedigree canvas', () => {
 
     fireEvent.click(cardFor('Offspring 1A1'));
     const details = screen.getByTestId('lineage-details');
-    fireEvent.click(within(details).getByRole('button', { name: 'Sire tree' }));
+    fireEvent.click(within(details).getByRole('button', { name: 'Cock tree' }));
     expect(onOpenAsSire).toHaveBeenCalledWith(expect.objectContaining({ name: 'Offspring 1A1' }));
 
-    expect(within(details).queryByRole('button', { name: 'Dam tree' })).not.toBeInTheDocument();
+    expect(within(details).queryByRole('button', { name: 'Hen tree' })).not.toBeInTheDocument();
   });
 });

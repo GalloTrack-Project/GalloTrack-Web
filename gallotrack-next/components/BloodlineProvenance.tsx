@@ -18,13 +18,13 @@ const DOT = [
 
 const SIDE: Record<TraceSource['side'], { label: string; icon: string; badge: string }> = {
   sire: {
-    label: 'Sire',
+    label: 'Cock',
     icon: 'M',
     badge:
       'bg-sky-100 dark:bg-sky-950/60 text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800',
   },
   dam: {
-    label: 'Dam',
+    label: 'Hen',
     icon: 'F',
     badge: 'bg-pink-100 dark:bg-pink-950/60 text-pink border-pink-200 dark:border-pink-800',
   },
@@ -114,7 +114,7 @@ export default function BloodlineProvenance({
         <p className="text-muted-foreground mt-0.5 text-xs leading-relaxed font-semibold">
           {subtitle ||
             (show5050
-              ? 'Bawat linya ay isang ninunong nag-ambag — 50% mula sa Sire, 50% mula sa Dam, hinahati kada henerasyon.'
+              ? 'Bawat linya ay isang ninunong nag-ambag — 50% mula sa Cock, 50% mula sa Hen, hinahati kada henerasyon.'
               : 'Bawat linya ay isang ninunong nag-ambag sa komposisyon ng lahi.')}
         </p>
       </div>

@@ -47,6 +47,7 @@ import { selectUpcomingMilestoneCard } from '@/lib/milestone-card';
 import { getPrimaryHeroImage } from '@/lib/hero-config';
 import { classifyFlock, getBreedingClassification } from '@/lib/breeding-classification';
 import { downloadCsv, printReport } from '@/lib/report-export';
+import { PARENT_ROLE_CSV_HEADERS } from '@/lib/parent-role-labels';
 import type { FowlRecord } from '@/lib/types';
 import { strainColor } from '@/lib/theme/heritage';
 import {
@@ -278,8 +279,8 @@ export default function DashboardPage() {
     'Status',
     'Weight',
     'Height',
-    'Sire',
-    'Dam',
+    'Height',
+    ...PARENT_ROLE_CSV_HEADERS,
     'Bloodline %',
     'Composition basis',
   ];

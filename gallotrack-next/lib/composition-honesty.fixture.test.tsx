@@ -335,7 +335,7 @@ describe('Composition Honesty System Tests (Requirement 8)', () => {
       expect(hasBothParentsRecorded(child, [sire, dam, child])).toBe(true);
     });
 
-    it('BloodlineBreakdown hides 50% Sire · 50% Dam sentence for foundation birds', () => {
+    it('BloodlineBreakdown hides 50% Cock · 50% Hen sentence for foundation birds', () => {
       const founder = makeTestFowl({
         id: 410,
         name: 'Iron Lemon',
@@ -352,8 +352,8 @@ describe('Composition Honesty System Tests (Requirement 8)', () => {
         />
       );
 
-      // Must not display "50% Sire · 50% Dam"
-      expect(container.textContent).not.toContain('50% Sire · 50% Dam');
+      // Must not display "50% Cock · 50% Hen"
+      expect(container.textContent).not.toContain('50% Cock · 50% Hen');
       // Must show one assumption indicator with the breed fact
       expect(container.textContent).toContain('Assumed, not verified');
       expect(container.textContent).toContain('100% Lemon');
@@ -364,7 +364,7 @@ describe('Composition Honesty System Tests (Requirement 8)', () => {
       expect(getByRole('button', { name: 'Edit composition' }).className).toContain('min-h-11');
     });
 
-    it('BloodlineBreakdown displays 50% Sire · 50% Dam sentence when both parents are recorded', () => {
+    it('BloodlineBreakdown displays 50% Cock · 50% Hen sentence when both parents are recorded', () => {
       const sire = makeTestFowl({ id: 411, name: 'Sire A', breed: 'Lemon' });
       const dam = makeTestFowl({ id: 412, name: 'Dam A', breed: 'Lemon' });
       const offspring = makeTestFowl({
@@ -386,8 +386,8 @@ describe('Composition Honesty System Tests (Requirement 8)', () => {
         />
       );
 
-      // Must display 50% Sire · 50% Dam
-      expect(container.textContent).toContain('50% Sire · 50% Dam');
+      // Must display 50% Cock · 50% Hen
+      expect(container.textContent).toContain('50% Cock · 50% Hen');
     });
   });
 

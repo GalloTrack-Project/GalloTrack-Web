@@ -11,6 +11,7 @@ import CrisscrossBadge from '@/components/CrisscrossBadge';
 import LineageBirdCard, { initials, recordLabel } from './LineageBirdCard';
 import LineagePairBadge from './LineagePairBadge';
 import type { ParentTreePair } from './ParentOffspringTree';
+import { parentRoleLabel } from '@/lib/parent-role-labels';
 
 const CHILD_LIMIT = 8;
 
@@ -48,8 +49,8 @@ export default function ParentPairBranch({
   sexFilter,
 }: Props) {
   const [showAll, setShowAll] = useState(false);
-  const parentNoun = kind === 'sire' ? 'sire' : 'dam';
-  const otherNoun = kind === 'sire' ? 'dam' : 'sire';
+  const parentNoun = parentRoleLabel(kind);
+  const otherNoun = parentRoleLabel(kind === 'sire' ? 'dam' : 'sire');
   const visibleOffspring = showAll ? pair.offspring : pair.offspring.slice(0, CHILD_LIMIT);
   const hiddenCount = pair.offspring.length - visibleOffspring.length;
   const mateLabel = pair.isUnknownOther

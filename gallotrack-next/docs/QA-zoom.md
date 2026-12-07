@@ -52,9 +52,23 @@ for a foundation-stock chicken, then expand **Details**.
 - [ ] Parentage occupies its own full-width row and shows `Unknown` with `Foundation stock, no recorded parents`.
 - [ ] TYPE shows `Foundation` (not `FOUNDATION`), and lowercase strains such as `hatch` display as `Hatch`.
 - [ ] Only one `Assumed, not verified` notice appears, with an icon and a 44px-high `Edit composition` button below the message.
-- [ ] Details content (Sire/Dam Strain, Color Genetics, Breed Compliance, Heritability) wraps at every width.
+- [ ] Details content (Cock/Hen Strain, Color Genetics, Breed Compliance, Heritability) wraps at every width.
 - [ ] The modal itself has no horizontal scrollbar and no text escapes the dialog.
 - [ ] Repeat in light/dark and English/Tagalog; stored bloodline values and calculations are unchanged.
+
+## Cock/Hen Parent-Role Wording
+
+Run `npm run check:wording` and the relevant layout fixtures after `npm run build`. Verify at 320,
+375, 640, 768, 1024, 1280, and 1920 px and at 100%, 125%, 150%, and 200% zoom in English,
+Tagalog, and Hiligaynon.
+
+- [ ] Breeding Hub coding cards read `COCK` and `HEN`, subtitles do not repeat the role, and the helper/example lines wrap cleanly.
+- [ ] The glossary info tooltip fits its trigger and shows `Cock = the father (sire). Hen = the mother (dam).`
+- [ ] Cock Offspring Tree / Hen Offspring Tree tabs, counts, chips, and pair boxes fit without clipping.
+- [ ] Parent pickers and form labels show `Cock (father)` / `Hen (mother)` and wrap inside their fields.
+- [ ] Long form labels in details panels, print report rows, and CSV headers do not overflow.
+- [ ] Compact pair labels still read `Cock × Hen` and stay inside their chips, headers, and pair hubs.
+- [ ] Foundation Stock, Parent, Father, Mother, Offspring, and Sibling wording is unchanged.
 
 ## Profile and Inventory Badge Overflow
 

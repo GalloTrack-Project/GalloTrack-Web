@@ -64,7 +64,7 @@ describe('ParentSelector sex enforcement', () => {
     render(<ParentSelector value="Mislabeled Hen" onChange={vi.fn()} fowls={fowls} preferredGender="Male" />);
 
     const alert = screen.getByRole('alert');
-    expect(alert).toHaveTextContent('Sire must be male (cock)');
+    expect(alert).toHaveTextContent('Cock (father) must be male (cock)');
     expect(alert).toHaveTextContent('"Mislabeled Hen" is recorded as Hen');
   });
 
@@ -80,7 +80,7 @@ describe('ParentSelector sex enforcement', () => {
     );
 
     const alert = screen.getByRole('alert');
-    expect(alert).toHaveTextContent('Dam must be female (hen)');
+    expect(alert).toHaveTextContent('Hen (mother) must be female (hen)');
     expect(alert).toHaveTextContent('"Mislabeled Cock" is recorded as Cock');
   });
 });
