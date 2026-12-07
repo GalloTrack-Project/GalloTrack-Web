@@ -75,17 +75,17 @@ function stepMarkup(state: State): string {
   </div>
   <div class="type-grid">
     <div class="type-card ${isOffspring ? '' : 'active'}"><span class="radio"></span><span><span class="type-title">New bird</span><span class="type-help">Bought, gifted, or parents not in your registry</span></span></div>
-    <div class="type-card ${isOffspring ? 'active' : ''}"><span class="radio"></span><span><span class="type-title">Offspring</span><span class="type-help">Born from your registered Sire and Dam</span></span></div>
+    <div class="type-card ${isOffspring ? 'active' : ''}"><span class="radio"></span><span><span class="type-title">Offspring</span><span class="type-help">Born from your registered Cock (father) and Hen (mother)</span></span></div>
   </div>
   ${isOffspring ? `
   <div class="parentage">
     <h2>Parentage</h2>
     <p>Choose registered parents. The offspring identifier and lineage come from this pair.</p>
     <div class="parent-grid">
-      <div><span class="field-label">Sire</span><div class="field">${ready ? 'SI · Sire 1' : 'Search registered sires...'}</div></div>
-      <div><span class="field-label">Dam</span><div class="field">${ready ? 'DA · Dam A' : 'Search registered dams...'}</div></div>
+      <div><span class="field-label">Cock (father)</span><div class="field">${ready ? 'SI · Cock 1' : 'Search registered cocks...'}</div></div>
+      <div><span class="field-label">Hen (mother)</span><div class="field">${ready ? 'DA · Hen A' : 'Search registered hens...'}</div></div>
     </div>
-    ${ready ? '<p class="pair-summary">Sire 1 × Dam A · 4 offspring so far</p>' : ''}
+    ${ready ? '<p class="pair-summary">Cock 1 × Hen A · 4 offspring so far</p>' : ''}
   </div>` : `
   <div class="external">+ Add parents (optional)</div>`}
   <div class="identity">
@@ -99,11 +99,11 @@ function stepMarkup(state: State): string {
   </div>` : isOffspring ? `
   <div class="identifier waiting">
     <div class="identifier-line"><span class="lock"></span><span class="identifier-label">Identifier:</span><span class="code">—</span></div>
-    <span class="wait-msg">Select a Sire and a Dam to generate the identifier.</span>
+    <span class="wait-msg">Select a Cock (father) and a Hen (mother) to generate the identifier.</span>
   </div>` : `
   <div class="identifier ready">
     <div class="identifier-line"><span class="lock"></span><span class="identifier-label">Identifier:</span><span class="code">3</span></div>
-    <span class="badge">Auto · Sire</span>
+    <span class="badge">Auto · Cock</span>
   </div>`}
   <div><span class="field-label">Wing Banding <span style="font-weight:500;text-transform:none;letter-spacing:0">(optional)</span></span><div class="field">${isOffspring ? 'WB-0092' : 'WB-0091'}</div><p class="wing-note">Optional — the number stamped on the physical metal wing band.</p></div>`;
 }

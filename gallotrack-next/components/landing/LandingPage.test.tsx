@@ -67,8 +67,8 @@ describe('GalloTrack Public Landing Page', () => {
       expect(screen.getByRole('heading', { name: /Breeding Hub/i })).toBeInTheDocument();
       expect(screen.getByRole('heading', { name: /Notifications/i })).toBeInTheDocument();
 
-      // Concrete descriptions mention real concepts (sire/dam, 1A1, outcomes)
-      expect(screen.getByText(/sire and dam/i)).toBeInTheDocument();
+      // Concrete descriptions mention real concepts (Cock/Hen, 1A1, outcomes)
+      expect(screen.getByText(/Cock \(father\) and Hen \(mother\)/i)).toBeInTheDocument();
       expect(screen.getByText(/1A1, 2B1/i)).toBeInTheDocument();
       expect(screen.getByText(/win, loss, draw/i)).toBeInTheDocument();
     });
@@ -133,8 +133,8 @@ describe('GalloTrack Public Landing Page', () => {
 
       // Neutral placeholders
       expect(screen.getByText(/Sample Rooster/i)).toBeInTheDocument();
-      expect(screen.getByText(/Sample Sire/i)).toBeInTheDocument();
-      expect(screen.getByText(/Sample Dam/i)).toBeInTheDocument();
+      expect(screen.getByText(/Sample Cock/i)).toBeInTheDocument();
+      expect(screen.getByText(/Sample Hen/i)).toBeInTheDocument();
       expect(screen.getByText(/Won vs Opponent A/i)).toBeInTheDocument();
       expect(screen.getByText(/Sample Arena/i)).toBeInTheDocument();
 

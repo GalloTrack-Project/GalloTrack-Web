@@ -56,7 +56,7 @@ const STATUS_TOKENS = [
 ] as const;
 const CATEGORICAL_TOKENS = [
   { token: 'teal', note: 'survivability' },
-  { token: 'pink', note: 'dam / female' },
+  { token: 'pink', note: 'hen / female' },
   { token: 'violet', note: 'bloodline, style' },
   { token: 'indigo', note: 'logged, activity' },
 ] as const;
@@ -311,7 +311,7 @@ export default function DesignKitPage() {
               <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Sire × Dam</TableHead>
+                  <TableHead>Cock × Hen</TableHead>
                   <TableHead className="text-center">Fights</TableHead>
                   <TableHead className="text-center">Win rate</TableHead>
                   <TableHead className="text-center">Verdict</TableHead>

@@ -1,6 +1,7 @@
 import type { FowlRecord } from './types';
 import { isKnownParent, nameKey, normalizeParentName, FOUNDATION_STOCK } from './family-tree';
 import { parentRecordOf } from './lineage';
+import { parentRoleLabel } from './parent-role-labels';
 
 /**
  * Default ancestry search depth for relatedness classification (4 generations).
@@ -219,7 +220,7 @@ export function classifyPairingRelatedness(
       relationship: 'Parent × Offspring (Father × Daughter)',
       sharedAncestors: [{ id: sire.id, name: sire.name, sireDepth: 0, damDepth: 1 }],
       inbreedingCoefficient: 25,
-      tooltip: `${RELATEDNESS_TERMS.close.fullLabel} — Sire is the direct father of the dam.`,
+      tooltip: `${RELATEDNESS_TERMS.close.fullLabel} — ${parentRoleLabel('sire', { long: true })} is the direct father of the ${parentRoleLabel('dam', { long: true })}.`,
       isCloseBreeding: true,
       requiresConfirmation: true,
     };
@@ -238,7 +239,7 @@ export function classifyPairingRelatedness(
       relationship: 'Parent × Offspring (Son × Mother)',
       sharedAncestors: [{ id: dam.id, name: dam.name, sireDepth: 1, damDepth: 0 }],
       inbreedingCoefficient: 25,
-      tooltip: `${RELATEDNESS_TERMS.close.fullLabel} — Dam is the direct mother of the sire.`,
+      tooltip: `${RELATEDNESS_TERMS.close.fullLabel} — ${parentRoleLabel('dam', { long: true })} is the direct mother of the ${parentRoleLabel('sire', { long: true })}.`,
       isCloseBreeding: true,
       requiresConfirmation: true,
     };
@@ -276,7 +277,7 @@ export function classifyPairingRelatedness(
       relationship: 'Full siblings',
       sharedAncestors: shared,
       inbreedingCoefficient: 25,
-      tooltip: `${RELATEDNESS_TERMS.close.fullLabel} — Both sire and dam share the same father and mother.`,
+      tooltip: `${RELATEDNESS_TERMS.close.fullLabel} — ${parentRoleLabel('sire', { long: true })} and ${parentRoleLabel('dam', { long: true })} share the same father and mother.`,
       isCloseBreeding: true,
       requiresConfirmation: true,
     };
@@ -285,16 +286,16 @@ export function classifyPairingRelatedness(
   // 4. Half-Siblings (shared sire or shared dam)
   if (sameSire || sameDam) {
     const sharedName = sameSire ? sire.sire! : sire.dam!;
-    const sharedRole = sameSire ? 'sire' : 'dam';
+    const sharedParentWord = sameSire ? 'father' : 'mother';
     return {
       type: 'line',
       label: RELATEDNESS_TERMS.line.label,
       secondaryLabel: RELATEDNESS_TERMS.line.secondaryLabel,
       fullLabel: RELATEDNESS_TERMS.line.fullLabel,
-      relationship: `Half-siblings (shared ${sharedRole})`,
+      relationship: `Half-siblings (shared ${sharedParentWord})`,
       sharedAncestors: [{ name: sharedName, sireDepth: 1, damDepth: 1 }],
       inbreedingCoefficient: 12.5,
-      tooltip: `${RELATEDNESS_TERMS.line.fullLabel} — Sire and dam share a common ${sharedRole} (${sharedName}).`,
+      tooltip: `${RELATEDNESS_TERMS.line.fullLabel} — ${parentRoleLabel('sire', { long: true })} and ${parentRoleLabel('dam', { long: true })} share a common ${sharedParentWord} (${sharedName}).`,
       isCloseBreeding: false,
       requiresConfirmation: false,
     };
@@ -318,7 +319,7 @@ export function classifyPairingRelatedness(
       relationship: rel,
       sharedAncestors: [{ id: sire.id, name: sire.name, sireDepth: 0, damDepth: depth }],
       inbreedingCoefficient: coeff,
-      tooltip: `${RELATEDNESS_TERMS.line.fullLabel} — Sire is an ancestor of the dam at depth G${depth}.`,
+      tooltip: `${RELATEDNESS_TERMS.line.fullLabel} — ${parentRoleLabel('sire', { long: true })} is an ancestor of the ${parentRoleLabel('dam', { long: true })} at depth G${depth}.`,
       isCloseBreeding: false,
       requiresConfirmation: false,
     };
@@ -338,7 +339,7 @@ export function classifyPairingRelatedness(
       relationship: rel,
       sharedAncestors: [{ id: dam.id, name: dam.name, sireDepth: depth, damDepth: 0 }],
       inbreedingCoefficient: coeff,
-      tooltip: `${RELATEDNESS_TERMS.line.fullLabel} — Dam is an ancestor of the sire at depth G${depth}.`,
+      tooltip: `${RELATEDNESS_TERMS.line.fullLabel} — ${parentRoleLabel('dam', { long: true })} is an ancestor of the ${parentRoleLabel('sire', { long: true })} at depth G${depth}.`,
       isCloseBreeding: false,
       requiresConfirmation: false,
     };
@@ -500,14 +501,14 @@ export function getOffspringParentageRelatedness(
   // If both parents are resolved or foundation
   const effectiveSire = sire || ({
     id: -1,
-    name: fowl.sire || 'Sire',
+    name: fowl.sire || parentRoleLabel('sire'),
     sire: FOUNDATION_STOCK,
     dam: FOUNDATION_STOCK,
   } as FowlRecord);
 
   const effectiveDam = dam || ({
     id: -2,
-    name: fowl.dam || 'Dam',
+    name: fowl.dam || parentRoleLabel('dam'),
     sire: FOUNDATION_STOCK,
     dam: FOUNDATION_STOCK,
   } as FowlRecord);

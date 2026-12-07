@@ -4,6 +4,7 @@ import React from 'react';
 import { Link2 } from 'lucide-react';
 import type { CrisscrossClassification } from '@/lib/lineage';
 import { useT } from '@/lib/i18n';
+import { parentRolePairLabel } from '@/lib/parent-role-labels';
 
 export interface LineagePairBadgeProps {
   sireName: string;
@@ -56,7 +57,7 @@ export default function LineagePairBadge({
     >
       <Link2 className="h-3 w-3 shrink-0" aria-hidden="true" />
       <span className="truncate">
-        {sireName} × {damName} · {childCount}
+        {parentRolePairLabel()} · {childCount}
       </span>
       <span
         aria-hidden="true"

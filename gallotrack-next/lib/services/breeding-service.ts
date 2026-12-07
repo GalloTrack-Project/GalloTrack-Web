@@ -19,7 +19,7 @@ const errorMessage = (error: DbError): string => error?.message || 'Unknown data
 const violationMessage = (error: DbError): string | null => {
   if (error?.code !== '23505') return null;
   const msg = error.message || '';
-  if (msg.includes('pairing_code')) return 'That pairing code is already used — this sire x dam pair already has a record.';
+  if (msg.includes('pairing_code')) return 'That pairing code is already used — this Cock (father) × Hen (mother) pair already has a record.';
   if (msg.includes('active_sire') || msg.includes('active_dam')) return 'One of these chickens already has an Active partner — end that pairing first.';
   if (msg.includes('couple')) return 'This exact pairing is already recorded.';
   return null;

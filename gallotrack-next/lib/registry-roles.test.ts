@@ -394,14 +394,14 @@ describe('validateOffspringBirthdate (Birth Date Validation)', () => {
     const res = validateOffspringBirthdate('2023-12-15', 'Sire Iron', 'Dam Pearl', fowls);
     expect(res.valid).toBe(false);
     expect(res.errors.length).toBeGreaterThan(0);
-    expect(res.errors[0]).toContain("earlier than Sire's birth date");
+    expect(res.errors[0]).toContain("earlier than Cock (father)'s birth date");
   });
 
   it('blocks when offspring birth date is earlier than dam birth date', () => {
     const res = validateOffspringBirthdate('2024-01-15', 'Sire Iron', 'Dam Pearl', fowls);
     expect(res.valid).toBe(false);
     expect(res.errors.length).toBeGreaterThan(0);
-    expect(res.errors[0]).toContain("earlier than Dam's birth date");
+    expect(res.errors[0]).toContain("earlier than Hen (mother)'s birth date");
   });
 
   it('warns (does not block) if parent was younger than MIN_BREEDING_AGE_DAYS (240 days) at offspring birth', () => {

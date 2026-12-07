@@ -24,6 +24,7 @@ import LineageFlow from '@/components/lineage/LineageFlow';
 import LineageStatusBadge from '@/components/lineage/LineageStatusBadge';
 import PageBanner from '@/components/layout/PageBanner';
 import { useT } from '@/lib/i18n';
+import { parentRoleLabel } from '@/lib/parent-role-labels';
 import {
   DEFAULT_LINEAGE_TREE_FILTERS,
   type LineageGenerationFilter,
@@ -375,7 +376,7 @@ function FamilyCard({
               )}
             </span>
             <span className="text-muted-foreground text-[9px] font-black tracking-widest uppercase">
-              Sire
+              Cock
             </span>
             <span className="text-card-foreground min-w-0 break-words font-bold [overflow-wrap:anywhere]">{sire || '?'}</span>
             {sireBreed && (
@@ -400,7 +401,7 @@ function FamilyCard({
               )}
             </span>
             <span className="text-muted-foreground text-[9px] font-black tracking-widest uppercase">
-              Dam
+              Hen
             </span>
             <span className="text-card-foreground min-w-0 break-words font-bold [overflow-wrap:anywhere]">{dam || '?'}</span>
             {damBreed && (
@@ -1035,12 +1036,12 @@ export default function LineageDirectory({
     if (hasSire) {
       changeTab('sire');
       setSelectedSireName(child.sire);
-        const mate = isKnownParent(child.dam) ? normalizeParentName(child.dam) : 'Unknown dam';
+        const mate = isKnownParent(child.dam) ? normalizeParentName(child.dam) : 'Unknown Hen';
       setExpandedPairs((prev) => new Map(prev).set(`sire|||${child.sire}|||${mate}`, true));
     } else if (hasDam) {
       changeTab('dam');
       setSelectedDamName(child.dam);
-        const mate = isKnownParent(child.sire) ? normalizeParentName(child.sire) : 'Unknown sire';
+        const mate = isKnownParent(child.sire) ? normalizeParentName(child.sire) : 'Unknown Cock';
       setExpandedPairs((prev) => new Map(prev).set(`dam|||${child.dam}|||${mate}`, true));
     }
 
@@ -1339,7 +1340,7 @@ export default function LineageDirectory({
         setExpandedPairs((prev) => {
           const next = new Map(prev);
           children.forEach((c) => {
-            const mate = isKnownParent(c.dam) ? normalizeParentName(c.dam) : 'Unknown dam';
+            const mate = isKnownParent(c.dam) ? normalizeParentName(c.dam) : 'Unknown Hen';
             next.set(`sire|||${sire}|||${mate}`, true);
           });
           return next;
@@ -1353,7 +1354,7 @@ export default function LineageDirectory({
         setExpandedPairs((prev) => {
           const next = new Map(prev);
           children.forEach((c) => {
-            const mate = isKnownParent(c.sire) ? normalizeParentName(c.sire) : 'Unknown sire';
+            const mate = isKnownParent(c.sire) ? normalizeParentName(c.sire) : 'Unknown Cock';
             next.set(`dam|||${dam}|||${mate}`, true);
           });
           return next;
@@ -1373,7 +1374,7 @@ export default function LineageDirectory({
         setExpandedPairs((prev) => {
           const next = new Map(prev);
           children.forEach((c) => {
-            const mate = isKnownParent(c.dam) ? normalizeParentName(c.dam) : 'Unknown dam';
+            const mate = isKnownParent(c.dam) ? normalizeParentName(c.dam) : 'Unknown Hen';
             next.set(`sire|||${sire}|||${mate}`, false);
           });
           return next;
@@ -1387,7 +1388,7 @@ export default function LineageDirectory({
         setExpandedPairs((prev) => {
           const next = new Map(prev);
           children.forEach((c) => {
-            const mate = isKnownParent(c.sire) ? normalizeParentName(c.sire) : 'Unknown sire';
+            const mate = isKnownParent(c.sire) ? normalizeParentName(c.sire) : 'Unknown Cock';
             next.set(`dam|||${dam}|||${mate}`, false);
           });
           return next;
@@ -1436,8 +1437,8 @@ export default function LineageDirectory({
   const tabs: { id: LineageTab; label: string; icon: React.ReactNode; count: number }[] = [
     { id: 'tree', label: 'Family Tree', icon: <Network className="w-4 h-4" />, count: breedingPairs.length },
     { id: 'families', label: 'Full Siblings & Families', icon: <Users className="w-4 h-4" />, count: fullFamilies.length },
-    { id: 'sire', label: 'Sire Offspring Tree', icon: <CockIcon className="w-4 h-4" />, count: sireEntries.length },
-    { id: 'dam', label: 'Dam Offspring Tree', icon: <HenIcon className="w-4 h-4" />, count: damEntries.length },
+    { id: 'sire', label: 'Cock Offspring Tree', icon: <CockIcon className="w-4 h-4" />, count: sireEntries.length },
+    { id: 'dam', label: 'Hen Offspring Tree', icon: <HenIcon className="w-4 h-4" />, count: damEntries.length },
     { id: 'pedigree', label: 'Pedigree / Ancestors', icon: <GitBranch className="w-4 h-4" />, count: fowls.length },
   ];
 
@@ -1533,7 +1534,7 @@ export default function LineageDirectory({
     kind: 'sire' | 'dam',
   ) => {
     const otherRole = kind === 'sire' ? 'dam' : 'sire';
-    const otherLabel = kind === 'sire' ? 'dam' : 'sire';
+    const otherLabel = kind === 'sire' ? 'hen' : 'cock';
 
     const selectedName = kind === 'sire' ? selectedSireName : selectedDamName;
 
@@ -1582,15 +1583,15 @@ export default function LineageDirectory({
       const key = isKnown
         ? normalizeParentName(rawMate)
         : otherRole === 'dam'
-        ? 'Unknown dam'
-        : 'Unknown sire';
+        ? 'Unknown Hen'
+        : 'Unknown Cock';
       const arr = pairMap.get(key) || [];
       arr.push(child);
       pairMap.set(key, arr);
     });
 
     const pairGroups = Array.from(pairMap.entries()).map(([otherName, pairChildren]) => {
-      const isUnknownOther = otherName === 'Unknown dam' || otherName === 'Unknown sire';
+      const isUnknownOther = otherName === 'Unknown Hen' || otherName === 'Unknown Cock';
       const otherCode = isUnknownOther
         ? otherRole === 'dam'
           ? UNKNOWN_DAM_CODE
@@ -1692,7 +1693,7 @@ export default function LineageDirectory({
       if (!activeEntry) {
         return (
           <div className="flex-1 bg-card rounded-lg border border-border p-12 text-center text-muted-foreground">
-            No {kind === 'sire' ? 'sire' : 'dam'} selected
+            No {parentRoleLabel(kind, { long: true })} selected
           </div>
         );
       }
@@ -1720,7 +1721,7 @@ export default function LineageDirectory({
               <div className="flex flex-wrap items-center gap-2">
                 <div
                   role="group"
-                  aria-label={`${kind === 'sire' ? 'Sire' : 'Dam'} offspring view`}
+                  aria-label={`${parentRoleLabel(kind, { long: true })} offspring view`}
                   className="border-border bg-muted/40 flex items-center gap-0.5 rounded-lg border p-0.5"
                 >
                   {(['tree', 'table'] as const).map((mode) => (
@@ -1771,7 +1772,7 @@ export default function LineageDirectory({
                 </span>
                 <span aria-hidden="true">·</span>
                 <span>
-                  {pairGroups.length} {otherLabel}
+                  {pairGroups.length} {otherLabel}s
                   {pairGroups.length !== 1 ? 's' : ''}
                 </span>
                 <span aria-hidden="true">·</span>
@@ -2413,7 +2414,7 @@ export default function LineageDirectory({
               className="p-3 bg-muted/50 rounded-lg border border-border flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs font-bold"
             >
               <span className="text-card-foreground">
-                {kind === 'sire' ? 'Sire' : 'Dam'} overall total · {fightersOf(activeChildren).filter((ch) => cachedStats(ch).total > 0).length} of {fightersOf(activeChildren).length} males have fought
+                {parentRoleLabel(kind)} overall total · {fightersOf(activeChildren).filter((ch) => cachedStats(ch).total > 0).length} of {fightersOf(activeChildren).length} males have fought
                 {activeParentStats.decided > 0 ? ` · ${activeParentStats.wins}W-${activeParentStats.losses}L · ${activeParentStats.winRate}%` : ''}
               </span>
               <WinRatePill stats={activeParentStats} />
@@ -2517,7 +2518,7 @@ export default function LineageDirectory({
           <>
             <span>
               <strong className="font-extrabold text-foreground">{isFiltered ? `${sireFiltered} of ${sireTotal}` : sireTotal}</strong>{' '}
-              {sireTotal === 1 ? 'sire' : 'sires'}
+              {sireTotal === 1 ? 'cock' : 'cocks'}
             </span>
             <span className="opacity-40 select-none">·</span>
             <span>
@@ -2537,7 +2538,7 @@ export default function LineageDirectory({
           <>
             <span>
               <strong className="font-extrabold text-foreground">{isFiltered ? `${damFiltered} of ${damTotal}` : damTotal}</strong>{' '}
-              {damTotal === 1 ? 'dam' : 'dams'}
+              {damTotal === 1 ? 'hen' : 'hens'}
             </span>
             <span className="opacity-40 select-none">·</span>
             <span>
@@ -2582,7 +2583,7 @@ export default function LineageDirectory({
               </span>
               <input
                 type="search"
-                aria-label="Search family, sire, dam or chicken name"
+                aria-label="Search family, Cock (father), Hen (mother) or chicken name"
                 placeholder="Search name, ID, or wing band…"
                 value={search}
                 onChange={(e) => {
@@ -2662,8 +2663,8 @@ export default function LineageDirectory({
                               <SexBadge chicken={mc} />
                             </div>
                             <div className="text-muted-foreground truncate text-xs">
-                              {mc.sire ? `Sire: ${mc.sire}` : ''}{' '}
-                              {mc.dam ? ` · Dam: ${mc.dam}` : ''}
+                              {mc.sire ? `Cock: ${mc.sire}` : ''}{' '}
+                              {mc.dam ? ` · Hen: ${mc.dam}` : ''}
                             </div>
                           </div>
                         </div>
@@ -2966,7 +2967,7 @@ export default function LineageDirectory({
             {linked.length === 0 ? (
               <EmptyState
                 title="No Lineage Data Yet"
-                hint="Encode chickens with Sire and Dam to start grouping families automatically."
+                hint="Encode chickens with Cock (father) and Hen (mother) to start grouping families automatically."
               />
             ) : filteredFullFamilies.length === 0 && q ? (
               <SearchEmptyState query={search} onClear={() => setSearch('')} />
@@ -2978,7 +2979,7 @@ export default function LineageDirectory({
             ) : filteredFullFamilies.length === 0 ? (
               <EmptyState
                 title="No Full-Sibling Families Found"
-                hint="Chickens need at least one sibling with the same Sire and Dam to form a family."
+                hint="Chickens need at least one sibling with the same Cock (father) and Hen (mother) to form a family."
               />
             ) : (
               <div className="grid min-w-0 max-w-full grid-cols-1 items-stretch gap-5 md:grid-cols-2">
@@ -3072,8 +3073,8 @@ export default function LineageDirectory({
           <section className="space-y-4">
             {sireEntries.length === 0 ? (
               <EmptyState
-                title="No offspring recorded for this sire yet"
-                hint="Register a chicken with this sire selected to add the first offspring branch."
+                title="No offspring recorded for this Cock (father) yet"
+                hint="Register a chicken with this Cock (father) selected to add the first offspring branch."
               />
             ) : filteredSireEntries.length === 0 && q ? (
               <SearchEmptyState query={search} onClear={() => setSearch('')} />
@@ -3088,8 +3089,8 @@ export default function LineageDirectory({
           <section className="space-y-4">
             {damEntries.length === 0 ? (
               <EmptyState
-                title="No offspring recorded for this dam yet"
-                hint="Register a chicken with this dam selected to add the first offspring branch."
+                title="No offspring recorded for this Hen (mother) yet"
+                hint="Register a chicken with this Hen (mother) selected to add the first offspring branch."
               />
             ) : filteredDamEntries.length === 0 && q ? (
               <SearchEmptyState query={search} onClear={() => setSearch('')} />

@@ -42,7 +42,7 @@ const family: FowlRecord[] = [
   bird({ id: 7, name: 'Grandchild', gender: 'Rooster', sire: 'Offspring 1A1', dam: 'Dam C', bird_code: '1A1C1', wing_band: 'WB-04' }),
 ];
 
-/** Builds `count` dams (Dam A, Dam B, ...) each with exactly one offspring. */
+/** Builds `count` hens (Dam A, Dam B, ...) each with exactly one offspring. */
 function makeDamFamily(count: number): FowlRecord[] {
   const fowls: FowlRecord[] = [];
   for (let i = 0; i < count; i += 1) {
@@ -159,12 +159,12 @@ describe('LineageDirectory redesigned top section', () => {
       screen.getByLabelText(/Search by name, ID or wing band/i),
     ).toBeInTheDocument();
     expect(
-      screen.queryByLabelText(/Search family, sire, dam or chicken name/i),
+      screen.queryByLabelText(/Search family, Cock \(father\), Hen \(mother\) or chicken name/i),
     ).not.toBeInTheDocument();
 
     fireEvent.click(familiesTab());
     expect(
-      screen.getByLabelText(/Search family, sire, dam or chicken name/i),
+      screen.getByLabelText(/Search family, Cock \(father\), Hen \(mother\) or chicken name/i),
     ).toBeInTheDocument();
     expect(
       screen.queryByLabelText(/Search by name, ID or wing band/i),
@@ -182,8 +182,8 @@ describe('LineageDirectory redesigned top section', () => {
     // Verify tabs and their count badges
     const familyTreeTab = screen.getByRole('tab', { name: /Family Tree\s*2/i });
     const fullFamiliesTab = screen.getByRole('tab', { name: /Full Siblings & Families\s*2/i });
-    const sireTab = screen.getByRole('tab', { name: /Sire Offspring Tree\s*2/i });
-    const damTab = screen.getByRole('tab', { name: /Dam Offspring Tree\s*2/i });
+    const sireTab = screen.getByRole('tab', { name: /Cock Offspring Tree\s*2/i });
+    const damTab = screen.getByRole('tab', { name: /Hen Offspring Tree\s*2/i });
     const pedigreeTab = screen.getByRole('tab', { name: /Pedigree \/ Ancestors\s*7/i });
 
     expect(familyTreeTab).toBeInTheDocument();
@@ -197,8 +197,8 @@ describe('LineageDirectory redesigned top section', () => {
   it('uses cock and hen icons for the sire and dam tabs and selected parents', () => {
     renderDirectory();
 
-    const sireTab = screen.getByRole('tab', { name: /Sire Offspring Tree/i });
-    const damTab = screen.getByRole('tab', { name: /Dam Offspring Tree/i });
+    const sireTab = screen.getByRole('tab', { name: /Cock Offspring Tree/i });
+    const damTab = screen.getByRole('tab', { name: /Hen Offspring Tree/i });
     const sireIcon = sireTab.querySelector('svg[data-fowl-sex="cock"]');
     const damIcon = damTab.querySelector('svg[data-fowl-sex="hen"]');
 
@@ -208,11 +208,11 @@ describe('LineageDirectory redesigned top section', () => {
     expect(damIcon).toHaveAttribute('stroke', 'currentColor');
 
     fireEvent.click(sireTab);
-    const sirePicker = screen.getByRole('combobox', { name: /Select sire/i });
+    const sirePicker = screen.getByRole('combobox', { name: /Select Cock/i });
     expect(sirePicker.parentElement?.querySelector('svg[data-fowl-sex="cock"]')).not.toBeNull();
 
     fireEvent.click(damTab);
-    const damPicker = screen.getByRole('combobox', { name: /Select dam/i });
+    const damPicker = screen.getByRole('combobox', { name: /Select Hen/i });
     expect(damPicker.parentElement?.querySelector('svg[data-fowl-sex="hen"]')).not.toBeNull();
   });
 
@@ -377,8 +377,8 @@ describe('LineageDirectory redesigned top section', () => {
       within(zeroCockRow).getByRole('button', { name: 'View all fights for Male Zero' })
     ).toBeInTheDocument();
 
-    // 3. Sire Offspring Tree (desktop table + mobile card + totals)
-    fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+    // 3. Cock Offspring Tree (desktop table + mobile card + totals)
+    fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
     const sireRegion = screen.getByRole('region', { name: /Sire X details/i });
     const sireTable = within(sireRegion).getByRole('table');
     const sireHenRow = within(sireTable).getByText('Hen With Record').closest('tr')!;
@@ -402,15 +402,15 @@ describe('LineageDirectory redesigned top section', () => {
     expect(sireSummary).toHaveTextContent(/2M 1F/);
     expect(sireSummary).not.toHaveTextContent(/males have fought/);
     expect(
-      within(sireRegion).getByText(/Sire overall total · 1 of 2 males have fought/)
+      within(sireRegion).getByText(/Cock overall total · 1 of 2 males have fought/)
     ).toBeInTheDocument();
     expect(
       within(sireRegion).getAllByText(/Pair total · 1 of 2 males have fought/).length
     ).toBeGreaterThanOrEqual(1);
     expect(within(sireRegion).queryByText(/2W-0L/)).not.toBeInTheDocument();
 
-    // 4. Dam Offspring Tree (desktop table + selector family total)
-    fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+    // 4. Hen Offspring Tree (desktop table + selector family total)
+    fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
     const damRegion = screen.getByRole('region', { name: /Dam Z details/i });
     const damTable = within(damRegion).getByRole('table');
     const damHenRow = within(damTable).getByText('Hen With Record').closest('tr')!;
@@ -423,7 +423,7 @@ describe('LineageDirectory redesigned top section', () => {
       within(damRegion).getAllByText(/1 of 2 males have fought/).length
     ).toBeGreaterThanOrEqual(1);
 
-    fireEvent.click(within(damRegion).getByRole('combobox', { name: /Select dam/i }));
+    fireEvent.click(within(damRegion).getByRole('combobox', { name: /Select Hen/i }));
     const damOption = screen.getByRole('option', { name: /Dam Z/i });
     expect(damOption).toHaveTextContent(/1W-0L/);
     expect(damOption).not.toHaveTextContent(/2W/);
@@ -467,10 +467,10 @@ describe('LineageDirectory redesigned top section', () => {
     }
   });
 
-  it('never labels offspring sex as Sire or Dam in the sire and dam offspring tables', () => {
+  it('never labels offspring sex as Sire or Dam in the cock and hen offspring tables', () => {
     renderDirectory();
 
-    fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
     const sireTable = within(screen.getByRole('region', { name: /Sire 1 details/i })).getByRole(
       'table'
     );
@@ -479,7 +479,7 @@ describe('LineageDirectory redesigned top section', () => {
     expect(within(sireTable).queryByText(/\bSire\b/)).not.toBeInTheDocument();
     expect(within(sireTable).queryByText(/\bDam\b/)).not.toBeInTheDocument();
 
-    fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+    fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
     const damTable = within(screen.getByRole('region', { name: /Dam A details/i })).getByRole(
       'table'
     );
@@ -504,8 +504,8 @@ describe('LineageDirectory redesigned top section', () => {
     // Pair details still render the parent role boxes.
     fireEvent.click(screen.getAllByTestId('lineage-pair-hub')[0]);
     const details = screen.getByTestId('lineage-details');
-    expect(within(details).getAllByText('Sire').length).toBeGreaterThanOrEqual(1);
-    expect(within(details).getAllByText('Dam').length).toBeGreaterThanOrEqual(1);
+    expect(within(details).getAllByText('Cock').length).toBeGreaterThanOrEqual(1);
+    expect(within(details).getAllByText('Hen').length).toBeGreaterThanOrEqual(1);
   });
 
   describe('Full Siblings & Families tab (family-level comparison)', () => {
@@ -741,14 +741,14 @@ describe('LineageDirectory redesigned top section', () => {
     expect(contextBar).toHaveTextContent(/0 of 2 cocks fought/i);
     expect(contextBar).toHaveTextContent(/0W-0L/);
 
-    // Switch to Sire Offspring Tree
-    fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
-    expect(contextBar).toHaveTextContent(/2 sires/i);
+    // Switch to Cock Offspring Tree
+    fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
+    expect(contextBar).toHaveTextContent(/2 cocks/i);
     expect(contextBar).toHaveTextContent(/4 offspring sired/i);
 
-    // Switch to Dam Offspring Tree
-    fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
-    expect(contextBar).toHaveTextContent(/2 dams/i);
+    // Switch to Hen Offspring Tree
+    fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
+    expect(contextBar).toHaveTextContent(/2 hens/i);
     expect(contextBar).toHaveTextContent(/4 offspring produced/i);
 
     // Switch to Pedigree / Ancestors
@@ -785,7 +785,7 @@ describe('LineageDirectory redesigned top section', () => {
 
   it('filters content and reflects search count in context bar when typing', async () => {
     renderFamiliesDirectory();
-    const searchInput = screen.getByLabelText(/Search family, sire, dam or chicken name/i);
+    const searchInput = screen.getByLabelText(/Search family, Cock \(father\), Hen \(mother\) or chicken name/i);
     fireEvent.change(searchInput, { target: { value: '1A2' } });
 
     // Wait for debounced search
@@ -808,7 +808,7 @@ describe('LineageDirectory redesigned top section', () => {
 
     // Press ArrowRight to navigate to Sire tab
     fireEvent.keyDown(familiesTab, { key: 'ArrowRight' });
-    const sireTab = screen.getByRole('tab', { name: /Sire Offspring Tree/i });
+    const sireTab = screen.getByRole('tab', { name: /Cock Offspring Tree/i });
     expect(sireTab).toHaveAttribute('aria-selected', 'true');
 
     // Press ArrowLeft to navigate back to families tab
@@ -831,30 +831,30 @@ describe('LineageDirectory redesigned top section', () => {
     expect(onPick).toHaveBeenCalledWith(expect.objectContaining({ name: 'Offspring 1A1' }));
   });
 
-  describe('Sire Offspring Tree & Dam Offspring Tree (horizontal parent strip, grouped by pair)', () => {
+  describe('Cock Offspring Tree & Hen Offspring Tree (horizontal parent strip, grouped by pair)', () => {
     it('renders a searchable sire combobox and automatically selects the sire with the most offspring', () => {
       renderDirectory();
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
 
-      const combobox = screen.getByRole('combobox', { name: /Select sire/i });
+      const combobox = screen.getByRole('combobox', { name: /Select Cock/i });
       expect(combobox).toHaveAttribute('aria-expanded', 'false');
       expect(combobox).toHaveAccessibleName(/Sire 1/);
       expect(combobox).toHaveAccessibleName(/3 offspring/);
-      expect(screen.getByRole('button', { name: 'Previous sire' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Next sire' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Previous Cock' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Next Cock' })).toBeInTheDocument();
 
       fireEvent.click(combobox);
       expect(combobox).toHaveAttribute('aria-expanded', 'true');
-      expect(screen.getByRole('combobox', { name: 'Search sires' })).toBeInTheDocument();
-      const strip = screen.getByRole('listbox', { name: /Sires list/i });
+      expect(screen.getByRole('combobox', { name: 'Search cocks' })).toBeInTheDocument();
+      const strip = screen.getByRole('listbox', { name: /Cocks list/i });
       expect(within(strip).getAllByRole('option')).toHaveLength(2);
       const sireOption = within(strip).getAllByRole('option')[0];
       expect(sireOption).toHaveAttribute('aria-selected', 'true');
       expect(sireOption).toHaveTextContent('1');
       expect(sireOption).toHaveTextContent('Sire 1');
       expect(sireOption).toHaveTextContent('3');
-      expect(screen.getByLabelText('Sort sires')).toHaveValue('most');
-      expect(screen.getByTestId('parent-picker-count')).toHaveTextContent('Showing 2 of 2 sires');
+      expect(screen.getByLabelText('Sort cocks')).toHaveValue('most');
+      expect(screen.getByTestId('parent-picker-count')).toHaveTextContent('Showing 2 of 2 cocks');
 
       const detailsRegion = screen.getByRole('region', { name: /Sire 1 details/i });
       expect(within(detailsRegion).getByTestId('parent-summary')).toHaveTextContent(/3 offspring/);
@@ -886,8 +886,8 @@ describe('LineageDirectory redesigned top section', () => {
 
     it('switches selected sire in one click from the combobox', () => {
       renderDirectory();
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
-      fireEvent.click(screen.getByRole('combobox', { name: /Select sire/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('combobox', { name: /Select Cock/i }));
 
       // Click second sire in the open list (Offspring 1A1).
       const secondSire = screen.getByRole('option', { name: /Offspring 1A1/i });
@@ -901,7 +901,7 @@ describe('LineageDirectory redesigned top section', () => {
 
     it('uses the same non-sticky pair header and fixed table as the dam view', () => {
       renderDirectory();
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
 
       const sireRegion = screen.getByRole('region', { name: /Sire 1 details/i });
       const sireTable = within(sireRegion).getByRole('table');
@@ -919,7 +919,7 @@ describe('LineageDirectory redesigned top section', () => {
       expect(sireHeaders).toHaveLength(7);
       expect(sireHeaders[5]).toMatch(/w-\[36%\]/);
 
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
       const damRegion = screen.getByRole('region', { name: /Dam A details/i });
       const damTable = within(damRegion).getByRole('table');
       expect(damTable).toHaveClass('table-fixed');
@@ -933,7 +933,7 @@ describe('LineageDirectory redesigned top section', () => {
 
     it('filters offspring by sex inside the pair groups and persists filter state', () => {
       renderDirectory();
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
 
       const detailsRegion = screen.getByRole('region', { name: /Sire 1 details/i });
 
@@ -962,29 +962,29 @@ describe('LineageDirectory redesigned top section', () => {
 
     it('renders the compact dam toolbar and selector', () => {
       renderDirectory();
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
 
       expect(screen.queryByRole('complementary', { name: /Dams selection/i })).not.toBeInTheDocument();
-      expect(screen.queryByRole('button', { name: /Back to all dams/i })).not.toBeInTheDocument();
-      const combobox = screen.getByRole('combobox', { name: /Select dam/i });
+      expect(screen.queryByRole('button', { name: /Back to all hens/i })).not.toBeInTheDocument();
+      const combobox = screen.getByRole('combobox', { name: /Select Hen/i });
       expect(combobox).toHaveAccessibleName(/Dam A/);
       expect(combobox).toHaveAccessibleName(/3 offspring/);
-      expect(screen.getByRole('button', { name: 'Previous dam' })).toBeInTheDocument();
-      expect(screen.getByRole('button', { name: 'Next dam' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Previous Hen' })).toBeInTheDocument();
+      expect(screen.getByRole('button', { name: 'Next Hen' })).toBeInTheDocument();
 
       fireEvent.click(combobox);
-      const strip = screen.getByRole('listbox', { name: /Dams list/i });
+      const strip = screen.getByRole('listbox', { name: /Hens list/i });
       const damA = within(strip).getAllByRole('option')[0];
       expect(damA).toHaveAttribute('aria-selected', 'true');
       expect(within(strip).getByRole('option', { name: /Dam C/i })).toBeInTheDocument();
-      expect(screen.getByLabelText('Search dams')).toBeInTheDocument();
+      expect(screen.getByLabelText('Search hens')).toBeInTheDocument();
 
       const details = screen.getByRole('region', { name: /Dam A details/i });
       expect(details.className).not.toMatch(/max-h|overflow-y-auto/);
       const summary = within(details).getByTestId('parent-summary');
       expect(summary).toHaveTextContent(/3 offspring/);
       expect(summary).toHaveTextContent(/1M 2F/);
-      expect(summary).toHaveTextContent(/1 sire/);
+      expect(summary).toHaveTextContent(/1 cock/);
       expect(within(details).getByRole('button', { name: 'View profile' })).toBeInTheDocument();
 
       expect(within(details).getByText(/Sire 1 \(1\)/i)).toBeInTheDocument();
@@ -997,10 +997,10 @@ describe('LineageDirectory redesigned top section', () => {
       expect(within(table).getAllByText(/Cock/).length).toBeGreaterThan(0);
       expect(within(table).getAllByText(/Hen/).length).toBeGreaterThan(0);
     });
-    it('switches dams from the combobox and persists the selection in the URL', () => {
+    it('switches hens from the combobox and persists the selection in the URL', () => {
       renderDirectory();
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
-      fireEvent.click(screen.getByRole('combobox', { name: /Select dam/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('combobox', { name: /Select Hen/i }));
 
       fireEvent.click(screen.getByRole('option', { name: /Dam C/i }));
 
@@ -1019,17 +1019,17 @@ describe('LineageDirectory redesigned top section', () => {
       ).toBeInTheDocument();
     });
 
-    it('moves between dams with the previous/next controls', () => {
+    it('moves between hens with the previous/next controls', () => {
       renderDirectory();
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
 
       expect(screen.getByRole('region', { name: /Dam A details/i })).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('button', { name: 'Next dam' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Next Hen' }));
       expect(screen.getByRole('region', { name: /Dam C details/i })).toBeInTheDocument();
-      expect(screen.getByRole('combobox', { name: /Select dam/i })).toHaveAccessibleName(/Dam C/);
+      expect(screen.getByRole('combobox', { name: /Select Hen/i })).toHaveAccessibleName(/Dam C/);
 
-      fireEvent.click(screen.getByRole('button', { name: 'Previous dam' }));
+      fireEvent.click(screen.getByRole('button', { name: 'Previous Hen' }));
       expect(screen.getByRole('region', { name: /Dam A details/i })).toBeInTheDocument();
     });
 
@@ -1043,7 +1043,7 @@ describe('LineageDirectory redesigned top section', () => {
       ];
 
       renderDirectory(vi.fn(), { fowls });
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
 
       const details = screen.getByRole('region', { name: /Dam Multi details/i });
       expect(within(details).getByText(/Sire One \(1\)/i)).toBeInTheDocument();
@@ -1066,14 +1066,14 @@ describe('LineageDirectory redesigned top section', () => {
     it('labels the selected parent by role while offspring keep their individual sex', () => {
       renderDirectory();
 
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
       const sireRegion = screen.getByRole('region', { name: /Sire 1 details/i });
       expect(within(sireRegion).getByRole('heading', { name: 'Sire 1' })).toBeInTheDocument();
       const sireTable = within(sireRegion).getByRole('table');
       expect(within(sireTable).getAllByText(/Cock/).length).toBeGreaterThan(0);
       expect(within(sireTable).getAllByText(/Hen/).length).toBeGreaterThan(0);
 
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
       const damRegion = screen.getByRole('region', { name: /Dam A details/i });
       expect(within(damRegion).getByRole('heading', { name: 'Dam A' })).toBeInTheDocument();
       const damTable = within(damRegion).getByRole('table');
@@ -1083,29 +1083,29 @@ describe('LineageDirectory redesigned top section', () => {
 
     it('filters the dam combobox and applies the selector sort order', () => {
       renderDirectory(vi.fn(), { fowls: makeDamFamily(12) });
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
 
-      expect(screen.getByTestId('lineage-context-bar')).toHaveTextContent('12 dams');
+      expect(screen.getByTestId('lineage-context-bar')).toHaveTextContent('12 hens');
 
-      fireEvent.click(screen.getByRole('combobox', { name: /Select dam/i }));
-      const filter = screen.getByRole('combobox', { name: 'Search dams' });
+      fireEvent.click(screen.getByRole('combobox', { name: /Select Hen/i }));
+      const filter = screen.getByRole('combobox', { name: 'Search hens' });
       fireEvent.change(filter, { target: { value: 'Dam L' } });
-      const filteredStrip = screen.getByRole('listbox', { name: /Dams list/i });
+      const filteredStrip = screen.getByRole('listbox', { name: /Hens list/i });
       expect(within(filteredStrip).getAllByRole('option')).toHaveLength(1);
-      expect(screen.getByTestId('parent-picker-count')).toHaveTextContent('Showing 1 of 12 dams');
+      expect(screen.getByTestId('parent-picker-count')).toHaveTextContent('Showing 1 of 12 hens');
 
       fireEvent.click(within(filteredStrip).getByRole('option', { name: /Dam L/ }));
       expect(screen.getByRole('region', { name: /Dam L details/i })).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('combobox', { name: /Select dam/i }));
-      const sort = screen.getByLabelText('Sort dams');
+      fireEvent.click(screen.getByRole('combobox', { name: /Select Hen/i }));
+      const sort = screen.getByLabelText('Sort hens');
       fireEvent.change(sort, { target: { value: 'name' } });
       expect(sort).toHaveValue('name');
-      const damList = screen.getByRole('listbox', { name: /Dams list/i });
+      const damList = screen.getByRole('listbox', { name: /Hens list/i });
       expect(within(damList).getAllByRole('option')[0]).toHaveTextContent('Dam A');
     });
 
-    it('lists only cocks as sires and only hens as dams, excluding role/sex mismatches', () => {
+    it('lists only cocks as cocks and only hens as hens, excluding role/sex mismatches', () => {
       const fowls = [
         bird({ id: 1, name: 'Real Sire', gender: 'Rooster', bird_code: '1' }),
         bird({ id: 2, name: 'Real Dam', gender: 'Hen', bird_code: 'A' }),
@@ -1130,20 +1130,20 @@ describe('LineageDirectory redesigned top section', () => {
       ];
 
       renderDirectory(vi.fn(), { fowls });
-      expect(screen.getByRole('tab', { name: /Sire Offspring Tree\s*1/i })).toBeInTheDocument();
-      expect(screen.getByRole('tab', { name: /Dam Offspring Tree\s*1/i })).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: /Cock Offspring Tree\s*1/i })).toBeInTheDocument();
+      expect(screen.getByRole('tab', { name: /Hen Offspring Tree\s*1/i })).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
-      fireEvent.click(screen.getByRole('combobox', { name: /Select sire/i }));
-      const sireList = screen.getByRole('listbox', { name: /Sires list/i });
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('combobox', { name: /Select Cock/i }));
+      const sireList = screen.getByRole('listbox', { name: /Cocks list/i });
       expect(within(sireList).getAllByRole('option')).toHaveLength(1);
       expect(within(sireList).getByRole('option', { name: /Real Sire/ })).toBeInTheDocument();
       expect(within(sireList).queryByRole('option', { name: /Hen Parent/ })).not.toBeInTheDocument();
       expect(screen.queryByText('Bad Role Child')).not.toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
-      fireEvent.click(screen.getByRole('combobox', { name: /Select dam/i }));
-      const damList = screen.getByRole('listbox', { name: /Dams list/i });
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('combobox', { name: /Select Hen/i }));
+      const damList = screen.getByRole('listbox', { name: /Hens list/i });
       expect(within(damList).getAllByRole('option')).toHaveLength(1);
       expect(within(damList).getByRole('option', { name: /Real Dam/ })).toBeInTheDocument();
       expect(within(damList).queryByRole('option', { name: /Cock Parent/ })).not.toBeInTheDocument();
@@ -1161,7 +1161,7 @@ describe('LineageDirectory redesigned top section', () => {
         bird({ id: 7, name: 'Child Three', gender: 'Rooster', sire: 'Sire Three', dam: 'Dam Multi', bird_code: '3M1' }),
       ];
       renderDirectory(vi.fn(), { fowls }, 'tree');
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
 
       const pairRegions = screen.getAllByRole('region', {
         name: /Pair \d+: Dam Multi and Sire (One|Two|Three)/i,
@@ -1189,7 +1189,7 @@ describe('LineageDirectory redesigned top section', () => {
     it('opens actions menu on ⋯ click and triggers View profile', () => {
       const onPick = vi.fn();
       renderDirectory(onPick);
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
 
       const detailsRegion = screen.getByRole('region', { name: /Sire 1 details/i });
       const actionBtns = within(detailsRegion).getAllByRole('button', { name: /Actions for Offspring 1A1/i });
@@ -1205,7 +1205,7 @@ describe('LineageDirectory redesigned top section', () => {
 
     it('sorts offspring rows inside pair when sort dropdown is changed', () => {
       renderDirectory();
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
 
       const detailsRegion = screen.getByRole('region', { name: /Sire 1 details/i });
       const sortSelect = within(detailsRegion).getByLabelText(/Sort pair offspring/i);
@@ -1221,7 +1221,7 @@ describe('LineageDirectory redesigned top section', () => {
 
     it('verifies pair header count equals the number of rows visible inside the pair', () => {
       renderDirectory();
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
 
       const detailsRegion = screen.getByRole('region', { name: /Sire 1 details/i });
 
@@ -1262,7 +1262,7 @@ describe('LineageDirectory redesigned top section', () => {
         </UIProvider>
       );
 
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
 
       // Sire M is automatically selected in the horizontal strip
       const detailsRegion = screen.getByRole('region', { name: /Sire M details/i });
@@ -1303,9 +1303,9 @@ describe('LineageDirectory redesigned top section', () => {
 
     it('defaults the parent tabs to Tree and persists Table for the session', () => {
       renderDirectory(vi.fn(), {}, null);
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
 
-      const group = screen.getByRole('group', { name: /Sire offspring view/i });
+      const group = screen.getByRole('group', { name: /Cock \(father\) offspring view/i });
       expect(within(group).getByRole('button', { name: 'tree' })).toHaveAttribute(
         'aria-pressed',
         'true',
@@ -1317,8 +1317,8 @@ describe('LineageDirectory redesigned top section', () => {
       expect(screen.getByRole('table')).toBeInTheDocument();
       expect(sessionStorage.getItem('gallotrack:lineage-parent-view')).toBe('table');
 
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
-      const damGroup = screen.getByRole('group', { name: /Dam offspring view/i });
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
+      const damGroup = screen.getByRole('group', { name: /Hen \(mother\) offspring view/i });
       expect(within(damGroup).getByRole('button', { name: 'table' })).toHaveAttribute(
         'aria-pressed',
         'true',
@@ -1332,27 +1332,27 @@ describe('LineageDirectory redesigned top section', () => {
         'tree',
       );
 
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
       expect(
-        screen.getByText('No offspring recorded for this sire yet'),
+        screen.getByText('No offspring recorded for this Cock (father) yet'),
       ).toBeInTheDocument();
       expect(
-        screen.getByText(/Register a chicken with this sire selected/i),
+        screen.getByText(/Register a chicken with this Cock \(father\) selected/i),
       ).toBeInTheDocument();
 
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
       expect(
-        screen.getByText('No offspring recorded for this dam yet'),
+        screen.getByText('No offspring recorded for this Hen (mother) yet'),
       ).toBeInTheDocument();
       expect(
-        screen.getByText(/Register a chicken with this dam selected/i),
+        screen.getByText(/Register a chicken with this Hen \(mother\) selected/i),
       ).toBeInTheDocument();
     });
 
     it('renders one mate as a sibling branch with root, pair badge, and offspring', () => {
       const onPick = vi.fn();
       renderDirectory(onPick, {}, 'tree');
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
 
       expect(
         screen.getByRole('region', { name: /Pair 1: Sire 1 and Dam A/i }),
@@ -1383,7 +1383,7 @@ describe('LineageDirectory redesigned top section', () => {
 
     it('renders the dam as root with each sire as the mate branch', () => {
       renderDirectory(vi.fn(), {}, 'tree');
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
 
       expect(
         screen.getByRole('region', { name: /Pair 1: Dam A and Sire 1/i }),
@@ -1412,7 +1412,7 @@ describe('LineageDirectory redesigned top section', () => {
       ];
 
       renderDirectory(vi.fn(), { fowls }, 'tree');
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
 
       expect(
         screen.getByRole('region', { name: /Pair 1: Sire One and Dam A/i }),
@@ -1445,7 +1445,7 @@ describe('LineageDirectory redesigned top section', () => {
       ];
 
       renderDirectory(vi.fn(), { fowls }, 'tree');
-      fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
 
       expect(screen.getByTestId('parent-offspring-grid')).toBeInTheDocument();
       expect(screen.getByRole('button', { name: '+4 more' })).toBeInTheDocument();
@@ -1453,68 +1453,68 @@ describe('LineageDirectory redesigned top section', () => {
       expect(screen.queryByRole('button', { name: '+4 more' })).not.toBeInTheDocument();
       expect(screen.getAllByText('Big Child 12').length).toBeGreaterThanOrEqual(1);
     });
-    it.each([1, 10, 50])('scales the dam combobox for %i dams', (count) => {
+    it.each([1, 10, 50])('scales the dam combobox for %i hens', (count) => {
       renderDirectory(vi.fn(), { fowls: makeDamFamily(count) }, 'tree');
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
 
-      const combobox = screen.getByRole('combobox', { name: /Select dam/i });
+      const combobox = screen.getByRole('combobox', { name: /Select Hen/i });
       expect(combobox).toHaveAccessibleName(/Dam A/);
       if (count === 1) {
-        expect(screen.getByRole('button', { name: 'Next dam' })).toBeDisabled();
+        expect(screen.getByRole('button', { name: 'Next Hen' })).toBeDisabled();
       } else {
-        expect(screen.getByRole('button', { name: 'Next dam' })).toBeEnabled();
+        expect(screen.getByRole('button', { name: 'Next Hen' })).toBeEnabled();
       }
       fireEvent.click(combobox);
       expect(screen.getByTestId('parent-picker-count')).toHaveTextContent(
-        `Showing ${count} of ${count} dams`,
+        `Showing ${count} of ${count} hens`,
       );
-      const list = screen.getByRole('listbox', { name: /Dams list/i });
+      const list = screen.getByRole('listbox', { name: /Hens list/i });
       expect(within(list).getAllByRole('option')).toHaveLength(count);
 
-      fireEvent.keyDown(screen.getByRole('combobox', { name: 'Search dams' }), {
+      fireEvent.keyDown(screen.getByRole('combobox', { name: 'Search hens' }), {
         key: 'Escape',
       });
     });
 
     it('remembers the last selected dam for the session', () => {
       const first = renderDirectory(vi.fn(), { fowls: makeDamFamily(10) }, 'tree');
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
-      fireEvent.click(screen.getByRole('combobox', { name: /Select dam/i }));
-      const list = screen.getByRole('listbox', { name: /Dams list/i });
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('combobox', { name: /Select Hen/i }));
+      const list = screen.getByRole('listbox', { name: /Hens list/i });
       fireEvent.click(within(list).getAllByRole('option')[1]);
       expect(screen.getByRole('region', { name: /Dam B details/i })).toBeInTheDocument();
       first.unmount();
 
       renderDirectory(vi.fn(), { fowls: makeDamFamily(10) }, 'tree');
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
-      expect(screen.getByRole('combobox', { name: /Select dam/i })).toHaveAccessibleName(/Dam B/);
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
+      expect(screen.getByRole('combobox', { name: /Select Hen/i })).toHaveAccessibleName(/Dam B/);
     });
     it('shows a no-results state in the dam combobox', () => {
       renderDirectory(vi.fn(), { fowls: makeDamFamily(10) }, 'tree');
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
-      fireEvent.click(screen.getByRole('combobox', { name: /Select dam/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('combobox', { name: /Select Hen/i }));
 
-      fireEvent.change(screen.getByRole('combobox', { name: 'Search dams' }), {
+      fireEvent.change(screen.getByRole('combobox', { name: 'Search hens' }), {
         target: { value: 'not-a-real-dam' },
       });
-      expect(screen.getByText('No dams found')).toBeInTheDocument();
-      expect(screen.getByTestId('parent-picker-count')).toHaveTextContent('Showing 0 of 10 dams');
+      expect(screen.getByText('No hens found')).toBeInTheDocument();
+      expect(screen.getByTestId('parent-picker-count')).toHaveTextContent('Showing 0 of 10 hens');
     });
 
     it('supports keyboard selection in the dam combobox', () => {
       renderDirectory(vi.fn(), { fowls: makeDamFamily(10) }, 'tree');
-      fireEvent.click(screen.getByRole('tab', { name: /Dam Offspring Tree/i }));
+      fireEvent.click(screen.getByRole('tab', { name: /Hen Offspring Tree/i }));
 
-      const combobox = screen.getByRole('combobox', { name: /Select dam/i });
+      const combobox = screen.getByRole('combobox', { name: /Select Hen/i });
       combobox.focus();
       fireEvent.keyDown(combobox, { key: 'ArrowDown' });
       expect(combobox).toHaveAttribute('aria-expanded', 'true');
-      const search = screen.getByRole('combobox', { name: 'Search dams' });
+      const search = screen.getByRole('combobox', { name: 'Search hens' });
       fireEvent.change(search, { target: { value: 'Dam C' } });
       fireEvent.keyDown(search, { key: 'Enter' });
 
       expect(screen.getByRole('region', { name: /Dam C details/i })).toBeInTheDocument();
-      expect(screen.getByRole('combobox', { name: /Select dam/i })).toHaveAccessibleName(/Dam C/);
+      expect(screen.getByRole('combobox', { name: /Select Hen/i })).toHaveAccessibleName(/Dam C/);
     });
   });
 });
@@ -1581,9 +1581,9 @@ describe('crisscross integration in the redesigned family cards', () => {
   it('keeps the crisscross tag on Sire and Dam pair headers', () => {
     renderDirectory(vi.fn(), { fowls: crisscrossFamily });
 
-    fireEvent.click(screen.getByRole('tab', { name: /Sire Offspring Tree/i }));
-    fireEvent.click(screen.getByRole('combobox', { name: /Select sire/i }));
-    const sireList = screen.getByRole('listbox', { name: /Sires list/i });
+    fireEvent.click(screen.getByRole('tab', { name: /Cock Offspring Tree/i }));
+    fireEvent.click(screen.getByRole('combobox', { name: /Select Cock/i }));
+    const sireList = screen.getByRole('listbox', { name: /Cocks list/i });
     fireEvent.click(within(sireList).getByRole('option', { name: /Hatch Sire/ }));
     const sireRegion = screen.getByRole('region', { name: /Hatch Sire details/i });
     expect(within(sireRegion).getByTestId('crisscross-badge')).toBeInTheDocument();

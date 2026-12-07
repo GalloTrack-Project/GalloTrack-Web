@@ -10,6 +10,7 @@ import {
 import { storagePathFromUrl } from '@/lib/media-format';
 import { filterAllowedColumns } from '@/lib/schema-contract';
 import { normalizeOptionValue, FEATHER_COLOR_LIST, TRAIT_LIST } from '@/lib/helpers';
+import { localizeParentRoleMessage } from '@/lib/parent-role-labels';
 
 export async function fetchFowls(): Promise<FowlRecord[]> {
   const { data: { user } } = await supabase.auth.getUser();
@@ -159,7 +160,7 @@ export async function insertFowl(payload: Record<string, unknown>): Promise<{ er
       console.error('[fowl-service] Missing column in database:', res.error);
       return { error: DB_UPDATE_NEEDED_MESSAGE };
     }
-    return { error: res.error.message };
+    return { error: localizeParentRoleMessage(res.error.message) };
   }
 
   if (res.data?.id && working.declared_composition && Array.isArray(working.declared_composition) && working.declared_composition.length > 0) {
@@ -231,7 +232,7 @@ export async function updateFowl(id: number, payload: Record<string, unknown>): 
       console.error('[fowl-service] Missing column in database:', res.error);
       return { error: DB_UPDATE_NEEDED_MESSAGE };
     }
-    return { error: res.error.message };
+    return { error: localizeParentRoleMessage(res.error.message) };
   }
   return {};
 }

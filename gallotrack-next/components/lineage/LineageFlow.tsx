@@ -29,6 +29,7 @@ import CrisscrossBadge from '@/components/CrisscrossBadge';
 import { classifyCrisscross } from '@/lib/lineage';
 import ChickenPhoto from '@/components/ChickenPhoto';
 import { useT } from '@/lib/i18n';
+import { parentRoleLabel } from '@/lib/parent-role-labels';
 import {
   DEFAULT_LINEAGE_TREE_FILTERS,
   distinctFeatherColors,
@@ -1142,7 +1143,7 @@ export default function LineageFlow({
               <div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-1 p-6 text-center text-sm">
                 <p className="text-foreground font-black">No pedigree to draw yet</p>
                 <p className="text-xs">
-                  Register chickens with a sire and dam to build the family tree.
+                  Register chickens with a Cock (father) and Hen (mother) to build the family tree.
                 </p>
               </div>
             )}
@@ -1307,8 +1308,8 @@ export default function LineageFlow({
                   </p>
                   {(
                     [
-                      ['Sire', 'sire'],
-                      ['Dam', 'dam'],
+                      [parentRoleLabel('sire', { long: true }), 'sire'],
+                      [parentRoleLabel('dam', { long: true }), 'dam'],
                     ] as const
                   ).map(([label, role]) => {
                     const resolved =
@@ -1432,7 +1433,7 @@ export default function LineageFlow({
                       onClick={() => onOpenAsSire(selectedBird)}
                       className="border-border hover:bg-muted inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-1.5 text-xs font-bold"
                     >
-                      Sire tree
+                      Cock tree
                     </button>
                   )}
                   {selectedBirdChildren.length > 0 && onOpenAsDam && (
@@ -1441,7 +1442,7 @@ export default function LineageFlow({
                       onClick={() => onOpenAsDam(selectedBird)}
                       className="border-border hover:bg-muted inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-1.5 text-xs font-bold"
                     >
-                      Dam tree
+                      Hen tree
                     </button>
                   )}
                 </div>
@@ -1485,8 +1486,8 @@ export default function LineageFlow({
                 <div className="grid grid-cols-2 gap-2">
                   {(
                     [
-                      ['Sire', selectedPair.sire, 'sky'],
-                      ['Dam', selectedPair.dam, 'pink'],
+                      [parentRoleLabel('sire'), selectedPair.sire, 'sky'],
+                      [parentRoleLabel('dam'), selectedPair.dam, 'pink'],
                     ] as const
                   ).map(([label, bird, tone]) => (
                     <div
@@ -1566,14 +1567,14 @@ export default function LineageFlow({
                     onClick={() => onPick(selectedPair.sire)}
                     className="border-border hover:bg-muted inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-1.5 text-xs font-bold"
                   >
-                    Sire profile
+                    Cock profile
                   </button>
                   <button
                     type="button"
                     onClick={() => onPick(selectedPair.dam)}
                     className="border-border hover:bg-muted inline-flex cursor-pointer items-center gap-1 rounded border px-2 py-1.5 text-xs font-bold"
                   >
-                    Dam profile
+                    Hen profile
                   </button>
                   <button
                     type="button"

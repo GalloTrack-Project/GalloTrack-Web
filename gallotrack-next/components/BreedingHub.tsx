@@ -66,6 +66,7 @@ import {
 import { useUrlTab } from '@/lib/hooks/use-url-tab';
 import { BREEDING_TABS } from '@/lib/nav-manifest';
 import { useT } from '@/lib/i18n';
+import { parentRoleLabel } from '@/lib/parent-role-labels';
 import { buildIdentityGroups, parentCodeLabels } from '@/lib/hub-identity';
 import { classifyPairingRelatedness } from '@/lib/relatedness-classification';
 import RelatednessBadge from '@/components/RelatednessBadge';
@@ -75,6 +76,7 @@ import BreedingTypeBadge from '@/components/BreedingTypeBadge';
 import { getBreedingClassification } from '@/lib/breeding-classification';
 import { computeBloodlineComposition, blendCompositions } from '@/lib/bloodline-composition';
 import ChickenPhoto from '@/components/ChickenPhoto';
+import { Tooltip } from '@/components/ui/Tooltip';
 
 // ─────────────────────────────────────────────────────────────────────────────
 // TYPES
@@ -222,9 +224,21 @@ function CodingSystemExplainer({
             <Hash className="h-5 w-5" aria-hidden="true" />
           </div>
           <div className="min-w-0">
-            <h3 className="text-card-foreground text-sm font-black break-words">
-              Coding System
-            </h3>
+            <div className="flex flex-wrap items-center gap-1.5">
+              <h3 className="text-card-foreground text-sm font-black break-words">
+                Coding System
+              </h3>
+              <Tooltip content={t('domain.parentRoleGlossary')}>
+                <button
+                  type="button"
+                  data-testid="parent-role-glossary"
+                  aria-label={t('domain.parentRoleGlossary')}
+                  className="text-muted-foreground hover:text-foreground inline-flex h-5 w-5 shrink-0 cursor-help items-center justify-center rounded-full transition-colors focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:outline-none"
+                >
+                  <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                </button>
+              </Tooltip>
+            </div>
             <p className="text-muted-foreground text-xs font-semibold break-words">
               {t('hub.codingCardSubtitle')}
             </p>
@@ -505,7 +519,7 @@ function BreedingPairCard({
             className="cursor-pointer rounded-xl border border-cock/30 bg-cock-bg p-2.5 text-left transition-colors hover:bg-cock-bg disabled:cursor-default dark:border-cock/30 dark:bg-cock-bg dark:hover:bg-cock-bg"
           >
             <p className="text-xs font-black tracking-widest text-cock uppercase dark:text-cock">
-               Sire
+               Cock
             </p>
             <p className="text-card-foreground break-words text-xs font-black">{pair.sire_name}</p>
             <p className="text-muted-foreground text-xs font-semibold">
@@ -520,7 +534,7 @@ function BreedingPairCard({
             className="cursor-pointer rounded-xl border border-hen/30 bg-hen-bg p-2.5 text-left transition-colors hover:bg-hen-bg disabled:cursor-default dark:border-hen/30 dark:bg-hen-bg dark:hover:bg-hen-bg"
           >
             <p className="text-xs font-black tracking-widest text-hen uppercase dark:text-hen">
-               Dam
+               Hen
             </p>
             <p className="text-card-foreground break-words text-xs font-black">{pair.dam_name}</p>
             <p className="text-muted-foreground text-xs font-semibold">
@@ -640,6 +654,7 @@ function AddPairingForm({
   onAdd: (payload: Partial<BreedingPairRecord>) => void;
   onCancel: () => void;
 }) {
+  const t = useT();
   const [sireId, setSireId] = useState('');
   const [damId, setDamId] = useState('');
   const [pairingDate, setPairingDate] = useState(new Date().toISOString().split('T')[0]);
@@ -705,7 +720,7 @@ function AddPairingForm({
     }
     if (conflict?.kind === 'occupied') {
       setError(
-        `${conflict.bird === 'sire' ? 'Sire' : 'Dam'} "${
+        `${parentRoleLabel(conflict.bird)} "${
           conflict.bird === 'sire' ? selectedSire?.name : selectedDam?.name
         }" ay may Active partner na si ${conflict.partnerName} (pairing ${
           conflict.pairing.pairing_code || `#${conflict.pairing.id}`
@@ -750,7 +765,7 @@ function AddPairingForm({
             htmlFor="pair-sire"
             className="text-xs font-black tracking-widest text-cock uppercase dark:text-cock"
           >
-             Sire
+             {t('registry.sireFather')}
           </label>
           <select
             id="pair-sire"
@@ -759,7 +774,7 @@ function AddPairingForm({
             required
             className="border-border bg-card text-card-foreground w-full cursor-pointer rounded-xl border px-3 py-2.5 text-xs font-bold transition-all outline-none focus:border-success/30 focus:ring-2 focus:ring-success/40 dark:focus:ring-success/40"
           >
-            <option value="">Select a sire...</option>
+            <option value="">{t('registry.sireSearchPlaceholder')}</option>
             {males.map((f) => (
               <option key={f.id} value={f.id}>
                 {formatBirdCodeForDisplay(codes.get(String(f.id)) || f.bird_code || '')} · {f.name}
@@ -772,7 +787,7 @@ function AddPairingForm({
             htmlFor="pair-dam"
             className="text-xs font-black tracking-widest text-hen uppercase dark:text-hen"
           >
-             Dam
+             {t('registry.damMother')}
           </label>
           <select
             id="pair-dam"
@@ -781,7 +796,7 @@ function AddPairingForm({
             required
             className="border-border bg-card text-card-foreground w-full cursor-pointer rounded-xl border px-3 py-2.5 text-xs font-bold transition-all outline-none focus:border-success/30 focus:ring-2 focus:ring-success/40 dark:focus:ring-success/40"
           >
-            <option value="">Select a dam...</option>
+            <option value="">{t('registry.damSearchPlaceholder')}</option>
             {females.map((f) => (
               <option key={f.id} value={f.id}>
                 {formatBirdCodeForDisplay(codes.get(String(f.id)) || f.bird_code || '')} · {f.name}
@@ -820,7 +835,7 @@ function AddPairingForm({
               This Pairing Is Already Recorded
             </p>
             <p className="text-xs font-semibold text-cock dark:text-cock">
-              {conflict.pairing.sire_name || 'Sire'} × {conflict.pairing.dam_name || 'Dam'} — code{' '}
+              {conflict.pairing.sire_name || parentRoleLabel('sire')} × {conflict.pairing.dam_name || parentRoleLabel('dam')} — code{' '}
               {conflict.pairing.pairing_code || `#${conflict.pairing.id}`}, status{' '}
               {conflict.pairing.outcome}. Submitting will update the existing record; no duplicate
               will be created.
@@ -941,8 +956,8 @@ function AddPairingForm({
               {previewCode}₁, {previewCode}₂, {previewCode}₃···
             </p>
             <p className="text-muted-foreground text-xs">
-              Sire <span className="font-mono text-cock dark:text-cock">{sireCode}</span> +
-              Dam <span className="font-mono text-hen dark:text-hen">{damCode}</span>
+              Cock <span className="font-mono text-cock dark:text-cock">{sireCode}</span> +
+              Hen <span className="font-mono text-hen dark:text-hen">{damCode}</span>
             </p>
           </div>
         </div>
@@ -1337,13 +1352,13 @@ function BirdIdentityCard({
       bg: 'bg-cock-bg dark:bg-cock-bg',
       text: 'text-cock dark:text-cock',
       border: 'border-cock/30 dark:border-cock/30',
-      label: 'SIRE',
+      label: 'COCK',
     },
     dam: {
       bg: 'bg-hen-bg dark:bg-hen-bg',
       text: 'text-hen dark:text-hen',
       border: 'border-hen/30 dark:border-hen/30',
-      label: 'DAM',
+      label: 'HEN',
     },
     offspring: {
       bg: 'bg-win-bg dark:bg-win-bg',
@@ -1501,13 +1516,13 @@ function BirdIdentityCard({
         <div className="border-border text-muted-foreground mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 border-t pt-2 text-xs font-semibold">
           {fowl.sire && (
             <span className="hub-identity-fit">
-              Sire: <strong className="text-card-foreground">{fowl.sire}</strong>
+              Cock (father): <strong className="text-card-foreground">{fowl.sire}</strong>
               {sireBreed ? ` · ${sireBreed}` : ''}
             </span>
           )}
           {fowl.dam && (
             <span className="hub-identity-fit">
-              Dam: <strong className="text-card-foreground">{fowl.dam}</strong>
+              Hen (mother): <strong className="text-card-foreground">{fowl.dam}</strong>
               {damBreed ? ` · ${damBreed}` : ''}
             </span>
           )}
@@ -1603,7 +1618,7 @@ export default function BreedingHub({
 
       if (conflict?.kind === 'occupied') {
         showToastMessage(
-          `${conflict.bird === 'sire' ? 'Sire' : 'Dam'} already has an Active partner (${conflict.partnerName}). End that pairing first.`,
+          `${parentRoleLabel(conflict.bird, { long: true })} already has an Active partner (${conflict.partnerName}). End that pairing first.`,
           'error',
         );
         return;
@@ -2155,7 +2170,7 @@ export default function BreedingHub({
                     Auto-Detected Pairings
                   </h3>
                   <p className="text-muted-foreground text-xs font-semibold">
-                    Based on sire/dam records of chickens in the registry
+                    Based on parent records of chickens in the registry
                   </p>
                 </div>
               </div>
@@ -2208,7 +2223,7 @@ export default function BreedingHub({
                   Unique Chicken Identity
                 </h2>
                 <p className="text-muted-foreground text-xs font-bold">
-                  Each chicken has a unique code based on its sire, dam, and sibling order
+                  Each chicken has a unique code based on its Cock (father), Hen (mother), and sibling order
                 </p>
               </div>
             </div>
@@ -2246,7 +2261,7 @@ export default function BreedingHub({
           >
             {[
               {
-                type: 'SIRE',
+                type: 'COCK',
                 code: '1',
                 desc: t('hub.legendSireDesc'),
                 bg: 'bg-cock-bg dark:bg-cock-bg',
@@ -2254,7 +2269,7 @@ export default function BreedingHub({
                 border: 'border-cock/30 dark:border-cock/30',
               },
               {
-                type: 'DAM',
+                type: 'HEN',
                 code: 'A',
                 desc: t('hub.legendDamDesc'),
                 bg: 'bg-hen-bg dark:bg-hen-bg',

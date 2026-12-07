@@ -39,6 +39,7 @@ import {
 import { bloodlineOf, isCustomOption, normalizeOptionValue, sexLabel } from '@/lib/helpers';
 import { isValidWingBand } from '@/lib/wing-band';
 import { validateParentRoles } from '@/lib/parent-sex';
+import { parentRoleFromMessage } from '@/lib/parent-role-labels';
 import { findStrainName, normalizeStrainSearch, strainMatchesQuery } from '@/lib/strain-options';
 import { createRegisteredBreed } from '@/lib/services/strain-service';
 import { toastMessage } from '@/lib/toast-bus';
@@ -606,7 +607,7 @@ export default function EditFowlModal({
   }
   if (parentSexError) {
     saveProblems.push({
-      id: /sire/i.test(parentSexError) ? 'edit-sire' : 'edit-dam',
+      id: parentRoleFromMessage(parentSexError) === 'sire' ? 'edit-sire' : 'edit-dam',
       label: t('editFowl.fieldParents'),
       message: parentSexError,
     });
@@ -1601,7 +1602,7 @@ export default function EditFowlModal({
                 htmlFor="edit-sire"
                 className="text-muted-foreground mb-1 block text-xs font-bold uppercase"
               >
-                Sire (Father){' '}
+                Cock (father){' '}
                 <span className="text-muted-foreground font-normal lowercase">(optional)</span>
               </label>
               <ParentSelector
@@ -1616,7 +1617,7 @@ export default function EditFowlModal({
                 preferredGender="Male"
                 placeholder="External / Unregistered name..."
                 compact
-                invalid={Boolean(saveAttempted && parentSexError && /sire/i.test(parentSexError))}
+                invalid={Boolean(saveAttempted && parentSexError && parentRoleFromMessage(parentSexError) === 'sire')}
                 describedBy="edit-parent-error"
               />
             </div>
@@ -1625,7 +1626,7 @@ export default function EditFowlModal({
                 htmlFor="edit-dam"
                 className="text-muted-foreground mb-1 block text-xs font-bold uppercase"
               >
-                Dam (Mother){' '}
+                Hen (mother){' '}
                 <span className="text-muted-foreground font-normal lowercase">(optional)</span>
               </label>
               <ParentSelector
@@ -1641,7 +1642,7 @@ export default function EditFowlModal({
                 accent="amber"
                 placeholder="External / Unregistered name..."
                 compact
-                invalid={Boolean(saveAttempted && parentSexError && /dam/i.test(parentSexError))}
+                invalid={Boolean(saveAttempted && parentSexError && parentRoleFromMessage(parentSexError) === 'dam')}
                 describedBy="edit-parent-error"
               />
             </div>

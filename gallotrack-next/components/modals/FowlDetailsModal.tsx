@@ -66,6 +66,7 @@ import {
   parentBloodlineOf,
   formatColorDisplay,
 } from '@/lib/helpers';
+import { parentRoleLabel } from '@/lib/parent-role-labels';
 import {
   buildChickenMatchStatsMap,
   getChickenMatchStats,
@@ -453,8 +454,8 @@ export default function FowlDetailsModal({
         })(),
       },
       { label: 'Leg color', value: bird.leg_color || '—' },
-      { label: 'Sire', value: bird.sire || '—' },
-      { label: 'Dam', value: bird.dam || '—' },
+      { label: parentRoleLabel('sire', { long: true }), value: bird.sire || '—' },
+      { label: parentRoleLabel('dam', { long: true }), value: bird.dam || '—' },
       { label: 'Generation', value: generationInfo(generationOf(bird)).label },
       {
         label: 'Dominant bloodline',
@@ -1223,14 +1224,14 @@ export default function FowlDetailsModal({
 
             <div className="space-y-2">
               {relationRow(
-                'Sire (Father)',
+                'Cock (father)',
                 <Mars className="h-4 w-4" aria-hidden="true" />,
                 'text-sky-700 dark:text-sky-300 border-sky-200 dark:border-sky-800 bg-sky-50 dark:bg-sky-950/50',
                 sire,
                 bird.sire,
               )}
               {relationRow(
-                'Dam (Mother)',
+                'Hen (mother)',
                 <Venus className="h-4 w-4" aria-hidden="true" />,
                 'text-pink-700 dark:text-pink-300 border-pink-200 dark:border-pink-800 bg-pink-50 dark:bg-pink-950/50',
                 dam,
@@ -1292,7 +1293,7 @@ export default function FowlDetailsModal({
               </p>
               {kids.length === 0 ? (
                 <p className="text-muted-foreground text-xs font-semibold">
-                  No registered offspring yet. Set the Sire/Dam of a chick in its profile to link it
+                  No registered offspring yet. Set the Cock (father) and Hen (mother) on a chick&apos;s profile to link it
                   here.
                 </p>
               ) : (
@@ -1343,10 +1344,10 @@ export default function FowlDetailsModal({
           );
           const badge = isFull ? 'Full Sibling' : 'Half-Sibling';
           const context = isFull
-            ? `Shared Sire: ${r.sharedSire} & Dam: ${r.sharedDam}`
+            ? `Shared Cock (father): ${r.sharedSire} & Hen (mother): ${r.sharedDam}`
             : isSire
-              ? `Shared Sire: ${r.sharedSire}`
-              : `Shared Dam: ${r.sharedDam}`;
+              ? `Shared Cock (father): ${r.sharedSire}`
+              : `Shared Hen (mother): ${r.sharedDam}`;
           const target = fowls.find(
             (f) => f.name.trim().toLowerCase() === r.name.trim().toLowerCase(),
           );
@@ -1402,7 +1403,7 @@ export default function FowlDetailsModal({
             </h4>
             {relations.length === 0 ? (
               <p className="text-muted-foreground text-xs font-semibold">
-                No sibling records detected. Add another chicken sharing the same Sire and/or Dam to
+                No sibling records detected. Add another chicken sharing the same Cock (father) and/or Hen (mother) to
                 build the lineage tree.
               </p>
             ) : (
@@ -1416,22 +1417,22 @@ export default function FowlDetailsModal({
                       How lineage is matched:
                     </strong>{' '}
                     chickens sharing both the same{' '}
-                    <strong className="dark:text-card-foreground text-slate-700">Sire</strong> and{' '}
-                    <strong className="dark:text-card-foreground text-slate-700">Dam</strong> are{' '}
+                    <strong className="dark:text-card-foreground text-slate-700">Cock (father)</strong> and{' '}
+                    <strong className="dark:text-card-foreground text-slate-700">Hen (mother)</strong> are{' '}
                     <strong className="text-emerald-700 dark:text-emerald-300">
                       Full Siblings
                     </strong>{' '}
                     (iisang tatay at iisang nanay); sharing only the{' '}
-                    <strong className="dark:text-card-foreground text-slate-700">Sire</strong> marks
+                    <strong className="dark:text-card-foreground text-slate-700">Cock (father)</strong> marks
                     them{' '}
                     <strong className="text-amber-700 dark:text-amber-300">
-                      Half-Siblings (Shared Sire)
+                      Half-Siblings (Shared Cock)
                     </strong>{' '}
                     — magkaiba ang nanay, iisang tatay; sharing only the{' '}
-                    <strong className="dark:text-card-foreground text-slate-700">Dam</strong> marks
+                    <strong className="dark:text-card-foreground text-slate-700">Hen (mother)</strong> marks
                     them{' '}
                     <strong className="text-sky-700 dark:text-sky-300">
-                      Half-Siblings (Shared Dam)
+                      Half-Siblings (Shared Hen)
                     </strong>{' '}
                     — magkaiba ang tatay, iisang nanay. New encodes appear here instantly.
                   </span>
@@ -1445,11 +1446,11 @@ export default function FowlDetailsModal({
                     </span>
                     <span className="flex items-center gap-1 text-amber-700 dark:text-amber-300">
                       <Mars className="h-3.5 w-3.5" aria-hidden="true" />
-                      {halfSire.length} Sire-side Half
+                      {halfSire.length} Cock-side Half
                     </span>
                     <span className="flex items-center gap-1 text-sky-700 dark:text-sky-300">
                       <Venus className="h-3.5 w-3.5" aria-hidden="true" />
-                      {halfDam.length} Dam-side Half
+                      {halfDam.length} Hen-side Half
                     </span>
                   </div>
                 )}
@@ -1590,8 +1591,8 @@ export default function FowlDetailsModal({
                             {s.relation === 'Full Sibling'
                               ? 'Full'
                               : s.relation === 'Half-Sibling (Shared Sire)'
-                                ? 'Sire-Half'
-                                : 'Dam-Half'}
+                                ? 'Cock-Half'
+                                : 'Hen-Half'}
                           </span>
                         </td>
                         <td className="dark:text-muted-foreground py-2 text-center font-bold text-slate-600">
@@ -2231,7 +2232,7 @@ export default function FowlDetailsModal({
         <div className="space-y-1">
           <div className="text-muted-foreground flex items-center justify-between text-xs font-bold">
             <span className="flex items-center gap-1.5">
-              <span>M Sire Contribution</span>
+              <span>M Cock (father) Contribution</span>
               {(() => {
                 const sireName = (selectedFowlForDetails.sire || '').trim();
                 const sireLower = sireName.toLowerCase();
@@ -2265,7 +2266,7 @@ export default function FowlDetailsModal({
                         type="button"
                         onClick={() => setSelectedFowlForDetails(target)}
                         className="cursor-pointer font-bold text-sky-700 underline-offset-2 hover:underline dark:text-sky-300"
-                        title="Open Sire profile"
+                        title="Open Cock profile"
                       >
                         {name}
                       </button>
@@ -2290,7 +2291,7 @@ export default function FowlDetailsModal({
             const s = parentBloodlineOf(selectedFowlForDetails.sire, fowls);
             return s ? (
               <p className="text-xs font-bold text-sky-700 dark:text-sky-300">
-                Sire&apos;s own bloodline: {s.summary}
+                Cock&apos;s own bloodline: {s.summary}
               </p>
             ) : null;
           })()}
@@ -2299,7 +2300,7 @@ export default function FowlDetailsModal({
         <div className="space-y-1 pt-1">
           <div className="text-muted-foreground flex items-center justify-between text-xs font-bold">
             <span className="flex items-center gap-1.5">
-              <span>F Dam Contribution</span>
+              <span>F Hen (mother) Contribution</span>
               {(() => {
                 const damName = (selectedFowlForDetails.dam || '').trim();
                 const damLower = damName.toLowerCase();
@@ -2333,7 +2334,7 @@ export default function FowlDetailsModal({
                         type="button"
                         onClick={() => setSelectedFowlForDetails(target)}
                         className="text-pink cursor-pointer font-bold underline-offset-2 hover:underline"
-                        title="Open Dam profile"
+                        title="Open Hen profile"
                       >
                         {name}
                       </button>
@@ -2357,7 +2358,7 @@ export default function FowlDetailsModal({
           {(() => {
             const s = parentBloodlineOf(selectedFowlForDetails.dam, fowls);
             return s ? (
-              <p className="text-pink text-xs font-bold">Dam&apos;s own bloodline: {s.summary}</p>
+              <p className="text-pink text-xs font-bold">Hen&apos;s own bloodline: {s.summary}</p>
             ) : null;
           })()}
         </div>

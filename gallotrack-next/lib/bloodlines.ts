@@ -3,6 +3,7 @@ import type { ColorReport } from './color-genetics';
 import type { BreedCompliance } from './breed-standards';
 import { getFowlBloodlineStats } from './bloodline-composition';
 import { winRateOf, isFemale } from './helpers';
+import { parentRoleLabel } from './parent-role-labels';
 
 export type StrainType = 'purebred' | 'crossbred' | 'foundation' | 'unknown' | 'linebred';
 
@@ -227,11 +228,14 @@ function calculateHeritability(
   const factors: string[] = [];
   let score = 50;
 
-  if (sire?.sire && sire?.dam) { score += 10; factors.push('Sire lineage complete'); }
-  else { score -= 10; factors.push('Sire lineage incomplete'); }
+  const cock = parentRoleLabel('sire', { long: true });
+  const hen = parentRoleLabel('dam', { long: true });
 
-  if (dam?.sire && dam?.dam) { score += 10; factors.push('Dam lineage complete'); }
-  else { score -= 10; factors.push('Dam lineage incomplete'); }
+  if (sire?.sire && sire?.dam) { score += 10; factors.push(`${cock} lineage complete`); }
+  else { score -= 10; factors.push(`${cock} lineage incomplete`); }
+
+  if (dam?.sire && dam?.dam) { score += 10; factors.push(`${hen} lineage complete`); }
+  else { score -= 10; factors.push(`${hen} lineage incomplete`); }
 
   if (generation >= 3) { score += 15; factors.push(`F${generation} — stabilized, highly predictable`); }
   else if (generation === 2) { score += 5; factors.push('F2 — moderate predictability'); }

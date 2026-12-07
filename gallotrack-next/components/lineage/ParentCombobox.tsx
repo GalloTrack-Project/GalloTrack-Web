@@ -11,6 +11,7 @@ import {
   type ParentPickerSort,
 } from '@/lib/lineage-parent-picker';
 import { recordLabel } from './LineageBirdCard';
+import { parentRoleLabel } from '@/lib/parent-role-labels';
 
 const ITEM_HEIGHT = 64;
 const VIRTUALIZE_AFTER = 100;
@@ -35,8 +36,8 @@ export default function ParentCombobox({
   onSelect,
   defaultOpen = false,
 }: Props) {
-  const noun = kind === 'sire' ? 'sire' : 'dam';
-  const plural = kind === 'sire' ? 'sires' : 'dams';
+  const noun = parentRoleLabel(kind);
+  const plural = kind === 'sire' ? 'cocks' : 'hens';
   const SexIcon = kind === 'sire' ? CockIcon : HenIcon;
   const listboxId = `${kind}-parent-listbox`;
   const [open, setOpen] = useState(defaultOpen);
@@ -325,7 +326,7 @@ export default function ParentCombobox({
               ref={listRef}
               id={listboxId}
               role="listbox"
-              aria-label={`${noun === 'sire' ? 'Sires' : 'Dams'} list`}
+              aria-label={`${plural.charAt(0).toUpperCase()}${plural.slice(1)} list`}
               style={{ height: VIEWPORT_HEIGHT }}
               className="overflow-y-auto"
               onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
@@ -348,7 +349,7 @@ export default function ParentCombobox({
               ref={listRef}
               id={listboxId}
               role="listbox"
-              aria-label={`${noun === 'sire' ? 'Sires' : 'Dams'} list`}
+              aria-label={`${plural.charAt(0).toUpperCase()}${plural.slice(1)} list`}
               className="max-h-64 overflow-y-auto"
             >
               {filtered.map((entry, index) => renderOption(entry, index))}

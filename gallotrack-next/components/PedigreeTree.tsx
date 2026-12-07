@@ -926,7 +926,7 @@ export default function PedigreeTree({
       <EmptyState
         compact
         title="No Pedigree To Show"
-        description="Register chickens with Sire and Dam to build the lineage map."
+        description="Register chickens with Cock (father) and Hen (mother) to build the lineage map."
       />
     );
   }
@@ -1171,7 +1171,7 @@ export default function PedigreeTree({
           <BloodlineBreakdown
             stats={stats ?? undefined}
             title={`Bloodline — ${subject.name}`}
-            subtitle="Compact summary · 50% sire · 50% dam, halved each generation"
+            subtitle="Compact summary · 50% Cock (father) · 50% Hen (mother), halved each generation"
             fowl={subject}
             fowls={fowls}
             compact

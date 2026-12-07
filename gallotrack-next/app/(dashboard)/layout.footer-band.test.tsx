@@ -112,8 +112,8 @@ describe('DashboardLayout footer band', () => {
         [
           'Family Tree',
           'Full Siblings & Families',
-          'Sire Offspring Tree',
-          'Dam Offspring Tree',
+          'Cock Offspring Tree',
+          'Hen Offspring Tree',
           'Pedigree / Ancestors',
         ],
       ],

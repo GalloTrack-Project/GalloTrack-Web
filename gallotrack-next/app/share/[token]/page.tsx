@@ -253,8 +253,8 @@ export default function SharePage() {
               <Detail label="Hatch Date" value={payload.fowl.birthdate} />
               <Detail label="Feather Color" value={payload.fowl.feather_color || payload.fowl.color} />
               <Detail label="Trait" value={payload.fowl.trait || payload.fowl.behavior_trait} />
-              <Detail label="Sire" value={payload.fowl.sire ? `${payload.fowl.sire}${payload.fowl.sire_breed ? ` (${payload.fowl.sire_breed})` : ''}` : null} />
-              <Detail label="Dam" value={payload.fowl.dam ? `${payload.fowl.dam}${payload.fowl.dam_breed ? ` (${payload.fowl.dam_breed})` : ''}` : null} />
+              <Detail label="Cock (father)" value={payload.fowl.sire ? `${payload.fowl.sire}${payload.fowl.sire_breed ? ` (${payload.fowl.sire_breed})` : ''}` : null} />
+              <Detail label="Hen (mother)" value={payload.fowl.dam ? `${payload.fowl.dam}${payload.fowl.dam_breed ? ` (${payload.fowl.dam_breed})` : ''}` : null} />
               <Detail label="Wing Band" value={payload.fowl.wing_band} />
             </div>
 

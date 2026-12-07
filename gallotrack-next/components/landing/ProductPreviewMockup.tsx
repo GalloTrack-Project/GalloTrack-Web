@@ -60,18 +60,18 @@ export default function ProductPreviewMockup() {
           <div className="grid grid-cols-2 gap-3 text-xs">
             <div className="border-border/60 bg-muted/30 space-y-1 rounded-lg border p-3">
               <span className="text-muted-foreground block text-xs font-bold tracking-widest uppercase">
-                Sire (Father)
+                Cock (father)
               </span>
-              <p className="text-foreground truncate font-extrabold">Sample Sire</p>
+              <p className="text-foreground truncate font-extrabold">Sample Cock</p>
               <span className="block text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 Pure Strain A
               </span>
             </div>
             <div className="border-border/60 bg-muted/30 space-y-1 rounded-lg border p-3">
               <span className="text-muted-foreground block text-xs font-bold tracking-widest uppercase">
-                Dam (Mother)
+                Hen (mother)
               </span>
-              <p className="text-foreground truncate font-extrabold">Sample Dam</p>
+              <p className="text-foreground truncate font-extrabold">Sample Hen</p>
               <span className="block text-xs font-semibold text-emerald-600 dark:text-emerald-400">
                 Pure Strain B
               </span>

@@ -10,6 +10,7 @@ import {
 } from '@/lib/win-rate';
 import type { CrisscrossClassification } from '@/lib/lineage';
 import ParentPairBranch from './ParentPairBranch';
+import { parentRoleLabel } from '@/lib/parent-role-labels';
 
 export type ParentTreeSexFilter = 'all' | 'males' | 'females';
 export type ParentTreeSortOption = 'males-first' | 'code' | 'age' | 'wins' | 'winrate';
@@ -87,7 +88,7 @@ export default function ParentOffspringTree({
     onPick(fowl);
   };
 
-  const parentNoun = kind === 'sire' ? 'sire' : 'dam';
+  const parentNoun = parentRoleLabel(kind, { long: true });
 
   if (pairs.length === 0) {
     return (
