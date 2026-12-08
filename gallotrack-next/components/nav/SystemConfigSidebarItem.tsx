@@ -124,8 +124,8 @@ export default function SystemConfigSidebarItem({ item }: Props) {
           'flex w-full items-center gap-3 rounded-sm px-4 py-2.5 text-left text-sm tracking-wide transition-colors duration-150',
           'focus-visible:ring-sidebar-foreground focus-visible:ring-2 focus-visible:outline-none',
           isSystemActive
-            ? 'bg-accent text-accent-foreground font-semibold shadow-sm'
-            : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground font-medium',
+            ? 'bg-sidebar-active text-sidebar-active-foreground font-semibold shadow-sm'
+            : 'text-sidebar-foreground/90 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground font-medium',
         )}
       >
         <item.icon className="h-4 w-4" />
@@ -168,8 +168,8 @@ export default function SystemConfigSidebarItem({ item }: Props) {
                   className={cn(
                     'focus-visible:ring-sidebar-foreground flex min-h-10 items-center gap-2 rounded-lg border-l-2 py-2 pr-3 pl-10 text-xs transition-colors duration-150 focus-visible:ring-2 focus-visible:outline-none',
                     isActive
-                      ? 'border-accent bg-accent/10 text-accent font-semibold'
-                      : 'text-muted-foreground hover:bg-muted/70 hover:text-foreground border-transparent font-medium',
+                      ? 'border-sidebar-active bg-sidebar-foreground/10 text-sidebar-foreground font-semibold'
+                      : 'text-sidebar-foreground/80 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground border-transparent font-medium',
                   )}
                 >
                   <section.icon className="h-4 w-4" />
