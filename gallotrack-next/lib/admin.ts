@@ -51,6 +51,35 @@ export function isAdminProfile(
   return profile.role === 'admin' || profile.is_admin === true;
 }
 
+/**
+ * Admin writes go through the service-role API routes so the owner-only RLS
+ * policies on `profiles`, `fowl`, `match` and `farms` cannot silently drop
+ * another user's rows. `verifyAdmin` re-checks the caller on every request.
+ */
+async function adminWrite(
+  path: string,
+  method: 'PATCH' | 'DELETE',
+  body?: unknown,
+): Promise<void> {
+  const { data } = await supabase.auth.getSession();
+  const token = data.session?.access_token;
+  if (!token) throw new Error('Not signed in');
+
+  const response = await fetch(path, {
+    method,
+    headers: {
+      Authorization: `Bearer ${token}`,
+      ...(body ? { 'Content-Type': 'application/json' } : {}),
+    },
+    body: body ? JSON.stringify(body) : undefined,
+  });
+
+  if (!response.ok) {
+    const payload = (await response.json().catch(() => ({}))) as { error?: string };
+    throw new Error(payload.error || 'Admin action failed');
+  }
+}
+
 export function profileDisplayName(p: AdminProfileRow): string {
   if (p.full_name && p.full_name.trim()) return p.full_name;
   const parts = [p.first_name, p.middle_name, p.last_name].filter(Boolean);
@@ -86,45 +115,11 @@ export async function adminGuard(): Promise<AdminProfileRow | null> {
   return profile as AdminProfileRow;
 }
 
-export async function fetchAllProfiles(): Promise<AdminProfileRow[]> {
-  const { data, error } = await supabase
-    .from('profiles')
-    .select('*')
-    .order('created_at', { ascending: false });
-  if (error) throw new Error(error.message);
-  return (data || []) as AdminProfileRow[];
-}
-
 export async function setUserActive(userId: string, active: boolean): Promise<void> {
-  const { data: existing } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('id', userId)
-    .maybeSingle();
-  if (!existing) {
-    await supabase
-      .from('profiles')
-      .insert({
-        id: userId,
-        is_active: active,
-        role: 'owner',
-        updated_at: new Date().toISOString(),
-      });
-    return;
-  }
-  const { error } = await supabase
-    .from('profiles')
-    .update({
-      is_active: active,
-      account_status: active ? 'active' : 'deactivated',
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', userId);
-  if (error) throw new Error(error.message);
-  await recordAdminAction({
-    action: active ? 'user_activated' : 'user_deactivated',
-    targetType: 'profile',
-    targetId: userId,
+  await adminWrite('/api/admin/users', 'PATCH', {
+    user_id: userId,
+    action: 'status',
+    value: active ? 'active' : 'deactivated',
   });
 }
 
@@ -132,58 +127,26 @@ export async function setAccountStatus(
   userId: string,
   status: 'active' | 'suspended' | 'deactivated',
 ): Promise<void> {
-  const { error } = await supabase
-    .from('profiles')
-    .update({
-      account_status: status,
-      is_active: status === 'active',
-      updated_at: new Date().toISOString(),
-    })
-    .eq('id', userId);
-  if (error) throw new Error(error.message);
-  await recordAdminAction({ action: `account_${status}`, targetType: 'profile', targetId: userId });
+  await adminWrite('/api/admin/users', 'PATCH', {
+    user_id: userId,
+    action: 'status',
+    value: status,
+  });
 }
 
 export async function setUserVerified(userId: string, verified: boolean): Promise<void> {
-  const { error } = await supabase
-    .from('profiles')
-    .update({ is_verified: verified, updated_at: new Date().toISOString() })
-    .eq('id', userId);
-  if (error) throw new Error(error.message);
-  await recordAdminAction({
-    action: verified ? 'user_verified' : 'user_verification_revoked',
-    targetType: 'profile',
-    targetId: userId,
+  await adminWrite('/api/admin/users', 'PATCH', {
+    user_id: userId,
+    action: 'verify',
+    value: verified,
   });
 }
 
 export async function setUserRole(userId: string, role: 'owner' | 'admin'): Promise<void> {
-  const { data: existing } = await supabase
-    .from('profiles')
-    .select('id')
-    .eq('id', userId)
-    .maybeSingle();
-  if (!existing) {
-    await supabase
-      .from('profiles')
-      .insert({
-        id: userId,
-        role,
-        is_admin: role === 'admin',
-        updated_at: new Date().toISOString(),
-      });
-    return;
-  }
-  const { error } = await supabase
-    .from('profiles')
-    .update({ role, is_admin: role === 'admin', updated_at: new Date().toISOString() })
-    .eq('id', userId);
-  if (error) throw new Error(error.message);
-  await recordAdminAction({
-    action: `role_changed_to_${role}`,
-    targetType: 'profile',
-    targetId: userId,
-    details: { role },
+  await adminWrite('/api/admin/users', 'PATCH', {
+    user_id: userId,
+    action: 'role',
+    value: role,
   });
 }
 
@@ -194,17 +157,10 @@ export async function setUserRole(userId: string, role: 'owner' | 'admin'): Prom
  * is_active is left safe via the profile delete alone.
  */
 export async function deleteUserRecords(userId: string): Promise<void> {
-  await supabase.from('fowl').delete().eq('user_id', userId);
-  await supabase.from('match').delete().eq('user_id', userId);
-  await supabase.from('farms').delete().eq('owner_id', userId);
-  // NOTE: marketplace_listings is deprecated — table may still exist in DB for historical data
-  const { error } = await supabase.from('profiles').delete().eq('id', userId);
-  if (error) throw new Error(error.message);
-  await recordAdminAction({
-    action: 'user_records_deleted',
-    targetType: 'profile',
-    targetId: userId,
-  });
+  await adminWrite(
+    `/api/admin/users?user_id=${encodeURIComponent(userId)}`,
+    'DELETE',
+  );
 }
 
 export async function fetchSystemSettings(): Promise<AdminSettings> {
