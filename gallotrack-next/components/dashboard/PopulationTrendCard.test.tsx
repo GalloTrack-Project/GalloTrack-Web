@@ -95,16 +95,52 @@ function renderCard(overrides: Partial<React.ComponentProps<typeof PopulationTre
 }
 
 describe('PopulationTrendCard', () => {
-  it('draws the 15-chicken monthly series from hatch dates', () => {
+  it('draws per-month new hatches by default and the running total on demand', () => {
     renderCard();
 
     expect(screen.getByTestId('population-active-now')).toHaveTextContent('Active now: 15');
-    expect(screen.getAllByText('Chickens hatched (cumulative)').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Chickens hatched per month').length).toBeGreaterThan(0);
+    expect(screen.getByRole('button', { name: 'New hatches' })).toHaveAttribute(
+      'aria-pressed',
+      'true',
+    );
     expect(screen.getByText('Based on hatch date')).toBeInTheDocument();
     const line = screen.getByTestId('population-trend-line');
     expect(line.getAttribute('data-labels')?.split('|')).toHaveLength(12);
     expect(line.getAttribute('data-datasets')).toBe('1');
-    expect(line.getAttribute('data-population')?.split(',').at(-1)).toBe('15');
+    expect(screen.getByTestId('population-no-hatches')).toHaveTextContent(
+      'No new hatches in this window.',
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Running total' }));
+    expect(screen.getAllByText('Chickens hatched (cumulative)').length).toBeGreaterThan(0);
+    expect(screen.getByTestId('population-trend-line').getAttribute('data-population')?.split(',').at(-1)).toBe('15');
+  });
+
+  it('counts how many chickens hatched in each week', () => {
+    const fowls = [
+      fowl({ id: 1, name: 'Week one A', birthdate: '2026-11-03' }),
+      fowl({ id: 2, name: 'Week one B', birthdate: '2026-11-04' }),
+      fowl({ id: 3, name: 'Week three', birthdate: '2026-11-24' }),
+    ];
+    renderCard({ fowls, activeCount: 3 });
+    fireEvent.click(screen.getByRole('button', { name: 'Weekly' }));
+
+    const values =
+      screen
+        .getByTestId('population-trend-line')
+        .getAttribute('data-population')
+        ?.split(',')
+        .map(Number) ?? [];
+    expect(values.reduce((sum, value) => sum + value, 0)).toBe(3);
+    expect(values.filter((value) => value === 2)).toHaveLength(1);
+    expect(values.filter((value) => value === 1)).toHaveLength(1);
+    expect(screen.queryByTestId('population-no-hatches')).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Running total' }));
+    expect(
+      screen.getByTestId('population-trend-line').getAttribute('data-population')?.split(',').at(-1),
+    ).toBe('3');
   });
 
   it('switches the population label only when recorded end dates exist', () => {
@@ -116,6 +152,7 @@ describe('PopulationTrendCard', () => {
       activeCount: 1,
     });
 
+    fireEvent.click(screen.getByRole('button', { name: 'Running total' }));
     expect(screen.getAllByText('Chickens on the farm').length).toBeGreaterThan(0);
     expect(screen.getByText('Based on hatch date')).toBeInTheDocument();
     expect(screen.getByTestId('population-trend-line').getAttribute('data-population')?.split(',').at(-1)).toBe('1');
@@ -131,6 +168,7 @@ describe('PopulationTrendCard', () => {
     });
 
     expect(screen.getByText(/1 use created date/)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: 'Running total' }));
     expect(screen.getByTestId('population-trend-line').getAttribute('data-population')?.split(',').at(-1)).toBe('2');
   });
 

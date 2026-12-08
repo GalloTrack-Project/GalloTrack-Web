@@ -17,6 +17,8 @@ import { cn } from '@/components/ui/utils';
 
 const WINDOWS: PopulationWindow[] = [6, 12, 24, 'all'];
 
+type PopulationSeries = 'new' | 'total';
+
 export type PopulationTrendCardProps = {
   activeCount: number;
   fowls: FowlRecord[];
@@ -48,6 +50,7 @@ export function PopulationTrendCard({
   const t = useT();
   const [windowMonths, setWindowMonths] = React.useState<PopulationWindow>(12);
   const [bucketOverride, setBucketOverride] = React.useState<PopulationBucket | null>(null);
+  const [series, setSeries] = React.useState<PopulationSeries>('new');
 
   const trend = React.useMemo(
     () =>
@@ -65,9 +68,18 @@ export function PopulationTrendCard({
 
   const tableId = `${React.useId()}-population-data`;
   const seriesLabel =
-    trend.labelMode === 'onFarm'
-      ? t('heritage.chickensOnFarm')
-      : t('heritage.chickensHatchedCumulative');
+    series === 'new'
+      ? trend.bucket === 'monthly'
+        ? t('heritage.chickensHatchedPerMonth')
+        : t('heritage.chickensHatchedPerWeek')
+      : trend.labelMode === 'onFarm'
+        ? t('heritage.chickensOnFarm')
+        : t('heritage.chickensHatchedCumulative');
+  const seriesValues = trend.points.map((point) =>
+    series === 'new' ? point.hatched : point.population,
+  );
+  const noHatchesInWindow =
+    series === 'new' && trend.points.every((point) => point.hatched === 0);
   const basisLabel =
     trend.fallbackCount > 0
       ? t('heritage.basedOnHatchDateFallback', { count: trend.fallbackCount })
@@ -144,6 +156,28 @@ export function PopulationTrendCard({
             <p className="text-card-foreground min-w-0 text-sm font-black break-words">
               {seriesLabel}
             </p>
+            <div
+              className="flex flex-wrap gap-1.5"
+              role="group"
+              aria-label={t('heritage.seriesSelectorLabel')}
+            >
+              {(['new', 'total'] as const).map((value) => (
+                <button
+                  key={value}
+                  type="button"
+                  onClick={() => setSeries(value)}
+                  aria-pressed={series === value}
+                  className={cn(
+                    'min-h-11 rounded-md border px-2.5 text-xs font-black transition-colors',
+                    series === value
+                      ? 'border-primary bg-accent-soft text-primary'
+                      : 'border-border bg-card text-muted-foreground hover:bg-muted',
+                  )}
+                >
+                  {value === 'new' ? t('heritage.seriesNew') : t('heritage.seriesTotal')}
+                </button>
+              ))}
+            </div>
           </div>
 
           <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t('heritage.bucketSelectorLabel')}>
@@ -154,7 +188,7 @@ export function PopulationTrendCard({
                 onClick={() => setBucketOverride(bucket)}
                 aria-pressed={trend.bucket === bucket}
                 className={cn(
-                  'min-h-9 rounded-md border px-2.5 text-xs font-black transition-colors',
+                  'min-h-11 rounded-md border px-2.5 text-xs font-black transition-colors',
                   trend.bucket === bucket
                     ? 'border-primary bg-accent-soft text-primary'
                     : 'border-border bg-card text-muted-foreground hover:bg-muted',
@@ -177,7 +211,7 @@ export function PopulationTrendCard({
                 onClick={() => setWindowMonths(value)}
                 aria-pressed={windowMonths === value}
                 className={cn(
-                  'min-h-9 rounded-md border px-2.5 text-xs font-black tabular-nums transition-colors',
+                  'min-h-11 rounded-md border px-2.5 text-xs font-black tabular-nums transition-colors',
                   windowMonths === value
                     ? 'border-primary bg-accent-soft text-primary'
                     : 'border-border bg-card text-muted-foreground hover:bg-muted',
@@ -241,7 +275,7 @@ export function PopulationTrendCard({
                     datasets: [
                       {
                         label: seriesLabel,
-                        data: trend.points.map((point) => point.population),
+                        data: seriesValues,
                         borderColor: chart.success,
                         backgroundColor: withAlpha(chart.success, 0.16),
                         fill: true,
@@ -291,7 +325,7 @@ export function PopulationTrendCard({
                             const point = trend.points[context.dataIndex];
                             if (!point) return '';
                             if (context.datasetIndex === 0) {
-                              return `${seriesLabel}: ${point.population}`;
+                              return `${seriesLabel}: ${seriesValues[context.dataIndex] ?? 0}`;
                             }
                             return point.winRate === null
                               ? `${t('heritage.winRateTrend')}: ${t('heritage.noDecidedFightsYet')}`
@@ -370,11 +404,11 @@ export function PopulationTrendCard({
               </div>
 
               <ul className="sr-only" aria-label={t('heritage.populationPerformance')}>
-                {trend.points.map((point) => (
+                {trend.points.map((point, index) => (
                   <li key={point.key}>
                     <button
                       type="button"
-                      aria-label={`${point.label}: ${seriesLabel} ${point.population}; ${
+                      aria-label={`${point.label}: ${seriesLabel} ${seriesValues[index]}; ${
                         point.winRate === null
                           ? t('heritage.noDecidedFightsYet')
                           : `${point.winRate}%`
@@ -391,10 +425,20 @@ export function PopulationTrendCard({
               </ul>
 
               <p className="text-muted-foreground mt-2 text-[11px] font-semibold break-words">
-                {trend.labelMode === 'onFarm'
-                  ? t('heritage.populationChartBasisFarm')
-                  : t('heritage.populationChartBasisHatch')}
+                {series === 'new'
+                  ? t('heritage.populationChartBasisNew')
+                  : trend.labelMode === 'onFarm'
+                    ? t('heritage.populationChartBasisFarm')
+                    : t('heritage.populationChartBasisHatch')}
               </p>
+              {noHatchesInWindow && (
+                <p
+                  data-testid="population-no-hatches"
+                  className="text-muted-foreground mt-1 text-[11px] font-semibold break-words"
+                >
+                  {t('heritage.noHatchesInWindow')}
+                </p>
+              )}
 
               <table id={tableId} className="sr-only">
                 <caption>{t('heritage.populationPerformance')}</caption>
@@ -411,10 +455,10 @@ export function PopulationTrendCard({
                   </tr>
                 </thead>
                 <tbody>
-                  {trend.points.map((point) => (
+                  {trend.points.map((point, index) => (
                     <tr key={point.key}>
                       <th scope="row">{point.label}</th>
-                      <td>{point.population}</td>
+                      <td>{seriesValues[index]}</td>
                       <td>{point.winRate === null ? '—' : `${point.winRate}%`}</td>
                       <td>{point.decided}</td>
                     </tr>

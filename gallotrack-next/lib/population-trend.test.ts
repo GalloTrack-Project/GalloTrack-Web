@@ -60,6 +60,29 @@ describe('buildPopulationTrend', () => {
     expect(result.shortHistory).toBe(false);
   });
 
+  it('counts new hatches per bucket separately from the running total', () => {
+    const fowls = [
+      fowl({ id: 1, name: 'Early Oct', birthdate: '2026-10-05' }),
+      fowl({ id: 2, name: 'Late Oct', birthdate: '2026-10-20' }),
+      fowl({ id: 3, name: 'Early Nov', birthdate: '2026-11-02' }),
+    ];
+    const result = buildPopulationTrend({
+      fowls,
+      matches: [],
+      activeNow: 3,
+      now: NOW,
+      window: 6,
+      bucket: 'monthly',
+    });
+
+    const oct = result.points.find((point) => point.label === 'Oct 2026');
+    const nov = result.points.find((point) => point.label === 'Nov 2026');
+    expect(oct?.hatched).toBe(2);
+    expect(nov?.hatched).toBe(1);
+    expect(nov?.population).toBe(3);
+    expect(result.points.reduce((sum, point) => sum + point.hatched, 0)).toBe(3);
+  });
+
   it('switches the label to chickens on the farm only when end dates exist', () => {
     const fowls = [
       fowl({ id: 1, name: 'Hatched', birthdate: '2025-01-01' }),

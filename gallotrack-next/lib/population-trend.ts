@@ -13,6 +13,9 @@ export interface PopulationTrendPoint {
   label: string;
   start: Date;
   end: Date;
+  /** Birds that hatched inside this bucket. */
+  hatched: number;
+  /** Birds present at the end of this bucket (running total or on-farm count). */
   population: number;
   matches: number;
   decided: number;
@@ -182,6 +185,9 @@ export function buildPopulationTrend({
 
   const byId = new Map(fowls.map((fowl) => [fowl.id, fowl]));
   const points = buckets.map(({ start, end }) => {
+    const hatched = startDates.filter(
+      (entry) => entry.start.date >= start && entry.start.date < end,
+    ).length;
     const population = startDates.filter((entry) => {
       if (entry.start.date >= end) return false;
       if (entry.end && entry.end < end) return false;
@@ -214,6 +220,7 @@ export function buildPopulationTrend({
       label: formatBucketLabel(start, selectedBucket, language),
       start,
       end,
+      hatched,
       population,
       matches: bucketMatches,
       decided,
