@@ -179,7 +179,7 @@ function FarmCodeChips({
             {kind === 'dam' && <Venus className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />}
             <span className="min-w-0 break-words">{kind === 'offspring' ? code : fowl.name}</span>
             {kind !== 'offspring' && code && (
-              <span className="shrink-0 font-mono text-[10px] font-black opacity-75">{code}</span>
+              <span className="shrink-0 font-mono text-xs font-black opacity-75">{code}</span>
             )}
           </span>
         );

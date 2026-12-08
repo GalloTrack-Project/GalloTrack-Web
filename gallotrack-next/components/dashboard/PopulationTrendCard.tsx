@@ -115,7 +115,7 @@ export function PopulationTrendCard({
         </div>
         <span
           data-testid="population-active-now"
-          className="border-border bg-muted/40 text-muted-foreground shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-black tabular-nums"
+          className="border-border bg-muted/40 text-muted-foreground shrink-0 rounded-full border px-2.5 py-1 text-xs font-black tabular-nums"
         >
           {t('heritage.activeNow', { count: activeCount })}
         </span>
@@ -243,7 +243,7 @@ export function PopulationTrendCard({
               data-testid="population-trend-chart"
               className="mx-auto mt-3 w-full min-w-0 max-w-2xl"
             >
-              <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-muted-foreground">
+              <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs font-bold text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: chart.success }} />
                   {seriesLabel}
@@ -427,7 +427,7 @@ export function PopulationTrendCard({
                 ))}
               </ul>
 
-              <p className="text-muted-foreground mt-2 text-[11px] font-semibold break-words">
+              <p className="text-muted-foreground mt-2 text-xs font-semibold break-words">
                 {series === 'new'
                   ? t('heritage.populationChartBasisNew')
                   : trend.labelMode === 'onFarm'
@@ -437,7 +437,7 @@ export function PopulationTrendCard({
               {noHatchesInWindow && (
                 <p
                   data-testid="population-no-hatches"
-                  className="text-muted-foreground mt-1 text-[11px] font-semibold break-words"
+                  className="text-muted-foreground mt-1 text-xs font-semibold break-words"
                 >
                   {t('heritage.noHatchesInWindow')}
                 </p>

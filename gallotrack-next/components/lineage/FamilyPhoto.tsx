@@ -73,7 +73,7 @@ export default function FamilyPhoto({
       <span
         ref={holderRef}
         aria-hidden="true"
-        className={cn(frame, 'font-mono text-[10px] font-black text-muted-foreground select-none')}
+        className={cn(frame, 'font-mono text-xs font-black text-muted-foreground select-none')}
         style={{ width: size, height: size }}
       >
         {initialsOf(fowl.name)}
@@ -107,7 +107,7 @@ export default function FamilyPhoto({
         fallback={
           <span
             title={t('registry.noPhoto')}
-            className="flex h-full w-full items-center justify-center font-mono text-[10px] font-black text-muted-foreground select-none"
+            className="flex h-full w-full items-center justify-center font-mono text-xs font-black text-muted-foreground select-none"
           >
             {initialsOf(fowl.name)}
           </span>

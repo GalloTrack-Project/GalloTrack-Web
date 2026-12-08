@@ -92,7 +92,7 @@ export default function BrandingPanel() {
                 GALLO<span className="text-brand-red">TRACK</span>
               </span>
             </Link>
-            <p className="mt-3 font-mono text-[10px] font-bold tracking-[0.2em] break-words text-white/80 uppercase">
+            <p className="mt-3 font-mono text-xs font-bold tracking-[0.2em] break-words text-white/80 uppercase">
               {t('auth.buildLine', { sha: BUILD_SHA })}
             </p>
           </div>

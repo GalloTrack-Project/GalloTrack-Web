@@ -248,7 +248,7 @@ export default function PerFowlBreakdownModal({
         data-testid="breakdown-overall-total"
         className="border-border bg-muted/20 flex flex-wrap items-center justify-between gap-2 border-b px-6 py-2.5 text-xs font-bold"
       >
-        <span className="text-muted-foreground text-[10px] font-black tracking-widest uppercase">
+        <span className="text-muted-foreground text-xs font-black tracking-widest uppercase">
           Overall (all time)
         </span>
         <div className="flex flex-wrap items-center gap-2">
