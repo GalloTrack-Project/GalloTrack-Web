@@ -239,7 +239,10 @@ export function PopulationTrendCard({
               </Link>
             </div>
           ) : (
-            <div data-testid="population-trend-chart" className="mt-3 min-w-0">
+            <div
+              data-testid="population-trend-chart"
+              className="mx-auto mt-3 w-full min-w-0 max-w-2xl"
+            >
               <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-muted-foreground">
                 <span className="inline-flex items-center gap-1">
                   <span className="h-2 w-2 rounded-full" style={{ backgroundColor: chart.success }} />
@@ -264,7 +267,7 @@ export function PopulationTrendCard({
               </div>
 
               <div
-                className="h-56 min-w-0"
+                className="h-56 min-w-0 sm:h-64 md:h-72 lg:h-56"
                 role="img"
                 aria-label={`${t('heritage.populationPerformance')}. ${basisLabel}`}
                 aria-describedby={tableId}

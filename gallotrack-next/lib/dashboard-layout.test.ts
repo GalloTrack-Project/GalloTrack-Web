@@ -26,6 +26,8 @@ describe('Dashboard card sizing guards', () => {
     expect(population).not.toContain('trendEmptyBasis');
     expect(population).not.toContain('POPULATION_TREND_MIN_MONTHS');
     expect(population).toContain('h-56');
+    expect(population).toContain('max-w-2xl');
+    expect(population).toContain('sm:h-64 md:h-72 lg:h-56');
     expect(population).toContain('population-trend-empty');
   });
 
