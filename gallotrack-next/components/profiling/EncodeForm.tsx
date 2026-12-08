@@ -1634,11 +1634,11 @@ export default function EncodeForm({
           </div>
           <div>
             <label className="block text-xs font-bold text-muted-foreground uppercase mb-1.5 tracking-wider" htmlFor="height">{t('registry.height')} ({heightUnitLabel(unitPrefs.heightUnit)})</label>
-            <input type="number" step="0.1" min="0" inputMode="decimal" onWheel={(e) => e.currentTarget.blur()} value={height} onChange={(e) => { const v = e.target.value; setHeight(v === '' ? '' : String(Math.round(Number(v) * 10) / 10)); }} className="no-spinner w-full p-3 border border-input-border rounded-md text-sm text-center font-extrabold bg-white dark:bg-input text-neutral-900 dark:text-foreground placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary" placeholder="e.g. 45.0" id="height" />
+            <input type="number" step="any" min="0" inputMode="decimal" onWheel={(e) => e.currentTarget.blur()} value={height} onChange={(e) => setHeight(e.target.value)} className="no-spinner w-full p-3 border border-input-border rounded-md text-sm text-center font-extrabold bg-white dark:bg-input text-neutral-900 dark:text-foreground placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary" placeholder="e.g. 45.25" id="height" />
           </div>
           <div>
             <label className="block text-xs font-bold text-muted-foreground uppercase mb-1.5 tracking-wider" htmlFor="weight">{t('registry.weight')} ({weightUnitLabel(unitPrefs.weightUnit)})</label>
-            <input type="number" step="0.1" min="0" inputMode="decimal" onWheel={(e) => e.currentTarget.blur()} value={weight} onChange={(e) => { const v = e.target.value; setWeight(v === '' ? '' : String(Math.round(Number(v) * 10) / 10)); }} className="no-spinner w-full p-3 border border-input-border rounded-md text-sm text-center font-extrabold bg-white dark:bg-input text-neutral-900 dark:text-foreground placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary" placeholder="e.g. 2.0" id="weight" />
+            <input type="number" step="any" min="0" inputMode="decimal" onWheel={(e) => e.currentTarget.blur()} value={weight} onChange={(e) => setWeight(e.target.value)} className="no-spinner w-full p-3 border border-input-border rounded-md text-sm text-center font-extrabold bg-white dark:bg-input text-neutral-900 dark:text-foreground placeholder:text-muted-foreground dark:placeholder:text-muted-foreground focus:border-primary" placeholder="e.g. 2.345" id="weight" />
           </div>
         </div>
         <div className="relative" ref={legColorInputRef}>
