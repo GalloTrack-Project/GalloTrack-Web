@@ -1339,17 +1339,14 @@ export default function EditFowlModal({
               </label>
               <input
                 type="number"
-                step="0.1"
+                step="any"
                 min="0"
                 inputMode="decimal"
                 onWheel={(e) => e.currentTarget.blur()}
                 value={editHeight}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setEditHeight(v === '' ? '' : String(Math.round(Number(v) * 10) / 10));
-                }}
+                onChange={(e) => setEditHeight(e.target.value)}
                 className="no-spinner border-input-border dark:bg-input dark:text-foreground placeholder:text-muted-foreground w-full rounded-md border bg-white p-2.5 text-center text-sm font-bold text-neutral-900 focus:border-emerald-500"
-                placeholder="e.g. 45.0"
+                placeholder="e.g. 45.25"
                 id="height"
               />
             </div>
@@ -1362,17 +1359,14 @@ export default function EditFowlModal({
               </label>
               <input
                 type="number"
-                step="0.1"
+                step="any"
                 min="0"
                 inputMode="decimal"
                 onWheel={(e) => e.currentTarget.blur()}
                 value={editWeight}
-                onChange={(e) => {
-                  const v = e.target.value;
-                  setEditWeight(v === '' ? '' : String(Math.round(Number(v) * 10) / 10));
-                }}
+                onChange={(e) => setEditWeight(e.target.value)}
                 className="no-spinner border-input-border dark:bg-input dark:text-foreground placeholder:text-muted-foreground w-full rounded-md border bg-white p-2.5 text-center text-sm font-bold text-neutral-900 focus:border-emerald-500"
-                placeholder="e.g. 2.0"
+                placeholder="e.g. 2.345"
                 id="weight"
               />
             </div>
