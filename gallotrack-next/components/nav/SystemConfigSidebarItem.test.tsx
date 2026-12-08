@@ -108,7 +108,7 @@ describe('SystemConfigSidebarItem', () => {
       'aria-current',
     );
     expect(screen.getByRole('button', { name: 'System Config' })).toHaveClass(
-      'bg-accent',
+      'bg-sidebar-active',
     );
   });
 
