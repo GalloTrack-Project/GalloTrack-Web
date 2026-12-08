@@ -110,13 +110,13 @@ export function UpcomingMilestonesCard({
       ) : (
         <>
           {selection.visibleSoon.length > 0 && (
-            <p className="text-muted-foreground text-[10px] font-black tracking-widest uppercase">
+            <p className="text-muted-foreground text-xs font-black tracking-widest uppercase">
               {t('heritage.next30Days')}
             </p>
           )}
           {selection.visibleSoon.map((entry) => renderRow(entry, false))}
           {selection.later.length > 0 && (
-            <p className="text-muted-foreground pt-1 text-[10px] font-black tracking-widest uppercase">
+            <p className="text-muted-foreground pt-1 text-xs font-black tracking-widest uppercase">
               {t('heritage.comingUpLater')}
             </p>
           )}

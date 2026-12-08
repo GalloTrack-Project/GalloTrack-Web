@@ -34,7 +34,7 @@ export default function Footer({ linkPrefix = '' }: { linkPrefix?: '' | '/' }) {
             <p className="text-muted-foreground max-w-sm text-xs font-medium break-words">
               {t('landing.footerTagline')}
             </p>
-            <p className="text-muted-foreground font-mono text-[10px] font-bold tracking-widest uppercase">
+            <p className="text-muted-foreground font-mono text-xs font-bold tracking-widest uppercase">
               {t('landing.footerBuild', { sha: BUILD_SHA })}
             </p>
           </div>

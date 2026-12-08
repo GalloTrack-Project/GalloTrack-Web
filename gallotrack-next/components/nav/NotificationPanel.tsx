@@ -204,7 +204,7 @@ export default function NotificationPanel({
               }`}
             >
               {label}
-              <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 text-[10px] leading-none">
+              <span className="bg-muted text-muted-foreground rounded-full px-1.5 py-0.5 text-xs leading-none">
                 {count}
               </span>
               {selected && (

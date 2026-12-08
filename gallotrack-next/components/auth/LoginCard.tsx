@@ -220,7 +220,7 @@ export default function LoginCard({
 
       <div className="mt-5 flex items-center gap-3">
         <span className="bg-border h-px flex-1" />
-        <span className="text-muted-foreground text-[10px] font-black tracking-[0.2em] uppercase">
+        <span className="text-muted-foreground text-xs font-black tracking-[0.2em] uppercase">
           {t('auth.or')}
         </span>
         <span className="bg-border h-px flex-1" />

@@ -155,10 +155,10 @@ export default function UserMenu() {
                 {auth.email || auth.username}
               </p>
               <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
-                <span className="bg-accent-soft text-accent border-primary/15 rounded-full border px-2 py-0.5 text-[10px] font-black tracking-wider uppercase">
+                <span className="bg-accent-soft text-accent border-primary/15 rounded-full border px-2 py-0.5 text-xs font-black tracking-wider uppercase">
                   {auth.isAdmin ? t('header.adminPortal') : t('header.portal')}
                 </span>
-                <span className="text-muted-foreground inline-flex items-center gap-1 text-[10px] font-bold uppercase">
+                <span className="text-muted-foreground inline-flex items-center gap-1 text-xs font-bold uppercase">
                   <span
                     aria-hidden="true"
                     className={cn(
@@ -191,7 +191,7 @@ export default function UserMenu() {
               <Bell className="text-muted-foreground h-4 w-4" aria-hidden="true" />
               <span className="min-w-0 flex-1">{t('nav.notifications')}</span>
               {badge ? (
-                <span className="bg-brand-red flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-[10px] font-black text-white">
+                <span className="bg-brand-red flex min-h-5 min-w-5 items-center justify-center rounded-full px-1.5 text-xs font-black text-white">
                   {badge}
                 </span>
               ) : null}
@@ -237,7 +237,7 @@ export default function UserMenu() {
                 closeMenu();
                 ui.setShowLogoutModal(true);
               }}
-              className="text-danger focus-visible:ring-ring flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-sm font-semibold transition-colors hover:bg-[#FEE2E2] focus-visible:ring-2 focus-visible:outline-none dark:hover:bg-red-950/40"
+              className="text-danger focus-visible:ring-ring flex min-h-11 w-full cursor-pointer items-center gap-2.5 rounded-lg px-3 text-left text-sm font-semibold transition-colors hover:bg-danger/10 focus-visible:ring-2 focus-visible:outline-none dark:hover:bg-red-950/40"
             >
               <LogOut className="h-4 w-4" aria-hidden="true" />
               {t('nav.logout')}

@@ -58,12 +58,12 @@ export default function ReviewUnlinkedGroupsModal({
                       {'·'}
                       {historicalGroupSexLabel(group)}
                     </p>
-                    <p className="text-muted-foreground mt-1 text-[11px] font-semibold">
+                    <p className="text-muted-foreground mt-1 text-xs font-semibold">
                       Dates: {dates.length > 0 ? dates.join(', ') : 'Not recorded'}
                       {'·'}
                       Outcomes: {outcomes.length > 0 ? outcomes.join(', ') : 'Not recorded'}
                     </p>
-                    <p className="text-muted-foreground mt-0.5 text-[11px] font-semibold">
+                    <p className="text-muted-foreground mt-0.5 text-xs font-semibold">
                       Record: {stats.wins}W-{stats.losses}L-{stats.draws}D
                     </p>
                   </div>
