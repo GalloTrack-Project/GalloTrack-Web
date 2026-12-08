@@ -74,6 +74,7 @@ import {
   type BreedingClassification,
 } from '@/lib/breeding-classification';
 import { DASHBOARD_SUMMARY_GRID } from '@/lib/dashboard-kpi';
+import { fowlMatchesStrain, strainChickenCountLabel } from '@/lib/dashboard-bloodlines';
 import { toast } from '@/lib/toast-bus';
 import { useT, type TranslationKey } from '@/lib/i18n';
 import {
@@ -123,6 +124,8 @@ type InventoryFilterState = {
   role: RoleFilter;
   sex: SexFilter;
   type: BreedingTypeFilter;
+  /** Exact declared strain from `breed`, set by the dashboard bloodline tiles. */
+  strain: string;
   sort: SortKey;
   page: number;
 };
@@ -132,6 +135,7 @@ const DEFAULT_FILTER_STATE: InventoryFilterState = {
   role: 'all',
   sex: 'all',
   type: 'all',
+  strain: '',
   sort: 'name-asc',
   page: 1,
 };
@@ -207,6 +211,7 @@ function parseFilterState(search: string): InventoryFilterState {
   const type = (BREEDING_TYPE_FILTERS as readonly string[]).includes(typeParam)
     ? (typeParam as BreedingTypeFilter)
     : 'all';
+  const strain = (params.get('strain') ?? '').trim().slice(0, 80);
   const sortParam = params.get('sort') ?? 'name-asc';
   const sort = (SORT_KEYS as readonly string[]).includes(sortParam)
     ? (sortParam as SortKey)
@@ -214,7 +219,7 @@ function parseFilterState(search: string): InventoryFilterState {
   const pageParam = Number(params.get('page'));
   const page = Number.isFinite(pageParam) && pageParam > 1 ? Math.floor(pageParam) : 1;
 
-  return { tab, role, sex, type, sort, page };
+  return { tab, role, sex, type, strain, sort, page };
 }
 
 function writeFilterState(router: ReturnType<typeof useRouter>, pathname: string, state: InventoryFilterState) {
@@ -229,6 +234,7 @@ function writeFilterState(router: ReturnType<typeof useRouter>, pathname: string
   setOrDelete('role', state.role, DEFAULT_FILTER_STATE.role);
   setOrDelete('sex', state.sex, DEFAULT_FILTER_STATE.sex);
   setOrDelete('type', state.type, DEFAULT_FILTER_STATE.type);
+  setOrDelete('strain', state.strain, DEFAULT_FILTER_STATE.strain);
   setOrDelete('sort', state.sort, DEFAULT_FILTER_STATE.sort);
   setOrDelete('page', String(state.page), String(DEFAULT_FILTER_STATE.page));
   const qs = params.toString();
@@ -1072,6 +1078,10 @@ export default function MarketplacePage({
     if (filterState.sex === 'male') pool = pool.filter((f) => isMale(f.gender));
     else if (filterState.sex === 'female') pool = pool.filter((f) => isFemale(f.gender));
 
+    if (filterState.strain) {
+      pool = pool.filter((f) => fowlMatchesStrain(f, filterState.strain));
+    }
+
     if (filterState.type !== 'all') {
       pool = pool.filter((f) => {
         if (filterState.type === 'foundation') return isFoundationStockRecord(f);
@@ -1154,6 +1164,7 @@ export default function MarketplacePage({
     filterState.role,
     filterState.sex,
     filterState.type,
+    filterState.strain,
     filterState.sort,
     classificationMap,
     registryCtx,
@@ -1178,6 +1189,7 @@ export default function MarketplacePage({
     filterState.role !== DEFAULT_FILTER_STATE.role ||
     filterState.sex !== DEFAULT_FILTER_STATE.sex ||
     filterState.type !== DEFAULT_FILTER_STATE.type ||
+    Boolean(filterState.strain) ||
     filterState.sort !== DEFAULT_FILTER_STATE.sort ||
     includeParents;
 
@@ -1417,6 +1429,24 @@ export default function MarketplacePage({
             {t('inventory.activeFilters')}:
           </span>
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
+            {filterState.strain ? (
+              <span className="inline-flex min-w-0 max-w-full flex-wrap items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => updateFilters({ strain: '', page: 1 })}
+                  aria-label={t('inventory.removeStrainFilter', { strain: filterState.strain })}
+                  className="border-accent-gold/30 bg-accent-soft text-foreground focus-visible:ring-focus-ring inline-flex min-h-11 max-w-full min-w-0 items-center gap-1.5 rounded-full border px-3 text-[0.6875rem] font-bold break-words transition-colors focus-visible:ring-2 focus-visible:outline-none"
+                >
+                  <span className="min-w-0 break-words">
+                    {t('inventory.strainFilter', { strain: filterState.strain })}
+                  </span>
+                  <X className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                </button>
+                <span className="text-muted-foreground inline-flex min-h-11 items-center text-[0.6875rem] font-bold">
+                  {strainChickenCountLabel(filteredFowls.length, t)}
+                </span>
+              </span>
+            ) : null}
             {activeFilterLabels.map((label, index) => (
               <span
                 key={`${label}-${index}`}

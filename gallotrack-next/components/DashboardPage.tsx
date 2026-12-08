@@ -544,7 +544,7 @@ export default function DashboardPage() {
             subtitle={t('heritage.bloodlineSubtitle')}
             action={
               <Link
-                href="/lineage"
+                href="/bloodlines"
                 className="text-accent min-h-11 text-xs font-black uppercase hover:underline"
               >
                 {t('heritage.viewDetails')}

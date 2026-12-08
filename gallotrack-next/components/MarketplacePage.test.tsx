@@ -198,6 +198,29 @@ describe('Chicken Inventory heritage page', () => {
     });
   });
 
+  it('filters by strain from the URL, shows the removable chip and result count', async () => {
+    window.history.replaceState({}, '', '/catalog?strain=Hatch');
+    renderMarketplace();
+
+    await waitFor(() => {
+      expect(screen.getByText('Strain: Hatch')).toBeInTheDocument();
+    });
+    expect(screen.getByText('1 chicken')).toBeInTheDocument();
+    expect(screen.getByRole('heading', { level: 4, name: /Archived Bird/i })).toBeInTheDocument();
+    expect(
+      screen.queryByRole('heading', { level: 4, name: /Young Cock/i }),
+    ).not.toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Remove strain filter: Hatch' }));
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { level: 4, name: /Young Cock/i })).toBeInTheDocument();
+      expect(screen.queryByText('Strain: Hatch')).not.toBeInTheDocument();
+    });
+    expect(
+      routerMocks.replace.mock.calls.some(([href]) => !String(href).includes('strain=')),
+    ).toBe(true);
+  });
+
   it('updates URL filters and responds to back/forward popstate', async () => {
     renderMarketplace();
     fireEvent.click(screen.getByRole('tab', { name: 'Archived, 1' }));

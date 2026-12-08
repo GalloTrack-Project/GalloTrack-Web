@@ -1140,3 +1140,30 @@ reports.profile,Profile,Profile,reviewed,,Profile,reviewed,
 reports.status,Status,Katayuan,unreviewed,Awaiting native reviewer confirmation.,Kahimtangan,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
 reports.totalFights,Total fights,Kabuuang laban,unreviewed,Awaiting native reviewer confirmation.,Kabilugan nga away,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
 reports.wins,Wins,Panalo,unreviewed,Awaiting native reviewer confirmation.,Daog,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+inventory.strainFilter,Strain: {strain},Strain: {strain},reviewed,,Strain: {strain},reviewed,
+inventory.removeStrainFilter,Remove strain filter: {strain},Alisin ang strain filter: {strain},unreviewed,Awaiting native reviewer confirmation.,Kuhaa ang strain filter: {strain},unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.title,Bloodlines,Mga Bloodline,unreviewed,Awaiting native reviewer confirmation.,Mga Bloodline,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.subtitle,"Strain totals, status and fight record for your farm.","Kabuuan ng strain, status at rekord ng laban sa iyong farm.",unreviewed,Awaiting native reviewer confirmation.,"Kabug-usan sang strain, status kag rekord sang away sa imo uma.",unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.dashboard,Dashboard,Dashboard,reviewed,,Dashboard,reviewed,
+bloodlines.listTitle,Strain directory,Direktoryo ng strain,unreviewed,Awaiting native reviewer confirmation.,Direktoryo sang strain,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.cocks,Cocks,Cock,reviewed,,Cock,reviewed,
+bloodlines.hens,Hens,Hen,reviewed,,Hen,reviewed,
+bloodlines.offspring,Offspring,Offspring,reviewed,,Offspring,reviewed,
+bloodlines.purebred,Purebred,Purebred,reviewed,,Purebred,reviewed,
+bloodlines.crossbred,Crossbred,Crossbred,reviewed,,Crossbred,reviewed,
+bloodlines.unverified,Unverified,Hindi pa beripikado,unreviewed,Awaiting native reviewer confirmation.,Wala pa ma-verify,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.active,Active,Aktibo,unreviewed,Awaiting native reviewer confirmation.,Aktibo,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.archived,Archived,Naka-archive,unreviewed,Awaiting native reviewer confirmation.,Naka-archive,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.winRecord,Win record,Rekord ng laban,unreviewed,Awaiting native reviewer confirmation.,Rekord sang away,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.noMatches,No matches yet,Wala pang laban,unreviewed,Awaiting native reviewer confirmation.,Wala pa sang away,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.winLoss,{wins}W - {losses}L,{wins}W - {losses}L,reviewed,,{wins}W - {losses}L,reviewed,
+bloodlines.winLossDraw,{wins}W - {losses}L - {draws}D,{wins}W - {losses}L - {draws}D,reviewed,,{wins}W - {losses}L - {draws}D,reviewed,
+bloodlines.winRateLabel,{rate}% win rate,{rate}% win rate,reviewed,,{rate}% win rate,reviewed,
+bloodlines.viewInventory,View in inventory,Tingnan sa imbentaryo,unreviewed,Awaiting native reviewer confirmation.,Tan-awa sa imbentaryo,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.viewChickens,View {count} {strain} chickens,Tingnan ang {count} {strain} na manok,unreviewed,Awaiting native reviewer confirmation.,Tan-awa ang {count} ka {strain} nga manok,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.viewChickensOne,View 1 {strain} chicken,Tingnan ang 1 {strain} na manok,unreviewed,Awaiting native reviewer confirmation.,Tan-awa ang 1 ka {strain} nga manok,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.noBloodlines,No bloodlines yet,Wala pang bloodline,unreviewed,Awaiting native reviewer confirmation.,Wala pa sang bloodline,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.noBloodlinesBody,Register a chicken with a breed to start your bloodline directory.,Magrehistro ng manok na may breed para magsimula ang direktoryo ng bloodline.,unreviewed,Awaiting native reviewer confirmation.,Magrehistro sang manok nga may breed agod magsugod ang direktoryo sang bloodline.,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.registerChicken,Register chicken,Magrehistro ng manok,unreviewed,Awaiting native reviewer confirmation.,Magrehistro sang manok,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.loading,Loading bloodlines...,Nilo-load ang mga bloodline...,unreviewed,Awaiting native reviewer confirmation.,Ginakarga ang mga bloodline...,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.
+bloodlines.loadError,Bloodlines could not be loaded.,Hindi ma-load ang mga bloodline.,unreviewed,Awaiting native reviewer confirmation.,Indi ma-karga ang mga bloodline.,unreviewed,Hiligaynon (Beta): not yet confirmed by a native Ilonggo speaker.

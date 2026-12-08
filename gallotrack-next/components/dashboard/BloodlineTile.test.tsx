@@ -35,9 +35,11 @@ function summary(overrides: Partial<StrainSummary> = {}): StrainSummary {
 }
 
 describe('BloodlineTile', () => {
-  it('links to the representative profile and fills a 4/3 photo box', () => {
+  it('links to the strain-filtered inventory and fills a 4/3 photo box', () => {
     const { container } = render(<BloodlineTile summary={summary()} code="3D1" />);
-    expect(screen.getByRole('link')).toHaveAttribute('href', '/catalog?profile=12');
+    const link = screen.getByRole('link', { name: 'View 7 Hatch chickens' });
+    expect(link).toHaveAttribute('href', '/catalog?strain=Hatch');
+    expect(link.getAttribute('href')).not.toContain('profile=');
     expect(screen.getByText('Hatch')).toBeInTheDocument();
     expect(screen.getByText('7 chickens')).toBeInTheDocument();
     const img = container.querySelector('img');
@@ -51,9 +53,21 @@ describe('BloodlineTile', () => {
       <BloodlineTile summary={summary({ hasPhoto: false, count: 1 })} />,
     );
     expect(screen.getByText('1 chicken')).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'View 1 Hatch chicken' })).toHaveAttribute(
+      'href',
+      '/catalog?strain=Hatch',
+    );
     expect(container.querySelector('svg')).not.toBeNull();
     const tinted = container.querySelector('span[style*="background-color"]');
     expect(tinted).not.toBeNull();
+  });
+
+  it('encodes strain names in the inventory link', () => {
+    render(<BloodlineTile summary={summary({ strain: 'Lemon 84', count: 2 })} />);
+    expect(screen.getByRole('link', { name: 'View 2 Lemon 84 chickens' })).toHaveAttribute(
+      'href',
+      '/catalog?strain=Lemon%2084',
+    );
   });
 
   it('shows the Photo unavailable state when a stored photo cannot load', async () => {

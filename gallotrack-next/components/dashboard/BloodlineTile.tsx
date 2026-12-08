@@ -18,11 +18,16 @@ export function BloodlineTile({
   const t = useT();
   const color = strainColor(summary.strain);
   const representative = summary.representative;
-  const href = representative ? `/catalog?profile=${representative.id}` : '/catalog';
+  const href = `/catalog?strain=${encodeURIComponent(summary.strain)}`;
+  const linkLabel =
+    summary.count === 1
+      ? t('bloodlines.viewChickensOne', { strain: summary.strain })
+      : t('bloodlines.viewChickens', { count: summary.count, strain: summary.strain });
 
   return (
     <Link
       href={href}
+      aria-label={linkLabel}
       className="border-border bg-muted/25 group block min-w-0 overflow-hidden rounded-xl border transition-colors hover:border-accent/40 focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:outline-none"
     >
       <div className="relative aspect-[4/3] w-full overflow-hidden">

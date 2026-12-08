@@ -16,6 +16,31 @@ export function fowlHasPhoto(fowl: FowlRecord): boolean {
 }
 
 /**
+ * Strain names declared on a record. The dashboard card, the Bloodlines page
+ * and the inventory strain filter all read the same `breed` field so the
+ * counts cannot drift apart.
+ */
+export function strainsOf(fowl: Pick<FowlRecord, 'breed'>): string[] {
+  const seen = new Set<string>();
+  return (fowl.breed || 'Unspecified')
+    .split(',')
+    .map((name) => name.trim())
+    .filter((name) => {
+      if (!name) return false;
+      const key = name.toLowerCase();
+      if (seen.has(key)) return false;
+      seen.add(key);
+      return true;
+    });
+}
+
+export function fowlMatchesStrain(fowl: Pick<FowlRecord, 'breed'>, strain: string): boolean {
+  const key = strain.trim().toLowerCase();
+  if (!key) return false;
+  return strainsOf(fowl).some((name) => name.toLowerCase() === key);
+}
+
+/**
  * Stable strain summaries for the Dashboard tiles.
  *
  * Photo rule: within a strain, the first active chicken in ascending id order
@@ -25,28 +50,14 @@ export function fowlHasPhoto(fowl: FowlRecord): boolean {
 export function buildStrainSummaries(activeFowls: FowlRecord[], limit = 6): StrainSummary[] {
   const strainNames = new Set<string>();
   activeFowls.forEach((bird) => {
-    (bird.breed || 'Unspecified')
-      .split(',')
-      .map((name) => name.trim())
-      .filter(Boolean)
-      .forEach((name) => strainNames.add(name));
+    strainsOf(bird).forEach((name) => strainNames.add(name));
   });
 
   const ordered = [...activeFowls].sort((a, b) => a.id - b.id);
   return [...strainNames]
     .map((strain) => {
-      const members = activeFowls.filter((bird) =>
-        (bird.breed || 'Unspecified')
-          .split(',')
-          .map((name) => name.trim().toLowerCase())
-          .includes(strain.toLowerCase()),
-      );
-      const candidates = ordered.filter((bird) =>
-        (bird.breed || 'Unspecified')
-          .split(',')
-          .map((name) => name.trim().toLowerCase())
-          .includes(strain.toLowerCase()),
-      );
+      const members = activeFowls.filter((bird) => fowlMatchesStrain(bird, strain));
+      const candidates = ordered.filter((bird) => fowlMatchesStrain(bird, strain));
       const representative = candidates.find(fowlHasPhoto) ?? candidates[0] ?? null;
       return {
         strain,

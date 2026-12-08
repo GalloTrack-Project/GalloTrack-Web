@@ -33,4 +33,11 @@ describe('Dashboard card sizing guards', () => {
     expect(bloodline).toContain('aspect-[4/3]');
     expect(bloodline).toContain('ChickenSilhouette');
   });
+
+  it('sends the card and its tiles to bloodlines and strain-filtered inventory', () => {
+    expect(dashboard).toContain('href="/bloodlines"');
+    expect(dashboard).not.toContain('href="/lineage"');
+    expect(bloodline).toContain("catalog?strain=${encodeURIComponent(summary.strain)}");
+    expect(bloodline).not.toContain('catalog?profile=');
+  });
 });
