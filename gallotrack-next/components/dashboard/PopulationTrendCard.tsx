@@ -1,91 +1,91 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { Line } from 'react-chartjs-2';
-import {
-  ArrowDownRight,
-  ArrowUpRight,
-  Minus,
-  RefreshCw,
-  TrendingUp,
-} from 'lucide-react';
+import { RefreshCw, TrendingUp } from 'lucide-react';
 import type { ChartTokens } from '@/lib/chart-tokens';
 import { withAlpha } from '@/lib/chart-tokens';
 import { useT } from '@/lib/i18n';
-import type { PopulationHistory } from '@/lib/hooks/use-fowl-analytics';
+import type { FowlRecord, MatchRecord } from '@/lib/types';
+import {
+  buildPopulationTrend,
+  type PopulationBucket,
+  type PopulationWindow,
+} from '@/lib/population-trend';
 import { cn } from '@/components/ui/utils';
 
-export const POPULATION_TREND_MIN_MONTHS = 4;
-const RANGES = [4, 6, 12] as const;
-type TrendRange = (typeof RANGES)[number];
+const WINDOWS: PopulationWindow[] = [6, 12, 24, 'all'];
 
 export type PopulationTrendCardProps = {
   activeCount: number;
-  populationHistory: PopulationHistory;
+  fowls: FowlRecord[];
+  matchHistory: MatchRecord[];
   chart: ChartTokens;
   loading?: boolean;
   error?: string | null;
   onRetry?: () => void;
-  minMonths?: number;
+  now?: Date;
 };
 
-function monthsWithData(history: PopulationHistory): number {
-  return history.labels.reduce(
-    (count, _label, index) =>
-      count + (history.active[index] > 0 || history.matches[index] > 0 ? 1 : 0),
-    0,
-  );
+function windowLabel(key: PopulationWindow, t: ReturnType<typeof useT>): string {
+  if (key === 'all') return t('heritage.windowAll');
+  if (key === 6) return t('heritage.window6Months');
+  if (key === 24) return t('heritage.window24Months');
+  return t('heritage.window12Months');
 }
 
 export function PopulationTrendCard({
   activeCount,
-  populationHistory,
+  fowls,
+  matchHistory,
   chart,
   loading = false,
   error = null,
   onRetry,
-  minMonths = POPULATION_TREND_MIN_MONTHS,
+  now,
 }: PopulationTrendCardProps) {
   const t = useT();
-  const [range, setRange] = React.useState<TrendRange>(4);
+  const [windowMonths, setWindowMonths] = React.useState<PopulationWindow>(12);
+  const [bucketOverride, setBucketOverride] = React.useState<PopulationBucket | null>(null);
+
+  const trend = React.useMemo(
+    () =>
+      buildPopulationTrend({
+        fowls,
+        matches: matchHistory,
+        activeNow: activeCount,
+        now,
+        bucket: bucketOverride ?? undefined,
+        window: windowMonths,
+        language: t.language,
+      }),
+    [fowls, matchHistory, activeCount, now, bucketOverride, windowMonths, t.language],
+  );
+
   const tableId = `${React.useId()}-population-data`;
+  const seriesLabel =
+    trend.labelMode === 'onFarm'
+      ? t('heritage.chickensOnFarm')
+      : t('heritage.chickensHatchedCumulative');
+  const basisLabel =
+    trend.fallbackCount > 0
+      ? t('heritage.basedOnHatchDateFallback', { count: trend.fallbackCount })
+      : t('heritage.basedOnHatchDate');
+  const showWinRate = !trend.noDecidedFights;
 
-  const recordedMonths = monthsWithData(populationHistory);
-  const thresholdReached = recordedMonths >= minMonths;
-  const coverageMonths = Math.min(recordedMonths, minMonths);
-  const progressPct = minMonths > 0 ? (coverageMonths / minMonths) * 100 : 0;
-  const coverageText = t('heritage.dataCoverageValue', {
-    done: String(coverageMonths),
-    total: String(minMonths),
-  });
-  const progressText = t('heritage.trendProgress', {
-    done: String(coverageMonths),
-    total: String(minMonths),
-  });
-
-  const visibleLabels = populationHistory.labels.slice(-range);
-  const visibleActive = populationHistory.active.slice(-range);
-  const visibleMatches = populationHistory.matches.slice(-range);
-  const visibleWinRate = populationHistory.winRate.slice(-range);
-  const currentActive = visibleActive[visibleActive.length - 1] ?? activeCount;
-  const previousActive = visibleActive[visibleActive.length - 2] ?? 0;
-  const delta = thresholdReached && previousActive > 0 ? currentActive - previousActive : null;
-  const deltaText =
-    delta == null
-      ? null
-      : delta === 0
-        ? t('heritage.noChangeVsLastMonth')
-        : t('heritage.deltaVsLastMonth', {
-            delta: delta > 0 ? `+${delta}` : String(delta),
-          });
+  const pointBackground = trend.points.map((point) =>
+    point.winRate === null || point.decided < 5 ? 'transparent' : chart.warning,
+  );
+  const pointBorder = trend.points.map((point) =>
+    point.winRate === null ? 'transparent' : chart.warning,
+  );
+  const pointRadius = trend.points.map((point) => (point.winRate === null ? 0 : 4));
 
   return (
     <section
       data-testid="population-trend-card"
-      className={cn(
-        'border-border bg-card flex min-w-0 flex-col rounded-2xl border p-4 shadow-sm sm:p-5',
-        thresholdReached ? 'lg:col-span-6' : 'lg:col-span-3',
-      )}
+      className="border-border bg-card flex min-w-0 flex-col rounded-2xl border p-4 shadow-sm sm:p-5 lg:col-span-4"
     >
       <div className="flex min-w-0 items-start justify-between gap-2">
         <div className="flex min-w-0 items-start gap-2.5">
@@ -97,10 +97,16 @@ export function PopulationTrendCard({
               {t('heritage.populationPerformance')}
             </h3>
             <p className="text-muted-foreground mt-0.5 text-xs font-semibold break-words">
-              {t('heritage.populationPerformanceSubtitle')}
+              {basisLabel}
             </p>
           </div>
         </div>
+        <span
+          data-testid="population-active-now"
+          className="border-border bg-muted/40 text-muted-foreground shrink-0 rounded-full border px-2.5 py-1 text-[11px] font-black tabular-nums"
+        >
+          {t('heritage.activeNow', { count: activeCount })}
+        </span>
       </div>
 
       {loading ? (
@@ -108,20 +114,17 @@ export function PopulationTrendCard({
           data-testid="population-trend-loading"
           role="status"
           aria-live="polite"
-          className="mt-4 min-h-[18rem] flex-1 animate-pulse motion-reduce:animate-none"
+          className="mt-4 min-h-[14rem] animate-pulse motion-reduce:animate-none"
         >
           <span className="sr-only">{t('heritage.populationLoading')}</span>
           <div className="bg-muted h-3 w-28 rounded-full" />
-          <div className="bg-muted mt-2 h-10 w-20 rounded-lg" />
-          <div className="bg-muted mt-2 h-3 w-40 rounded-full" />
-          <div className="bg-muted mt-5 h-24 rounded-xl" />
-          <div className="bg-muted mt-4 h-3 w-full rounded-full" />
+          <div className="bg-muted mt-5 h-48 rounded-xl" />
         </div>
       ) : error ? (
         <div
           data-testid="population-trend-error"
           role="alert"
-          className="mt-4 flex min-h-[18rem] flex-1 flex-col items-center justify-center gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-center text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
+          className="mt-4 flex min-h-[14rem] flex-col items-center justify-center gap-3 rounded-xl border border-rose-200 bg-rose-50 p-4 text-center text-rose-800 dark:border-rose-900/60 dark:bg-rose-950/40 dark:text-rose-200"
         >
           <p className="text-sm font-black break-words">{t('heritage.populationError')}</p>
           {onRetry && (
@@ -137,118 +140,108 @@ export function PopulationTrendCard({
         </div>
       ) : (
         <>
-          <div className="mt-4 flex min-w-0 flex-wrap items-end justify-between gap-3">
-            <div className="min-w-0">
-              <p className="text-muted-foreground text-[10px] font-black tracking-widest uppercase">
-                {t('heritage.activePopulation')}
-              </p>
-              <p
-                data-testid="population-current-value"
-                className="text-card-foreground text-4xl leading-none font-black tabular-nums"
-              >
-                {activeCount}
-              </p>
-              <p className="text-muted-foreground mt-1 text-xs font-semibold break-words">
-                {t('heritage.activePopulationCaption')}
-              </p>
-            </div>
-            {deltaText && (
-              <span
-                data-testid="population-delta"
-                className={cn(
-                  'inline-flex min-h-8 items-center gap-1 rounded-full border px-2 py-1 text-xs font-black tabular-nums',
-                  delta != null && delta > 0
-                    ? 'border-success/30 bg-success/10 text-success'
-                    : delta != null && delta < 0
-                      ? 'border-loss/30 bg-loss-bg text-loss'
-                      : 'border-border bg-muted text-muted-foreground',
-                )}
-              >
-                {delta != null && delta > 0 ? (
-                  <ArrowUpRight className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : delta != null && delta < 0 ? (
-                  <ArrowDownRight className="h-3.5 w-3.5" aria-hidden="true" />
-                ) : (
-                  <Minus className="h-3.5 w-3.5" aria-hidden="true" />
-                )}
-                {deltaText}
-              </span>
-            )}
-          </div>
-
-          <div className="border-border bg-muted/25 mt-4 rounded-xl border p-3">
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-black">
-              <span className="text-card-foreground">{t('heritage.dataCoverage')}</span>
-              <span className="text-muted-foreground tabular-nums">{coverageText}</span>
-            </div>
-            <div
-              data-testid="population-trend-progress"
-              role="progressbar"
-              aria-label={t('heritage.trendProgressLabel')}
-              aria-valuemin={0}
-              aria-valuemax={minMonths}
-              aria-valuenow={coverageMonths}
-              aria-valuetext={progressText}
-              className="border-border bg-card mt-2 h-2 w-full overflow-hidden rounded-full border"
-            >
-              <div
-                className="bg-primary h-full rounded-full transition-[width] duration-300 motion-reduce:transition-none"
-                style={{ width: `${progressPct}%` }}
-              />
-            </div>
-            <p className="text-muted-foreground mt-2 text-xs font-semibold break-words">
-              {t('heritage.dataCoverageNote')}
+          <div className="mt-3 flex min-w-0 flex-wrap items-end justify-between gap-2">
+            <p className="text-card-foreground min-w-0 text-sm font-black break-words">
+              {seriesLabel}
             </p>
           </div>
 
-          {!thresholdReached ? (
+          <div className="mt-3 flex flex-wrap gap-1.5" role="group" aria-label={t('heritage.bucketSelectorLabel')}>
+            {(['monthly', 'weekly'] as const).map((bucket) => (
+              <button
+                key={bucket}
+                type="button"
+                onClick={() => setBucketOverride(bucket)}
+                aria-pressed={trend.bucket === bucket}
+                className={cn(
+                  'min-h-9 rounded-md border px-2.5 text-xs font-black transition-colors',
+                  trend.bucket === bucket
+                    ? 'border-primary bg-accent-soft text-primary'
+                    : 'border-border bg-card text-muted-foreground hover:bg-muted',
+                )}
+              >
+                {bucket === 'monthly' ? t('heritage.monthly') : t('heritage.weekly')}
+              </button>
+            ))}
+          </div>
+
+          <div
+            className="mt-2 flex flex-wrap gap-1.5"
+            role="group"
+            aria-label={t('heritage.rangeSelectorLabel')}
+          >
+            {WINDOWS.map((value) => (
+              <button
+                key={value}
+                type="button"
+                onClick={() => setWindowMonths(value)}
+                aria-pressed={windowMonths === value}
+                className={cn(
+                  'min-h-9 rounded-md border px-2.5 text-xs font-black tabular-nums transition-colors',
+                  windowMonths === value
+                    ? 'border-primary bg-accent-soft text-primary'
+                    : 'border-border bg-card text-muted-foreground hover:bg-muted',
+                )}
+              >
+                {windowLabel(value, t)}
+              </button>
+            ))}
+          </div>
+
+          {!trend.canDraw ? (
             <div
               data-testid="population-trend-empty"
-              className="mt-3 flex min-h-[18rem] flex-1 flex-col items-center justify-center text-center max-sm:min-h-[20.75rem]"
+              className="border-border bg-muted/25 mt-3 rounded-xl border p-4 text-center"
             >
-              <TrendingUp className="text-muted-foreground mb-2 h-7 w-7" aria-hidden="true" />
-              <p className="text-card-foreground max-w-xs text-sm font-black break-words">
-                {t('heritage.trendEmptyBasis', { months: String(minMonths) })}
+              <TrendingUp className="text-muted-foreground mx-auto mb-1.5 h-5 w-5" aria-hidden="true" />
+              <p className="text-card-foreground text-xs font-black break-words">
+                {t('heritage.trendEmptyMessage')}
               </p>
+              <Link
+                href="/profiling?tab=cocks"
+                className="text-accent mt-2 inline-flex min-h-11 items-center text-xs font-black underline underline-offset-2"
+              >
+                {t('heritage.trendEmptyLink')}
+              </Link>
             </div>
           ) : (
-            <div data-testid="population-trend-chart" className="mt-3 flex min-h-[18rem] flex-1 flex-col">
-              <div
-                role="group"
-                aria-label={t('heritage.rangeSelectorLabel')}
-                className="flex flex-wrap gap-1.5"
-              >
-                {RANGES.map((value) => (
-                  <button
-                    key={value}
-                    type="button"
-                    onClick={() => setRange(value)}
-                    aria-pressed={range === value}
-                    className={cn(
-                      'min-h-9 rounded-md border px-2.5 text-xs font-black tabular-nums transition-colors',
-                      range === value
-                        ? 'border-primary bg-accent-soft text-primary'
-                        : 'border-border bg-card text-muted-foreground hover:bg-muted',
-                    )}
-                  >
-                    {t('heritage.lastNMonths', { count: String(value) })}
-                  </button>
-                ))}
+            <div data-testid="population-trend-chart" className="mt-3 min-w-0">
+              <div className="mb-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-bold text-muted-foreground">
+                <span className="inline-flex items-center gap-1">
+                  <span className="h-2 w-2 rounded-full" style={{ backgroundColor: chart.success }} />
+                  {seriesLabel}
+                </span>
+                {showWinRate && (
+                  <span className="inline-flex items-center gap-1">
+                    <span className="h-2 w-2 rounded-full" style={{ backgroundColor: chart.warning }} />
+                    {t('heritage.winRateTrend')}
+                  </span>
+                )}
+                {trend.shortHistory && (
+                  <span data-testid="population-short-history">
+                    {t('heritage.shortHistory', { count: trend.points.length })}
+                  </span>
+                )}
+                {!showWinRate && (
+                  <span data-testid="population-no-decided-fights">
+                    {t('heritage.noDecidedFightsYet')}
+                  </span>
+                )}
               </div>
 
               <div
-                className="mt-2 min-h-44 flex-1"
+                className="h-56 min-w-0"
                 role="img"
-                aria-label={`${t('heritage.populationPerformance')}. ${t('heritage.populationChartBasis')}`}
+                aria-label={`${t('heritage.populationPerformance')}. ${basisLabel}`}
                 aria-describedby={tableId}
               >
                 <Line
                   data={{
-                    labels: visibleLabels,
+                    labels: trend.points.map((point) => point.label),
                     datasets: [
                       {
-                        label: t('heritage.activePopulation'),
-                        data: visibleActive,
+                        label: seriesLabel,
+                        data: trend.points.map((point) => point.population),
                         borderColor: chart.success,
                         backgroundColor: withAlpha(chart.success, 0.16),
                         fill: true,
@@ -257,20 +250,27 @@ export function PopulationTrendCard({
                         pointHoverRadius: 5,
                         tension: 0.35,
                       },
-                      {
-                        label: t('heritage.winRateTrend'),
-                        data: visibleWinRate,
-                        borderColor: chart.warning,
-                        backgroundColor: withAlpha(chart.warning, 0.06),
-                        fill: false,
-                        borderWidth: 2,
-                        borderDash: [5, 4],
-                        pointRadius: 3,
-                        pointHoverRadius: 5,
-                        spanGaps: false,
-                        tension: 0.35,
-                        yAxisID: 'y1',
-                      },
+                      ...(showWinRate
+                        ? [
+                            {
+                              label: t('heritage.winRateTrend'),
+                              data: trend.points.map((point) => point.winRate),
+                              borderColor: chart.warning,
+                              backgroundColor: withAlpha(chart.warning, 0.06),
+                              fill: false,
+                              borderWidth: 2,
+                              borderDash: [5, 4],
+                              pointRadius,
+                              pointHoverRadius: 5,
+                              pointBackgroundColor: pointBackground,
+                              pointBorderColor: pointBorder,
+                              pointBorderWidth: 2,
+                              spanGaps: false,
+                              tension: 0.35,
+                              yAxisID: 'y1',
+                            },
+                          ]
+                        : []),
                     ],
                   }}
                   options={{
@@ -279,21 +279,34 @@ export function PopulationTrendCard({
                     animation: false,
                     interaction: { mode: 'index', intersect: false },
                     plugins: {
-                      legend: {
-                        display: true,
-                        labels: {
-                          boxWidth: 10,
-                          boxHeight: 10,
-                          color: chart.foreground,
-                          font: { size: 9, weight: 'bold' },
-                        },
-                      },
+                      legend: { display: false },
                       tooltip: {
                         backgroundColor: chart.card,
                         titleColor: chart.foreground,
                         bodyColor: chart.foreground,
                         borderColor: chart.border,
                         borderWidth: 1,
+                        callbacks: {
+                          label: (context) => {
+                            const point = trend.points[context.dataIndex];
+                            if (!point) return '';
+                            if (context.datasetIndex === 0) {
+                              return `${seriesLabel}: ${point.population}`;
+                            }
+                            return point.winRate === null
+                              ? `${t('heritage.winRateTrend')}: ${t('heritage.noDecidedFightsYet')}`
+                              : `${t('heritage.winRateTrend')}: ${point.winRate}%`;
+                          },
+                          afterBody: (items) => {
+                            const point = trend.points[items[0]?.dataIndex ?? -1];
+                            if (!point) return [];
+                            return [
+                              point.decided === 1
+                                ? t('heritage.decidedFightsOne')
+                                : t('heritage.decidedFights', { count: point.decided }),
+                            ];
+                          },
+                        },
                       },
                     },
                     scales: {
@@ -307,7 +320,10 @@ export function PopulationTrendCard({
                         },
                         title: {
                           display: true,
-                          text: t('heritage.month'),
+                          text:
+                            trend.bucket === 'monthly'
+                              ? t('heritage.chartAxisMonth')
+                              : t('heritage.chartAxisWeek'),
                           color: chart.mutedForeground,
                           font: { size: 9, weight: 'bold' },
                         },
@@ -322,56 +338,85 @@ export function PopulationTrendCard({
                         },
                         title: {
                           display: true,
-                          text: t('heritage.activePopulation'),
+                          text: t('heritage.chartAxisChickens'),
                           color: chart.mutedForeground,
                           font: { size: 9, weight: 'bold' },
                         },
                       },
-                      y1: {
-                        beginAtZero: true,
-                        max: 100,
-                        position: 'right',
-                        grid: { drawOnChartArea: false },
-                        ticks: {
-                          color: chart.warning,
-                          callback: (value) => `${value}%`,
-                          font: { size: 9, weight: 'bold' },
-                        },
-                        title: {
-                          display: true,
-                          text: t('heritage.winRateTrend'),
-                          color: chart.mutedForeground,
-                          font: { size: 9, weight: 'bold' },
-                        },
-                      },
+                      ...(showWinRate
+                        ? {
+                            y1: {
+                              beginAtZero: true,
+                              max: 100,
+                              position: 'right' as const,
+                              grid: { drawOnChartArea: false },
+                              ticks: {
+                                color: chart.warning,
+                                callback: (value: string | number) => `${value}%`,
+                                font: { size: 9, weight: 'bold' },
+                              },
+                              title: {
+                                display: true,
+                                text: t('heritage.chartAxisWinRate'),
+                                color: chart.mutedForeground,
+                                font: { size: 9, weight: 'bold' },
+                              },
+                            },
+                          }
+                        : {}),
                     },
                   }}
                 />
               </div>
 
+              <ul className="sr-only" aria-label={t('heritage.populationPerformance')}>
+                {trend.points.map((point) => (
+                  <li key={point.key}>
+                    <button
+                      type="button"
+                      aria-label={`${point.label}: ${seriesLabel} ${point.population}; ${
+                        point.winRate === null
+                          ? t('heritage.noDecidedFightsYet')
+                          : `${point.winRate}%`
+                      }; ${
+                        point.decided === 1
+                          ? t('heritage.decidedFightsOne')
+                          : t('heritage.decidedFights', { count: point.decided })
+                      }`}
+                    >
+                      {point.label}
+                    </button>
+                  </li>
+                ))}
+              </ul>
+
               <p className="text-muted-foreground mt-2 text-[11px] font-semibold break-words">
-                {t('heritage.populationChartBasis')}
+                {trend.labelMode === 'onFarm'
+                  ? t('heritage.populationChartBasisFarm')
+                  : t('heritage.populationChartBasisHatch')}
               </p>
 
               <table id={tableId} className="sr-only">
                 <caption>{t('heritage.populationPerformance')}</caption>
                 <thead>
                   <tr>
-                    <th scope="col">{t('heritage.month')}</th>
-                    <th scope="col">{t('heritage.activePopulation')}</th>
+                    <th scope="col">
+                      {trend.bucket === 'monthly'
+                        ? t('heritage.chartAxisMonth')
+                        : t('heritage.chartAxisWeek')}
+                    </th>
+                    <th scope="col">{seriesLabel}</th>
                     <th scope="col">{t('heritage.winRateTrend')}</th>
-                    <th scope="col">{t('registry.tabMatchesShort')}</th>
+                    <th scope="col">{t('heritage.decidedFightsLabel')}</th>
                   </tr>
                 </thead>
                 <tbody>
-                  {visibleLabels.map((label, index) => (
-                    <tr key={label}>
-                      <th scope="row">{label}</th>
-                      <td>{visibleActive[index]}</td>
-                      <td>
-                        {visibleWinRate[index] == null ? '—' : `${visibleWinRate[index]}%`}
-                      </td>
-                      <td>{visibleMatches[index]}</td>
+                  {trend.points.map((point) => (
+                    <tr key={point.key}>
+                      <th scope="row">{point.label}</th>
+                      <td>{point.population}</td>
+                      <td>{point.winRate === null ? '—' : `${point.winRate}%`}</td>
+                      <td>{point.decided}</td>
                     </tr>
                   ))}
                 </tbody>

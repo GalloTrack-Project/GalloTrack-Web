@@ -56,6 +56,21 @@ for a foundation-stock chicken, then expand **Details**.
 - [ ] The modal itself has no horizontal scrollbar and no text escapes the dialog.
 - [ ] Repeat in light/dark and English/Tagalog; stored bloodline values and calculations are unchanged.
 
+## Dashboard Three-Card Row
+
+Run the dashboard layout fixture after `npm run build`, then check the authenticated dashboard at
+320, 375, 640, 768, 1024, 1280, 1440 and 1920 px and at 25%, 50%, 75%, 100%, 125%, 150%, 200%,
+300%, 400% and 500% zoom in English, Tagalog and Hiligaynon, light and dark.
+
+- [ ] Upcoming Milestones, Bloodline Overview and Chicken Population & Performance size to their content; none has more than about 120 px of blank space below the content.
+- [ ] The three-card row stays balanced at 1280, 1440 and 1920 px and stacks cleanly on tablet and mobile.
+- [ ] Bloodline tiles use a full-width 4/3 photo with the strain name, count and color bar below it; narrow cards show one column.
+- [ ] No-photo tiles show the tinted strain block and silhouette; failed photos show `Photo unavailable`.
+- [ ] Milestones show `Next 30 days` and `Coming up later` sections with date pills; the fully-mature/no-birth-date state is compact.
+- [ ] Population controls, chart, empty state, hidden table and keyboard point list stay inside the card at every width and zoom.
+- [ ] Bloodline Win Ratios and Match Logs cards also size to content and do not leave a large empty area.
+- [ ] No horizontal page scrollbar or clipped text appears at any checked width, zoom, theme or language.
+
 ## Cock/Hen Parent-Role Wording
 
 Run `npm run check:wording` and the relevant layout fixtures after `npm run build`. Verify at 320,

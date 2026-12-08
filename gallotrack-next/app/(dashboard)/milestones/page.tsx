@@ -6,6 +6,7 @@ import { useFowl } from '@/lib/contexts/fowl-context';
 import { formatBirdCodeForDisplay } from '@/lib/bird-code';
 import { useT } from '@/lib/i18n';
 import { nextMilestoneLabel } from '@/lib/notifications/format';
+import { isMilestoneSoon } from '@/lib/milestone-card';
 import { Calendar, CircleDot, Activity, Crown } from 'lucide-react';
 import ChickenIcon from '@/components/ChickenIcon';
 
@@ -18,13 +19,13 @@ export default function MilestonesPage() {
   const [filter, setFilter] = useState<Filter>('all');
 
   const filtered = upcomingMilestones.filter(({ info }) => {
-    if (filter === 'soon') return info.next && info.next.daysUntil >= 0 && info.next.daysUntil <= 30;
+    if (filter === 'soon') return isMilestoneSoon({ info });
     if (filter === 'overdue') return info.next && info.next.daysUntil < 0;
     if (filter === 'mature') return !info.next;
     return true;
   });
 
-  const soonCount = upcomingMilestones.filter(x => x.info.next && x.info.next.daysUntil >= 0 && x.info.next.daysUntil <= 30).length;
+  const soonCount = upcomingMilestones.filter(isMilestoneSoon).length;
   const overdueCount = upcomingMilestones.filter(x => x.info.next && x.info.next.daysUntil < 0).length;
   const matureCount = upcomingMilestones.filter(x => !x.info.next).length;
 
@@ -84,7 +85,7 @@ export default function MilestonesPage() {
         ) : (
           <div className="space-y-2">
             {filtered.map(({ fowl, info }) => {
-              const soon = info.next !== null && info.next!.daysUntil >= 0 && info.next!.daysUntil <= 30;
+              const soon = isMilestoneSoon({ info });
               const overdue = info.next !== null && info.next!.daysUntil < 0;
               const code =
                 formatBirdCodeForDisplay(birdCodeOf(fowl)) ||

@@ -58,6 +58,12 @@ describe('notification formatting', () => {
       'Next: Stag · 3d overdue',
     );
     expect(nextMilestoneLabel(null, t)).toBe('Fully mature');
+    expect(nextMilestoneLabel({ stage: 'Cock', daysUntil: 64 }, t, 'becomes')).toBe(
+      'Becomes Cock in 64 days',
+    );
+    expect(nextMilestoneLabel({ stage: 'Stag', daysUntil: 1 }, t, 'becomes')).toBe(
+      'Becomes Stag in 1 day',
+    );
   });
 
   it('renders translated individual messages with and without a code', () => {

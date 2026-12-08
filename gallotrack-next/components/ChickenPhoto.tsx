@@ -26,6 +26,8 @@ type Props = {
   showLightbox?: boolean;
   eager?: boolean;
   fit?: 'cover' | 'contain';
+  /** Fill the parent box instead of enforcing a square size. */
+  fill?: boolean;
   /** Override the <img> alt text without changing the lightbox title. */
   imgAlt?: string;
   /** Override the avatar button's accessible label. */
@@ -53,6 +55,7 @@ export default function ChickenPhoto({
   showLightbox = true,
   eager = false,
   fit = 'cover',
+  fill = false,
   imgAlt,
   photoAriaLabel,
   onViewProfile,
@@ -160,7 +163,9 @@ export default function ChickenPhoto({
     shapeClass,
     className,
   );
-  const frameStyle = { width: size, height: size };
+  const frameStyle = fill
+    ? { width: '100%', height: '100%' }
+    : { width: size, height: size };
   const PhotoWrapper = canInteract ? 'button' : 'span';
 
   const body = !hasPhoto ? (

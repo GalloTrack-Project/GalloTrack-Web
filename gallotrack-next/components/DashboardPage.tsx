@@ -31,7 +31,8 @@ import {
   Zap,
 } from 'lucide-react';
 import ChickenIcon from '@/components/ChickenIcon';
-import ChickenPhoto from '@/components/ChickenPhoto';
+import { BloodlineTile } from '@/components/dashboard/BloodlineTile';
+import { UpcomingMilestonesCard } from '@/components/dashboard/UpcomingMilestonesCard';
 import DateRangePicker from '@/components/DateRangePicker';
 import MatchLogsTable from '@/components/match/MatchLogsTable';
 import { PopulationTrendCard } from '@/components/dashboard/PopulationTrendCard';
@@ -39,16 +40,16 @@ import BreedingPairPerformanceAnalytics from '@/components/BreedingPairPerforman
 import { useFowl } from '@/lib/contexts/fowl-context';
 import { useUI } from '@/lib/contexts/ui-context';
 import { useAuthOptional } from '@/lib/contexts/auth-context';
-import { formatDate, useT } from '@/lib/i18n';
+import { useT } from '@/lib/i18n';
 import { formatBirdCodeForDisplay } from '@/lib/bird-code';
-import { canFight, formatColorDisplay, isFemale, isMale } from '@/lib/helpers';
+import { canFight, formatColorDisplay, getMilestoneInfo } from '@/lib/helpers';
 import { useChartTokens } from '@/lib/chart-tokens';
-import { selectUpcomingMilestoneCard } from '@/lib/milestone-card';
+import { milestoneCardSubtitle, selectUpcomingMilestoneCard } from '@/lib/milestone-card';
+import { buildStrainSummaries } from '@/lib/dashboard-bloodlines';
 import { getPrimaryHeroImage } from '@/lib/hero-config';
 import { classifyFlock, getBreedingClassification } from '@/lib/breeding-classification';
 import { downloadCsv, printReport } from '@/lib/report-export';
 import { PARENT_ROLE_CSV_HEADERS } from '@/lib/parent-role-labels';
-import type { FowlRecord } from '@/lib/types';
 import { strainColor } from '@/lib/theme/heritage';
 import {
   DASHBOARD_KPI_CARD,
@@ -69,19 +70,8 @@ ChartJS.register(
   Filler,
 );
 
-function initials(name: string): string {
-  const parts = (name || '?').trim().split(/\s+/).filter(Boolean);
-  if (parts.length === 0) return '?';
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
-}
-
 function strainName(label: string): string {
   return label.replace(/\s+Cross$/i, '').trim();
-}
-
-function plainPhoto(fowl?: FowlRecord | null) {
-  return Boolean(fowl?.image_url || fowl?.photo_path || fowl?.photo_thumb_path);
 }
 
 export default function DashboardPage() {
@@ -100,7 +90,6 @@ export default function DashboardPage() {
     activeFowls,
     registryCounts,
     monthLabels,
-    populationHistory,
     trendWinRate,
     matchesByMonth,
     upcomingMilestones,
@@ -174,41 +163,16 @@ export default function DashboardPage() {
     'Farmer';
 
   const milestoneCard = selectUpcomingMilestoneCard(upcomingMilestones);
-  const visibleMilestones = milestoneCard.visible.slice(0, 4);
 
-  const topStrains = React.useMemo(() => {
-    const strainMap = new Map<string, { count: number; males: number; females: number }>();
-    activeFowls.forEach((bird) => {
-      (bird.breed || 'Unspecified')
-        .split(',')
-        .map((name) => name.trim())
-        .filter(Boolean)
-        .forEach((name) => {
-          const current = strainMap.get(name) || { count: 0, males: 0, females: 0 };
-          current.count += 1;
-          if (isMale(bird.gender)) current.males += 1;
-          else if (isFemale(bird.gender)) current.females += 1;
-          strainMap.set(name, current);
-        });
-    });
-    return Array.from(strainMap.entries())
-      .sort((a, b) => b[1].count - a[1].count || a[0].localeCompare(b[0]))
-      .slice(0, 6);
-  }, [activeFowls]);
+  const missingBirthdates = React.useMemo(
+    () => activeFowls.filter((bird) => !getMilestoneInfo(bird.birthdate, bird.gender)).length,
+    [activeFowls],
+  );
 
-  const strainPhoto = React.useMemo(() => {
-    const map = new Map<string, FowlRecord>();
-    topStrains.forEach(([strain]) => {
-      const match = activeFowls.find((bird) =>
-        (bird.breed || '')
-          .split(',')
-          .map((name) => name.trim().toLowerCase())
-          .includes(strain.toLowerCase()),
-      );
-      if (match) map.set(strain, match);
-    });
-    return map;
-  }, [activeFowls, topStrains]);
+  const strainSummaries = React.useMemo(
+    () => buildStrainSummaries(activeFowls, 6),
+    [activeFowls],
+  );
 
   const recentCockMatches = React.useMemo(() => {
     const fowlById = new Map(fowls.map((bird) => [bird.id, bird]));
@@ -547,15 +511,15 @@ export default function DashboardPage() {
         </div>
       </div>
 
-      <div className="grid min-w-0 grid-cols-1 gap-4 lg:grid-cols-12">
-        <section className="border-border bg-card flex min-w-0 flex-col rounded-2xl border p-4 shadow-sm sm:p-5 lg:col-span-5">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-4 lg:grid-cols-12">
+        <section className="border-border bg-card flex min-w-0 flex-col rounded-2xl border p-4 shadow-sm sm:p-5 lg:col-span-4">
           <SectionHeader
             icon={<CalendarClock className="h-4 w-4" />}
             title={t('dashboard.upcomingMilestones')}
             subtitle={
-              milestoneCard.totalSoon > 0
-                ? t('dashboard.inNext30Days', { count: milestoneCard.totalSoon })
-                : t('heritage.noMilestones')
+              milestoneCard.visible.length === 0 && missingBirthdates > 0
+                ? t('heritage.addBirthDatesToSeeMilestones')
+                : milestoneCardSubtitle(milestoneCard, t)
             }
             action={
               <Link
@@ -566,61 +530,11 @@ export default function DashboardPage() {
               </Link>
             }
           />
-          <div className="mt-3 flex-1 space-y-2">
-            {visibleMilestones.length === 0 ? (
-              <p className="text-muted-foreground py-8 text-center text-sm font-semibold">
-                {t('heritage.noMilestones')}
-              </p>
-            ) : (
-              visibleMilestones.map(({ fowl: bird, info }) => {
-                const code =
-                  birdCodes.get(String(bird.id)) || bird.bird_code || bird.chicken_code || '';
-                const next = info.next;
-                return (
-                  <div
-                    key={bird.id}
-                    className="border-border bg-muted/35 flex min-w-0 items-center gap-3 rounded-xl border p-2.5"
-                  >
-                    <ChickenPhoto
-                      name={bird.name}
-                      code={code}
-                      imageUrl={bird.image_url}
-                      photoPath={bird.photo_path}
-                      photoThumbPath={bird.photo_thumb_path}
-                      size={40}
-                      shape="square"
-                      interactive={false}
-                      showLightbox={false}
-                      fallback={
-                        <span className="text-muted-foreground font-mono text-xs font-black">
-                          {initials(bird.name)}
-                        </span>
-                      }
-                    />
-                    <div className="min-w-0 flex-1">
-                      <p className="text-card-foreground text-sm font-black break-words">
-                        {bird.name}
-                      </p>
-                      <p className="text-muted-foreground text-xs font-semibold break-words">
-                        {next
-                          ? t('heritage.becomesStage', { stage: next.stage })
-                          : t('notifications.fullyMature')}
-                      </p>
-                    </div>
-                    {next && (
-                      <span className="border-accent/20 bg-accent-soft text-accent shrink-0 rounded-full border px-2 py-1 text-xs font-black">
-                        {formatDate(next.date, t.language, {
-                          month: 'short',
-                          day: 'numeric',
-                          year: 'numeric',
-                        })}
-                      </span>
-                    )}
-                  </div>
-                );
-              })
-            )}
-          </div>
+          <UpcomingMilestonesCard
+            selection={milestoneCard}
+            missingBirthdates={missingBirthdates}
+            birdCodes={birdCodes}
+          />
         </section>
 
         <section className="border-border bg-card flex min-w-0 flex-col rounded-2xl border p-4 shadow-sm sm:p-5 lg:col-span-4">
@@ -637,63 +551,21 @@ export default function DashboardPage() {
               </Link>
             }
           />
-          <div className="mt-3 grid min-w-0 grid-cols-2 gap-2.5">
-            {topStrains.length === 0 ? (
-              <p className="text-muted-foreground col-span-2 py-8 text-center text-sm font-semibold">
+          <div className="mt-3 grid min-w-0 grid-cols-1 gap-2.5 sm:grid-cols-2">
+            {strainSummaries.length === 0 ? (
+              <p className="text-muted-foreground col-span-full py-6 text-center text-sm font-semibold">
                 {t('heritage.noBloodlines')}
               </p>
             ) : (
-              topStrains.slice(0, 4).map(([strain, data]) => {
-                const photo = strainPhoto.get(strain);
-                return (
-                  <div
-                    key={strain}
-                    className="border-border bg-muted/25 min-w-0 overflow-hidden rounded-xl border"
-                  >
-                    <div className="bg-muted relative h-20 w-full">
-                      {photo && plainPhoto(photo) ? (
-                        <ChickenPhoto
-                          name={photo.name}
-                          code={
-                            birdCodes.get(String(photo.id)) ||
-                            photo.bird_code ||
-                            photo.chicken_code ||
-                            ''
-                          }
-                          imageUrl={photo.image_url}
-                          photoPath={photo.photo_path}
-                          photoThumbPath={photo.photo_thumb_path}
-                          size={80}
-                          shape="square"
-                          interactive={false}
-                          showLightbox={false}
-                          className="h-20 w-full rounded-none"
-                          imgClassName="object-cover"
-                          fallback={
-                            <span className="text-muted-foreground font-mono text-lg font-black">
-                              {initials(strain)}
-                            </span>
-                          }
-                        />
-                      ) : (
-                        <span className="text-muted-foreground flex h-full items-center justify-center font-mono text-lg font-black">
-                          {initials(strain)}
-                        </span>
-                      )}
-                    </div>
-                    <div
-                      className="min-w-0 border-t-4 p-2.5"
-                      style={{ borderTopColor: strainColor(strain) }}
-                    >
-                      <p className="text-card-foreground text-sm font-black break-words">
-                        {strain}
-                      </p>
-                      <p className="text-muted-foreground text-xs font-semibold">
-                        {t('heritage.strainChickenCount', { count: data.count })}
-                      </p>
-                    </div>
-                  </div>
-                );
+              strainSummaries.slice(0, 4).map((summary) => {
+                const representative = summary.representative;
+                const code = representative
+                  ? birdCodes.get(String(representative.id)) ||
+                    representative.bird_code ||
+                    representative.chicken_code ||
+                    ''
+                  : '';
+                return <BloodlineTile key={summary.strain} summary={summary} code={code} />;
               })
             )}
           </div>
@@ -701,7 +573,8 @@ export default function DashboardPage() {
 
         <PopulationTrendCard
           activeCount={registryCounts.total}
-          populationHistory={populationHistory}
+          fowls={fowls}
+          matchHistory={matchHistory}
           chart={chart}
           loading={loading}
           error={loadError}
@@ -709,7 +582,7 @@ export default function DashboardPage() {
         />
       </div>
 
-      <div className="grid min-w-0 grid-cols-1 gap-4 xl:grid-cols-12">
+      <div className="grid min-w-0 grid-cols-1 items-start gap-4 xl:grid-cols-12">
         <section className="border-border bg-card flex min-w-0 flex-col rounded-2xl border p-4 shadow-sm sm:p-5 xl:col-span-4">
           <SectionHeader
             icon={<PieChart className="h-4 w-4" aria-hidden="true" />}

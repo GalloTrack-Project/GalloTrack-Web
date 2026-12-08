@@ -83,8 +83,17 @@ export function notificationBucketLabel(bucket: NotificationBucket, t: Translato
 export function nextMilestoneLabel(
   next: { stage: string; daysUntil: number } | null,
   t: Translator,
+  style: 'compact' | 'becomes' = 'compact',
 ): string {
   if (!next) return t('notifications.fullyMature');
+  if (style === 'becomes' && next.daysUntil >= 0) {
+    if (next.daysUntil === 0) {
+      return t('heritage.becomesStageToday', { stage: next.stage });
+    }
+    return next.daysUntil === 1
+      ? t('heritage.becomesStageInDaysOne', { stage: next.stage })
+      : t('heritage.becomesStageInDays', { stage: next.stage, days: next.daysUntil });
+  }
   if (next.daysUntil >= 0) {
     return t('notifications.nextStage', { stage: next.stage, days: next.daysUntil });
   }

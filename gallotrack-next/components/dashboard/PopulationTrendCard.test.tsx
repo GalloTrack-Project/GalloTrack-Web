@@ -3,18 +3,30 @@ import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { PopulationTrendCard } from './PopulationTrendCard';
 import type { ChartTokens } from '@/lib/chart-tokens';
-import type { PopulationHistory } from '@/lib/hooks/use-fowl-analytics';
+import type { FowlRecord, MatchRecord } from '@/lib/types';
 
 vi.mock('react-chartjs-2', () => ({
   Line: ({
     data,
   }: {
-    data: { labels: string[]; datasets: Array<{ label: string }> };
+    data: {
+      labels: string[];
+      datasets: Array<{
+        label: string;
+        data: Array<number | null>;
+        pointBackgroundColor?: string | string[];
+      }>;
+    };
   }) => (
     <div
       data-testid="population-trend-line"
-      data-dataset={data.datasets[0]?.label}
       data-labels={data.labels.join('|')}
+      data-datasets={String(data.datasets.length)}
+      data-population={data.datasets[0]?.data.join(',')}
+      data-winrate={data.datasets[1]?.data.join(',') ?? ''}
+      data-point-bg={Array.isArray(data.datasets[1]?.pointBackgroundColor)
+        ? data.datasets[1]?.pointBackgroundColor.join(',')
+        : ''}
     />
   ),
 }));
@@ -31,24 +43,51 @@ const chart: ChartTokens = {
   series: ['#166534'],
 };
 
-const labels = ['Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov'];
+const NOW = new Date('2026-12-08T12:00:00Z');
 
-function history(overrides: Partial<PopulationHistory> = {}): PopulationHistory {
+function fowl(partial: Partial<FowlRecord> & { id: number; name: string }): FowlRecord {
   return {
-    labels,
-    active: [0, 0, 0, 0, 0, 15],
-    matches: [0, 0, 0, 1, 0, 0],
-    winRate: [null, null, null, 100, null, null],
-    ...overrides,
-  };
+    breed: 'Hatch',
+    gender: 'Rooster',
+    status: 'Active',
+    sire: '',
+    dam: '',
+    birthdate: '2025-01-01',
+    ...partial,
+  } as FowlRecord;
+}
+
+function match(partial: Partial<MatchRecord> & { id: number; fowl_id: number; date: string }): MatchRecord {
+  return {
+    entry_name: 'Bird',
+    breed: 'Hatch',
+    opponent: 'Opponent',
+    location: 'Arena',
+    type: 'Derby',
+    outcome: 'Win',
+    status: 'Verified',
+    ...partial,
+  } as MatchRecord;
+}
+
+function flock(): FowlRecord[] {
+  return Array.from({ length: 15 }, (_, index) =>
+    fowl({
+      id: index + 1,
+      name: `Bird ${index + 1}`,
+      birthdate: `202${index % 5}-0${(index % 9) + 1}-15`,
+    }),
+  );
 }
 
 function renderCard(overrides: Partial<React.ComponentProps<typeof PopulationTrendCard>> = {}) {
   return render(
     <PopulationTrendCard
       activeCount={15}
-      populationHistory={history()}
+      fowls={flock()}
+      matchHistory={[]}
       chart={chart}
+      now={NOW}
       onRetry={vi.fn()}
       {...overrides}
     />,
@@ -56,91 +95,134 @@ function renderCard(overrides: Partial<React.ComponentProps<typeof PopulationTre
 }
 
 describe('PopulationTrendCard', () => {
-  it.each([
-    [0, 0],
-    [1, 1],
-    [3, 3],
-  ])('keeps the empty state for %i of the required 4 months', (months, expected) => {
-    const active = labels.map((_, index) => (index < months ? index + 1 : 0));
-    renderCard({ populationHistory: history({ active, matches: [0, 0, 0, 0, 0, 0] }) });
+  it('draws the 15-chicken monthly series from hatch dates', () => {
+    renderCard();
 
-    expect(screen.getByTestId('population-current-value')).toHaveTextContent('15');
-    expect(screen.getByText('Active chickens')).toBeInTheDocument();
-    expect(screen.getByText('Currently registered and active')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'Trend appears after 4 months of history. Based on when chickens were registered.',
-      ),
-    ).toBeInTheDocument();
-    expect(screen.getByText(`${expected} of 4 months`)).toBeInTheDocument();
+    expect(screen.getByTestId('population-active-now')).toHaveTextContent('Active now: 15');
+    expect(screen.getAllByText('Chickens hatched (cumulative)').length).toBeGreaterThan(0);
+    expect(screen.getByText('Based on hatch date')).toBeInTheDocument();
+    const line = screen.getByTestId('population-trend-line');
+    expect(line.getAttribute('data-labels')?.split('|')).toHaveLength(12);
+    expect(line.getAttribute('data-datasets')).toBe('1');
+    expect(line.getAttribute('data-population')?.split(',').at(-1)).toBe('15');
+  });
 
-    const progress = screen.getByTestId('population-trend-progress');
-    expect(progress).toHaveAttribute('role', 'progressbar');
-    expect(progress).toHaveAttribute('aria-valuemin', '0');
-    expect(progress).toHaveAttribute('aria-valuemax', '4');
-    expect(progress).toHaveAttribute('aria-valuenow', String(expected));
-    expect(progress).toHaveAttribute('aria-valuetext', `${expected} of 4 months recorded`);
+  it('switches the population label only when recorded end dates exist', () => {
+    renderCard({
+      fowls: [
+        fowl({ id: 1, name: 'Hatched', birthdate: '2025-01-01' }),
+        fowl({ id: 2, name: 'Gone', birthdate: '2025-01-01', death_date: '2026-06-01' }),
+      ],
+      activeCount: 1,
+    });
+
+    expect(screen.getAllByText('Chickens on the farm').length).toBeGreaterThan(0);
+    expect(screen.getByText('Based on hatch date')).toBeInTheDocument();
+    expect(screen.getByTestId('population-trend-line').getAttribute('data-population')?.split(',').at(-1)).toBe('1');
+  });
+
+  it('reports fallback to created date without changing the basis', () => {
+    renderCard({
+      fowls: [
+        fowl({ id: 1, name: 'Birth', birthdate: '2025-01-01' }),
+        fowl({ id: 2, name: 'Created', birthdate: '', created_at: '2026-10-01T10:00:00Z' }),
+      ],
+      activeCount: 2,
+    });
+
+    expect(screen.getByText(/1 use created date/)).toBeInTheDocument();
+    expect(screen.getByTestId('population-trend-line').getAttribute('data-population')?.split(',').at(-1)).toBe('2');
+  });
+
+  it('draws two points and shows the short-history note', () => {
+    renderCard({
+      fowls: [
+        fowl({
+          id: 1,
+          name: 'Recent',
+          birthdate: '',
+          created_at: new Date(NOW.getTime() - 8 * 24 * 60 * 60 * 1000).toISOString(),
+        }),
+      ],
+      activeCount: 1,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'All time' }));
+
+    expect(screen.getByTestId('population-short-history')).toHaveTextContent('Short history: 2 points');
+    expect(screen.getByTestId('population-trend-line').getAttribute('data-labels')?.split('|')).toHaveLength(2);
+  });
+
+  it('shows the helpful empty state when fewer than two points can be drawn', () => {
+    renderCard({
+      fowls: [fowl({ id: 1, name: 'Today', birthdate: '', created_at: NOW.toISOString() })],
+      activeCount: 1,
+    });
+    fireEvent.click(screen.getByRole('button', { name: 'All time' }));
+
+    expect(screen.getByTestId('population-trend-empty')).toHaveTextContent(
+      'Add birth dates to your chickens to see how the flock grows.',
+    );
+    expect(screen.getByRole('link', { name: 'Open Chicken Registry' })).toHaveAttribute(
+      'href',
+      '/profiling?tab=cocks',
+    );
     expect(screen.queryByTestId('population-trend-line')).not.toBeInTheDocument();
   });
 
-  it('renders the chart at exactly four months and shows the delta from the same series', () => {
-    renderCard({
-      activeCount: 6,
-      populationHistory: history({
-        active: [0, 0, 1, 2, 4, 6],
-        matches: [0, 0, 0, 0, 0, 0],
-        winRate: [null, null, null, null, null, null],
-      }),
-    });
+  it('switches the bucket and window controls', () => {
+    renderCard();
+    const line = screen.getByTestId('population-trend-line');
+    expect(line.getAttribute('data-labels')?.split('|')).toHaveLength(12);
 
-    expect(screen.getByTestId('population-current-value')).toHaveTextContent('6');
-    expect(screen.getByText('Data Coverage')).toBeInTheDocument();
-    expect(screen.getByText('4 of 4 months')).toBeInTheDocument();
-    expect(screen.getByTestId('population-trend-line')).toHaveAttribute(
-      'data-dataset',
-      'Active chickens',
-    );
-    expect(
-      screen.getByText('Active chickens by month, based on registration date.'),
-    ).toBeInTheDocument();
-    expect(screen.queryByTestId('population-trend-empty')).not.toBeInTheDocument();
-    expect(screen.getByTestId('population-delta')).toHaveTextContent('+2 vs last month');
+    fireEvent.click(screen.getByRole('button', { name: 'Weekly' }));
+    expect(screen.getByRole('button', { name: 'Weekly' })).toHaveAttribute('aria-pressed', 'true');
+    expect(screen.getByTestId('population-trend-line').getAttribute('data-labels')?.split('|').length).toBeGreaterThan(12);
+
+    fireEvent.click(screen.getByRole('button', { name: '6 months' }));
+    expect(screen.getByTestId('population-trend-line').getAttribute('data-labels')?.split('|')).toHaveLength(26);
+
+    fireEvent.click(screen.getByRole('button', { name: 'All time' }));
+    expect(screen.getByTestId('population-trend-line').getAttribute('data-labels')?.split('|').length).toBeGreaterThan(26);
+  }, 15000);
+
+  it('uses cocks only, excludes draws, leaves gaps and hollows small buckets', () => {
+    const fowls = [
+      fowl({ id: 1, name: 'Cock One' }),
+      fowl({ id: 2, name: 'Cock Two' }),
+      fowl({ id: 3, name: 'Hen One', gender: 'Hen' }),
+    ];
+    const matches = [
+      ...Array.from({ length: 5 }, (_, index) =>
+        match({ id: index + 1, fowl_id: 1, date: '2026-11-10', outcome: index === 4 ? 'Loss' : 'Win' }),
+      ),
+      match({ id: 20, fowl_id: 2, date: '2026-10-10', outcome: 'Win' }),
+      match({ id: 21, fowl_id: 2, date: '2026-10-11', outcome: 'Loss' }),
+      match({ id: 22, fowl_id: 1, date: '2026-09-10', outcome: 'Draw' }),
+      match({ id: 23, fowl_id: 3, date: '2026-08-10', outcome: 'Win' }),
+    ];
+    renderCard({ fowls, matchHistory: matches, activeCount: 3 });
+
+    const line = screen.getByTestId('population-trend-line');
+    const winRate = line.getAttribute('data-winrate')?.split(',') ?? [];
+    expect(winRate.at(-2)).toBe('80');
+    expect(winRate.at(-3)).toBe('50');
+    expect(winRate.at(-4)).toBe('');
+    expect(line.getAttribute('data-point-bg')?.split(',').at(-2)).toBe('#b45309');
+    expect(line.getAttribute('data-point-bg')?.split(',').at(-3)).toBe('transparent');
   });
 
-  it('renders more than four months and switches the visible range', () => {
-    const twelveLabels = Array.from({ length: 12 }, (_, i) => `M${i + 1}`);
+  it('hides the win-rate line when there are no decided fights', () => {
     renderCard({
-      activeCount: 12,
-      populationHistory: history({
-        labels: twelveLabels,
-        active: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12],
-        matches: new Array(12).fill(0),
-        winRate: new Array(12).fill(null),
-      }),
+      fowls: [fowl({ id: 1, name: 'Cock' }), fowl({ id: 2, name: 'Hen', gender: 'Hen' })],
+      matchHistory: [
+        match({ id: 1, fowl_id: 1, date: '2026-11-10', outcome: 'Draw' }),
+        match({ id: 2, fowl_id: 2, date: '2026-11-10', outcome: 'Win' }),
+      ],
+      activeCount: 2,
     });
 
-    expect(screen.getByTestId('population-trend-line')).toHaveAttribute(
-      'data-labels',
-      'M9|M10|M11|M12',
-    );
-    fireEvent.click(screen.getByRole('button', { name: 'Last 12' }));
-    expect(screen.getByTestId('population-trend-line')).toHaveAttribute(
-      'data-labels',
-      twelveLabels.join('|'),
-    );
-  });
-
-  it('hides the delta when the previous month has no active data', () => {
-    renderCard({
-      populationHistory: history({
-        active: [0, 0, 0, 0, 0, 15],
-        matches: [1, 1, 1, 1, 1, 1],
-        winRate: [100, 100, 100, 100, 100, 100],
-      }),
-    });
-
-    expect(screen.getByTestId('population-trend-line')).toBeInTheDocument();
-    expect(screen.queryByTestId('population-delta')).not.toBeInTheDocument();
+    expect(screen.getByTestId('population-trend-line')).toHaveAttribute('data-datasets', '1');
+    expect(screen.getByText('No decided fights yet')).toBeInTheDocument();
   });
 
   it('shows a loading skeleton', () => {
