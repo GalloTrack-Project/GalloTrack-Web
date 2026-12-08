@@ -205,7 +205,7 @@ export default function LinkChickenModal({
             ['Outcome', match.outcome || 'Not recorded'],
           ].map(([label, value]) => (
             <div key={label} className="min-w-0">
-              <dt className="text-muted-foreground text-[9px] font-black tracking-widest uppercase">
+              <dt className="text-muted-foreground text-xs font-black tracking-widest uppercase">
                 {label}
               </dt>
               <dd className="text-card-foreground truncate font-bold">{value}</dd>
@@ -301,17 +301,17 @@ export default function LinkChickenModal({
                         isSelected ? 'bg-emerald-500/10' : 'hover:bg-muted/60',
                       )}
                     >
-                      <span className="border-border bg-card text-foreground shrink-0 rounded border px-1.5 py-0.5 font-mono text-[10px] font-black">
+                      <span className="border-border bg-card text-foreground shrink-0 rounded border px-1.5 py-0.5 font-mono text-xs font-black">
                         {code || '?'}
                       </span>
                       <span className="min-w-0 flex-1">
                         <span className="text-card-foreground block truncate text-sm font-bold">{fowl.name}</span>
-                        <span className="text-muted-foreground block truncate text-[11px] font-semibold">
+                        <span className="text-muted-foreground block truncate text-xs font-semibold">
                           {sexLabel(fowl)} ? {fowl.status || 'Unknown status'} ? {fowl.breed || 'No strain'}
                           {fowl.wing_band ? ` ? Band ${fowl.wing_band}` : ''}
                         </span>
                       </span>
-                      <span className="text-muted-foreground shrink-0 text-[10px] font-black whitespace-nowrap">
+                      <span className="text-muted-foreground shrink-0 text-xs font-black whitespace-nowrap">
                         {stats.winRate === null ? '—%' : `${stats.winRate}%`} {'·'} {stats.wins}W-{stats.losses}L
                       </span>
                       <span

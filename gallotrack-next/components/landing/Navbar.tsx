@@ -212,7 +212,7 @@ export default function LandingNavbar({
             <span className="text-foreground text-lg font-black tracking-tight break-words sm:text-xl">
               GALLO<span className="text-brand-red">TRACK</span>
             </span>
-            <span className="text-muted-foreground mt-1 block font-mono text-[10px] font-bold tracking-[0.22em] uppercase">
+            <span className="text-muted-foreground mt-1 block font-mono text-xs font-bold tracking-[0.22em] uppercase">
               {t('landing.version')}
             </span>
           </span>

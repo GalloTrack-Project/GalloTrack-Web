@@ -151,6 +151,50 @@ const ALLOWLIST = {
       reason:
         'Fixed 220x64 pedigree node cards: Not registered / code tag / status chips overflow the node at 12px',
     },
+    'components/ChickenPhoto.tsx': {
+      max: 3,
+      reason: 'Fixed-size photo frame labels; 12px overflows the thumbnail frame',
+    },
+    'components/nav/NotificationBell.tsx': {
+      max: 1,
+      reason: '16px notification count badge; 12px overflows the circle',
+    },
+    'components/modals/EditFowlModal.tsx': {
+      max: 2,
+      reason: 'Compact mobile action buttons at max-sm; 12px overflows narrow controls',
+    },
+    'components/LineageDirectory.tsx': {
+      max: 23,
+      reason: 'Fixed-size directory cards and chips; 12px overflows the compact card grid',
+    },
+    'components/lineage/LineageFlow.tsx': {
+      max: 21,
+      reason: 'Fixed-size lineage flow nodes and connectors; 12px overflows the node boxes',
+    },
+    'components/lineage/LineageTableView.tsx': {
+      max: 14,
+      reason: 'Fixed-size lineage table nodes; 12px overflows the compact table cells',
+    },
+    'components/lineage/LineageBirdCard.tsx': {
+      max: 9,
+      reason: 'Fixed-size pedigree bird cards; 12px overflows the card at 100% zoom',
+    },
+    'components/lineage/LineageInsights.tsx': {
+      max: 8,
+      reason: 'Compact insight stat labels in the fixed lineage sidebar',
+    },
+    'components/lineage/LineageRecordPill.tsx': {
+      max: 5,
+      reason: 'Compact match-record pill; 12px overflows the pill',
+    },
+    'components/lineage/LineageStatusBadge.tsx': {
+      max: 2,
+      reason: 'Compact status badge; 12px overflows the badge',
+    },
+    'components/lineage/LineagePairBadge.tsx': {
+      max: 1,
+      reason: 'Compact pair badge; 12px overflows the badge',
+    },
   },
   'raw-hex': {
     'app/layout.tsx': {
@@ -165,6 +209,15 @@ const ALLOWLIST = {
     'components/match/MatchActionsRegression.test.tsx': {
       max: 1,
       reason: 'False positive: "#999" is a fowl identifier inside a test string, not a colour',
+    },
+    'components/about/AboutRooster.tsx': {
+      max: 38,
+      reason:
+        'Decorative rooster SVG illustration; layered gradients and illustration colours require literal values',
+    },
+    'components/dashboard/PopulationTrendCard.test.tsx': {
+      max: 10,
+      reason: 'Test fixture chart colours, not UI styles',
     },
   },
 };

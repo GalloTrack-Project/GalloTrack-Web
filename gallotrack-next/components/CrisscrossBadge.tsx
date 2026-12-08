@@ -35,7 +35,7 @@ export default function CrisscrossBadge({
       title={tooltip}
       className={cn(
         'inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-black tracking-tight uppercase',
-        compact ? 'text-[10px]' : 'text-xs',
+        'text-xs',
         'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
         className,
       )}

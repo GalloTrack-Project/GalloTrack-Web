@@ -71,7 +71,7 @@ export default function HistoricalGroupModal({
         </div>
 
         <div className="flex flex-wrap items-center gap-3">
-          <span className="text-muted-foreground text-[10px] font-black tracking-widest uppercase">
+          <span className="text-muted-foreground text-xs font-black tracking-widest uppercase">
             Historical record
           </span>
           {isHen ? (
@@ -124,7 +124,7 @@ export default function HistoricalGroupModal({
         </div>
 
         <div className="border-border bg-muted/20 rounded-md border p-3">
-          <p className="text-muted-foreground text-[10px] font-black tracking-widest uppercase">
+          <p className="text-muted-foreground text-xs font-black tracking-widest uppercase">
             Bloodline &amp; parentage
           </p>
           <p className="text-card-foreground mt-1 text-sm font-semibold">

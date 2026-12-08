@@ -107,7 +107,7 @@ export default function HowItWorksSection() {
               aria-hidden="true"
               className="to-brand-red/70 h-px w-10 bg-gradient-to-r from-transparent to-brand-red/70 sm:w-16"
             />
-            <p className="border-primary/20 bg-accent-soft/70 text-brand-red inline-flex items-center rounded-full border px-3.5 py-1.5 text-[10px] font-black tracking-[0.24em] uppercase break-words sm:px-4 sm:text-xs sm:tracking-[0.3em]">
+            <p className="border-primary/20 bg-accent-soft/70 text-brand-red inline-flex items-center rounded-full border px-3.5 py-1.5 text-xs font-black tracking-[0.24em] uppercase break-words sm:px-4 sm:text-xs sm:tracking-[0.3em]">
               {t('landing.workflowBadge')}
             </p>
             <span

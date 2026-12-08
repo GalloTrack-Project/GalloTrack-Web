@@ -34,7 +34,7 @@ function winRecordLabel(row: BloodlineDirectoryRow, t: Translator): string {
 function Stat({ label, value }: { label: string; value: React.ReactNode }) {
   return (
     <div className="border-border bg-muted/25 min-w-0 rounded-lg border px-2.5 py-2">
-      <dt className="text-muted-foreground text-[10px] font-black tracking-wide uppercase break-words">
+      <dt className="text-muted-foreground text-xs font-black tracking-wide uppercase break-words">
         {label}
       </dt>
       <dd className="text-card-foreground mt-0.5 text-sm font-black break-words">{value}</dd>
@@ -169,7 +169,7 @@ export function BloodlinesPage() {
         <section aria-labelledby="bloodlines-list-title" className="min-w-0 space-y-3">
           <h2
             id="bloodlines-list-title"
-            className="text-muted-foreground px-1 text-[11px] font-black tracking-widest uppercase"
+            className="text-muted-foreground px-1 text-xs font-black tracking-widest uppercase"
           >
             {t('bloodlines.listTitle')}
           </h2>

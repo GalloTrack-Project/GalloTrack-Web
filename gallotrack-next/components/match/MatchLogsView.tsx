@@ -662,7 +662,7 @@ export default function MatchLogsView() {
             className="border-border bg-muted/20 flex flex-col gap-2 border-b px-4 py-3 sm:flex-row sm:items-center sm:justify-between"
           >
             <div className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-              <span className="text-muted-foreground text-[10px] font-black tracking-widest uppercase">
+              <span className="text-muted-foreground text-xs font-black tracking-widest uppercase">
                 Current filter totals
               </span>
               <span className="text-muted-foreground text-xs font-semibold">
@@ -676,7 +676,7 @@ export default function MatchLogsView() {
               <span className="text-border" aria-hidden="true">
                 |
               </span>
-              <span className="text-muted-foreground text-[10px] font-black tracking-widest uppercase">
+              <span className="text-muted-foreground text-xs font-black tracking-widest uppercase">
                 W-L-D
               </span>
               <span className="text-foreground">
@@ -685,7 +685,7 @@ export default function MatchLogsView() {
               <span className="text-border" aria-hidden="true">
                 |
               </span>
-              <span className="text-muted-foreground text-[10px] font-black tracking-widest uppercase">
+              <span className="text-muted-foreground text-xs font-black tracking-widest uppercase">
                 Overall win rate
               </span>
               <span

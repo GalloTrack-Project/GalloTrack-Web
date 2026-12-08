@@ -170,11 +170,11 @@ function SidebarBody({
           </div>
         )}
 
-        <p className="border-sidebar-foreground/20 text-sidebar-foreground/90 rounded-xl border px-3 py-2 text-center text-[10px] font-black tracking-wider uppercase">
+        <p className="border-sidebar-foreground/20 text-sidebar-foreground/90 rounded-xl border px-3 py-2 text-center text-xs font-black tracking-wider uppercase">
           {t('heritage.capstoneBadge')}
         </p>
 
-        <div className="text-sidebar-muted flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-[10px] font-bold tracking-widest uppercase">
+        <div className="text-sidebar-muted flex flex-wrap items-center justify-center gap-x-2 gap-y-1 text-xs font-bold tracking-widest uppercase">
           <span>{t('nav.version')}</span>
           <span
             className="inline-flex items-center gap-1.5"
@@ -355,7 +355,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
               </button>
               <span aria-hidden="true" className="bg-brand-orange h-10 w-1 shrink-0 rounded-full" />
               <div className="min-w-0">
-                <div className="border-primary/15 bg-accent-soft text-brand-red mb-1 inline-flex max-w-full min-w-0 items-center gap-1.5 overflow-hidden rounded-full border px-2.5 py-0.5 text-[10px] font-black tracking-widest uppercase">
+                <div className="border-primary/15 bg-accent-soft text-brand-red mb-1 inline-flex max-w-full min-w-0 items-center gap-1.5 overflow-hidden rounded-full border px-2.5 py-0.5 text-xs font-black tracking-widest uppercase">
                   <span className="shrink-0">
                     {isAdmin ? t('header.adminPortal') : t('header.portal')}
                   </span>

@@ -115,7 +115,7 @@ export default function NotificationItem({
             <span className="text-card-foreground flex min-w-0 items-center gap-1.5 text-sm font-black">
               <span className="truncate">{notification.fowlName}</span>
               {code && (
-                <span className="text-muted-foreground shrink-0 font-mono text-[11px] font-bold">
+                <span className="text-muted-foreground shrink-0 font-mono text-xs font-bold">
                   {code}
                 </span>
               )}
@@ -129,7 +129,7 @@ export default function NotificationItem({
             >
               {message}
             </span>
-            <span className="text-muted-foreground mt-1 block text-[11px] font-semibold">
+            <span className="text-muted-foreground mt-1 block text-xs font-semibold">
               {dateLabel}
             </span>
           </span>
@@ -223,7 +223,7 @@ export default function NotificationItem({
                     >
                       <span
                         aria-hidden="true"
-                        className="bg-muted text-muted-foreground mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[10px] font-black"
+                        className="bg-muted text-muted-foreground mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black"
                       >
                         {member.fowlInitials}
                       </span>
