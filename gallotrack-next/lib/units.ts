@@ -4,10 +4,10 @@ import { useState, useEffect } from 'react';
 export type WeightUnit = 'kg' | 'lbs';
 export type HeightUnit = 'cm' | 'inches';
 
-export const lbsToKg = (v: number): number => Math.round((v / 2.20462) * 10) / 10;
-export const kgToLbs = (v: number): number => Math.round(v * 2.20462 * 10) / 10;
-export const inchesToCm = (v: number): number => Math.round(v * 2.54 * 10) / 10;
-export const cmToInches = (v: number): number => Math.round((v / 2.54) * 10) / 10;
+export const lbsToKg = (v: number): number => Math.round((v / 2.20462) * 1000) / 1000;
+export const kgToLbs = (v: number): number => Math.round(v * 2.20462 * 1000) / 1000;
+export const inchesToCm = (v: number): number => Math.round(v * 2.54 * 1000) / 1000;
+export const cmToInches = (v: number): number => Math.round((v / 2.54) * 1000) / 1000;
 
 export function readLocalUnitPrefs(): { weightUnit: WeightUnit; heightUnit: HeightUnit } {
   try {
@@ -40,13 +40,13 @@ async function getSystemUnits(): Promise<{ weight_unit?: string; height_unit?: s
 export function weightToStorage(val: string, unit: WeightUnit): string {
   const n = Number(val.toString().replace(/[^0-9.]/g, ''));
   if (!n) return '';
-  return String(unit === 'lbs' ? lbsToKg(n) : Math.round(n * 10) / 10);
+  return String(unit === 'lbs' ? lbsToKg(n) : n);
 }
 
 export function heightToStorage(val: string, unit: HeightUnit): string {
   const n = Number(val.toString().replace(/[^0-9.]/g, ''));
   if (!n) return '';
-  return String(unit === 'inches' ? inchesToCm(n) : Math.round(n * 10) / 10);
+  return String(unit === 'inches' ? inchesToCm(n) : n);
 }
 
 /** Convert stored value (kg/cm) to display string in preferred unit. */
