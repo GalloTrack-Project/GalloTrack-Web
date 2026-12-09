@@ -1215,6 +1215,9 @@ export const tl: AppTranslations = {
     sortName: 'Pangalan',
     sortNewest: 'Pinakabago',
     startingBird: 'Simulang manok',
+    scopeLabel: 'Saklaw ng tree',
+    scopeFocus: 'Isang manok',
+    scopeAllFounders: 'Lahat ng founder',
     sexHighlight: 'I-highlight ang kasarian',
     sexAll: 'Lahat',
     sexCocks: 'Cocks',
@@ -1258,6 +1261,7 @@ export const tl: AppTranslations = {
     pairLabel: '{sire} × {dam} · {count}',
     pairAria: 'Breeding pair {sire} at {dam}, {count} offspring',
     generationParents: 'Henerasyon 1 - Mga Magulang',
+    generationFounders: 'Henerasyon 1 - Mga Founder',
     generationNumber: 'Henerasyon {number}',
     insightsTitle: 'Mga Insight sa Lineage Tree',
     insightsSummary:

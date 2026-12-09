@@ -1218,6 +1218,9 @@ export const hil: AppTranslations = {
     sortName: 'Ngalan',
     sortNewest: 'Pinakabag-o',
     startingBird: 'Sugod nga manok',
+    scopeLabel: 'Sakop sang tree',
+    scopeFocus: 'Isahan nga manok',
+    scopeAllFounders: 'Tanan nga founder',
     sexHighlight: 'I-highlight ang kasarian',
     sexAll: 'Tanan',
     sexCocks: 'Cocks',
@@ -1261,6 +1264,7 @@ export const hil: AppTranslations = {
     pairLabel: '{sire} × {dam} · {count}',
     pairAria: 'Breeding pair {sire} kag {dam}, {count} offspring',
     generationParents: 'Henerasyon 1 - Mga Ginikanan',
+    generationFounders: 'Henerasyon 1 - Mga Founder',
     generationNumber: 'Henerasyon {number}',
     insightsTitle: 'Mga Insight sang Lineage Tree',
     insightsSummary:

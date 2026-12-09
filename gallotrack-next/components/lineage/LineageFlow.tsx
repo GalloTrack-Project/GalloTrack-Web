@@ -52,6 +52,7 @@ import LineageInsights from './LineageInsights';
 import {
   buildLineageIndex,
   buildLineageTopology,
+  founderIdsOf,
   layoutLineageTopology,
   lineageBirdCode,
   pickDefaultRootId,
@@ -182,6 +183,7 @@ export default function LineageFlow({
     return defaultRootId ? index.byId.get(defaultRootId) ?? null : null;
   }, [rootName, fowls, defaultRootId, index]);
 
+  const [scope, setScope] = useState<'focus' | 'founders'>('focus');
   const [expanded, setExpanded] = useState(false);
   const [selected, setSelected] = useState<Selection>(null);
   const [highlightId, setHighlightId] = useState<string | null>(null);
@@ -247,7 +249,18 @@ export default function LineageFlow({
     });
   }, [index, sortBy]);
 
+  const founderIds = useMemo(() => founderIdsOf(index), [index]);
+
   const topology = useMemo(() => {
+    if (scope === 'founders') {
+      if (founderIds.length === 0) return null;
+      return buildLineageTopology(index, {
+        rootIds: founderIds,
+        direction: 'down',
+        maxDepth: FAMILY_TREE_GENERATIONS - 1,
+        collapsed: collapsedNodes,
+      });
+    }
     if (!root) return null;
     return buildLineageTopology(index, {
       rootId: String(root.id),
@@ -256,7 +269,7 @@ export default function LineageFlow({
       maxDepth: FAMILY_TREE_GENERATIONS - 1,
       collapsed: collapsedNodes,
     });
-  }, [index, root, direction, collapsedNodes]);
+  }, [index, root, scope, founderIds, direction, collapsedNodes]);
 
   const measuredWidth = containerWidth > 0 ? containerWidth : 1024;
   const compact = measuredWidth < 640;
@@ -487,6 +500,7 @@ export default function LineageFlow({
   const focusBird = useCallback(
     (fowl: FowlRecord) => {
       const id = String(fowl.id);
+      setScope('focus');
       onRootChange?.(fowl.name);
       onDirectionChange('down');
       setSelected({ kind: 'bird', id });
@@ -522,6 +536,7 @@ export default function LineageFlow({
   const onStartingBirdChange = (value: string) => {
     const next = fowls.find((fowl) => String(fowl.id) === value);
     if (!next) return;
+    setScope('focus');
     onRootChange?.(next.name);
     onDirectionChange('down');
     setSelected(null);
@@ -754,6 +769,7 @@ export default function LineageFlow({
               id="lineage-flow-start"
               aria-label={t('lineageDirectory.startingBird')}
               value={root ? String(root.id) : ''}
+              disabled={scope === 'founders'}
               onChange={(event) => onStartingBirdChange(event.target.value)}
               className="border-border bg-card text-foreground focus-visible:ring-brand-orange h-11 min-w-[12rem] max-w-[15rem] cursor-pointer rounded-lg border px-2 text-xs font-bold focus-visible:ring-2 focus-visible:outline-none"
             >
@@ -789,8 +805,42 @@ export default function LineageFlow({
         <div className="mt-2.5 flex min-w-0 flex-wrap items-center gap-2">
           <div
             role="group"
-            aria-label="View direction"
+            aria-label={t('lineageDirectory.scopeLabel')}
             className="border-border flex items-center overflow-hidden rounded-lg border"
+          >
+            {(
+              [
+                ['focus', t('lineageDirectory.scopeFocus')],
+                ['founders', t('lineageDirectory.scopeAllFounders')],
+              ] as const
+            ).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={scope === value}
+                onClick={() => {
+                  setScope(value);
+                  setSelected(null);
+                  setHighlightId(null);
+                }}
+                className={`h-10 min-h-11 cursor-pointer px-2.5 text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:outline-none ${
+                  scope === value
+                    ? 'bg-primary text-primary-foreground'
+                    : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+                }`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+
+          <div
+            role="group"
+            aria-label="View direction"
+            aria-disabled={scope === 'founders'}
+            className={`border-border flex items-center overflow-hidden rounded-lg border ${
+              scope === 'founders' ? 'opacity-50' : ''
+            }`}
           >
             {(
               [
@@ -802,9 +852,10 @@ export default function LineageFlow({
               <button
                 key={value}
                 type="button"
+                disabled={scope === 'founders'}
                 aria-pressed={direction === value}
                 onClick={() => onDirectionChange(value)}
-                className={`h-10 min-h-11 cursor-pointer px-2.5 text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:outline-none ${
+                className={`h-10 min-h-11 cursor-pointer px-2.5 text-xs font-bold transition-colors focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:outline-none disabled:cursor-not-allowed ${
                   direction === value
                     ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:bg-muted hover:text-foreground'
@@ -1092,7 +1143,9 @@ export default function LineageFlow({
                   >
                     <span className="border-primary/20 bg-accent-soft text-primary rounded-full border px-2 py-0.5 text-[10px] font-black tracking-wider uppercase shadow-xs">
                       {rowIndex === 0
-                        ? t('lineageDirectory.generationParents')
+                        ? scope === 'founders'
+                          ? t('lineageDirectory.generationFounders')
+                          : t('lineageDirectory.generationParents')
                         : t('lineageDirectory.generationNumber', { number: rowIndex + 1 })}
                     </span>
                   </div>

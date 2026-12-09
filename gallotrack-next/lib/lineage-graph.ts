@@ -46,6 +46,8 @@ export interface LineageTopologySingle {
 
 export interface LineageTopology {
   rootId: string;
+  /** Multiple roots when the canvas shows every founder instead of one bird. */
+  rootIds?: string[];
   direction: LineageDirection;
   nodes: LineageTopologyNode[];
   pairs: LineageTopologyPair[];
@@ -199,10 +201,45 @@ export function pickDefaultRootId(fowls: FowlRecord[], index?: LineageIndex): st
 }
 
 export interface BuildTopologyOptions {
-  rootId: string;
+  rootId?: string;
+  /** When set, every id starts at generation 0 (the "All founders" canvas). */
+  rootIds?: string[];
   direction: LineageDirection;
   maxDepth: number;
   collapsed: Set<string>;
+}
+
+/**
+ * Top-level birds for the "All founders" canvas: birds with no registered
+ * parents that are not merely an external mate of a bird that has parents.
+ * An external mate (e.g. a hen brought in for one offspring) is added to the
+ * canvas by the normal partner rule at its mate's generation instead.
+ */
+export function founderIdsOf(index: LineageIndex): string[] {
+  const hasParents = (fowl: FowlRecord): boolean => {
+    const parents = index.parentsByChild.get(String(fowl.id));
+    return Boolean(parents?.sire || parents?.dam);
+  };
+
+  return Array.from(index.byId.values())
+    .filter((fowl) => !hasParents(fowl))
+    .filter((fowl) => {
+      const children = index.childrenByParent.get(String(fowl.id)) ?? [];
+      if (children.length === 0) return true;
+      return children.some((child) => {
+        const parents = index.parentsByChild.get(String(child.id));
+        if (!parents) return true;
+        const other =
+          parents.sire && String(parents.sire.id) === String(fowl.id)
+            ? parents.dam
+            : parents.dam && String(parents.dam.id) === String(fowl.id)
+              ? parents.sire
+              : null;
+        return !other || !hasParents(other);
+      });
+    })
+    .sort(sortChildren)
+    .map((fowl) => String(fowl.id));
 }
 
 /**
@@ -219,9 +256,16 @@ export function buildLineageTopology(
   index: LineageIndex,
   options: BuildTopologyOptions
 ): LineageTopology | null {
-  const { rootId, direction, maxDepth, collapsed } = options;
-  const root = index.byId.get(rootId);
-  if (!root) return null;
+  const { direction, maxDepth, collapsed } = options;
+  const roots = (options.rootIds?.length
+    ? options.rootIds
+    : options.rootId
+      ? [options.rootId]
+      : []
+  ).filter((id) => index.byId.has(id));
+  if (roots.length === 0) return null;
+  const rootId = roots[0];
+  const rootSet = new Set(roots);
 
   const generations = new Map<string, number>();
   const order: string[] = [];
@@ -232,7 +276,7 @@ export function buildLineageTopology(
     order.push(id);
   };
 
-  const queue: Array<{ id: string; gen: number }> = [{ id: rootId, gen: 0 }];
+  const queue: Array<{ id: string; gen: number }> = roots.map((id) => ({ id, gen: 0 }));
   const guardLimit = Math.max(64, index.byId.size * 6);
   let steps = 0;
 
@@ -347,7 +391,7 @@ export function buildLineageTopology(
         id,
         fowl,
         generation: generationOf(id),
-        isRoot: id === rootId,
+        isRoot: rootSet.has(id),
         hiddenChildren: hidden.children,
         hiddenDescendants: hidden.descendants,
       } satisfies LineageTopologyNode;
@@ -373,6 +417,7 @@ export function buildLineageTopology(
 
   return {
     rootId,
+    rootIds: roots,
     direction,
     nodes,
     pairs,

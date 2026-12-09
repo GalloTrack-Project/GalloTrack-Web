@@ -3,6 +3,7 @@ import type { FowlRecord } from './types';
 import {
   buildLineageIndex,
   buildLineageTopology,
+  founderIdsOf,
   layoutLineageTopology,
   lineageBirdCode,
   pickDefaultRootId,
@@ -64,6 +65,51 @@ describe('lineage graph — index', () => {
   });
 });
 
+describe('lineage graph — multi-pair founders', () => {
+  const multiPair: FowlRecord[] = [
+    bird({ id: 1, name: 'Haten', gender: 'Hen' }),
+    bird({ id: 2, name: 'Cock A', gender: 'Rooster' }),
+    bird({ id: 3, name: 'HEN', gender: 'Hen' }),
+    bird({ id: 4, name: 'Cock B', gender: 'Rooster' }),
+    bird({ id: 5, name: 'Offspring 1', gender: 'Rooster', sire: 'Cock A', dam: 'Haten' }),
+    bird({ id: 6, name: 'Offspring 2', gender: 'Hen', sire: 'Cock A', dam: 'Haten' }),
+    bird({ id: 7, name: 'Offspring 3', gender: 'Rooster', sire: 'Cock A', dam: 'HEN' }),
+    bird({ id: 8, name: 'Offspring 4', gender: 'Hen', sire: 'Cock A', dam: 'HEN' }),
+    bird({ id: 9, name: 'Offspring 5', gender: 'Rooster', sire: 'Cock B', dam: 'HEN' }),
+    bird({ id: 10, name: 'Offspring 6', gender: 'Hen', sire: 'Cock B', dam: 'HEN' }),
+    bird({ id: 11, name: 'Hen 2', gender: 'Hen' }),
+    bird({ id: 12, name: 'Offspring 7', gender: 'Rooster', sire: 'Offspring 3', dam: 'Hen 2' }),
+  ];
+
+  it('keeps all true founders and pairs on one canvas, with external mates beside their partner', () => {
+    const index = buildLineageIndex(multiPair);
+    const founders = founderIdsOf(index);
+    expect(founders).toEqual(['2', '4', '1', '3']);
+
+    const topology = buildLineageTopology(index, {
+      rootIds: founders,
+      direction: 'down',
+      maxDepth: FAMILY_TREE_GENERATIONS - 1,
+      collapsed: new Set<string>(),
+    })!;
+    const gens = Object.fromEntries(topology.nodes.map((n) => [n.fowl.name, n.generation]));
+    expect(gens).toMatchObject({
+      Haten: 0,
+      'Cock A': 0,
+      HEN: 0,
+      'Cock B': 0,
+      'Offspring 1': 1,
+      'Offspring 3': 1,
+      'Hen 2': 1,
+      'Offspring 7': 2,
+    });
+    expect(topology.pairs.map((p) => p.key).sort()).toEqual(
+      ['2|||1', '2|||3', '4|||3', '7|||11'].sort(),
+    );
+    expect(topology.nodes.filter((n) => n.isRoot)).toHaveLength(4);
+  });
+});
+
 describe('lineage graph — topology', () => {
   const index = buildLineageIndex(family);
   const base = {
@@ -87,6 +133,32 @@ describe('lineage graph — topology', () => {
       Grandchild: 2,
     });
     expect(topology!.nodes.find((n) => n.isRoot)?.fowl.name).toBe('Sire 1');
+  });
+
+  it('starts every true founder at generation 0 and keeps external mates at their partner generation', () => {
+    const founders = founderIdsOf(index);
+    expect(founders).toEqual(['1', '2']);
+
+    const topology = buildLineageTopology(index, {
+      ...base,
+      rootId: undefined,
+      rootIds: founders,
+    })!;
+    expect(topology.rootIds).toEqual(founders);
+    const gens = Object.fromEntries(topology.nodes.map((n) => [n.fowl.name, n.generation]));
+    expect(gens).toMatchObject({
+      'Sire 1': 0,
+      'Dam A': 0,
+      'Dam C': 1,
+      'Offspring 1A1': 1,
+      Grandchild: 2,
+    });
+    expect(
+      topology.nodes
+        .filter((n) => n.isRoot)
+        .map((n) => n.fowl.name)
+        .sort(),
+    ).toEqual(['Dam A', 'Sire 1']);
   });
 
   it('groups shared children under the correct breeding pair only', () => {

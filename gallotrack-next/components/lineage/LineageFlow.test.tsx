@@ -134,6 +134,31 @@ describe('LineageFlow pedigree canvas', () => {
     ).toBeInTheDocument();
   });
 
+  it('shows every founder and their pair hubs in All founders mode', () => {
+    render(<Harness />);
+
+    fireEvent.click(screen.getByRole('button', { name: 'All founders' }));
+
+    expect(screen.getByText('Generation 1 - Founders')).toBeInTheDocument();
+    expect(cardFor('Sire 1')).toBeInTheDocument();
+    expect(cardFor('Dam A')).toBeInTheDocument();
+    expect(cardFor('Dam C')).toBeInTheDocument();
+    expect(cardFor('Grandchild')).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: 'Breeding pair Sire 1 × Dam A, 3 offspring',
+      })
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole('button', {
+        name: 'Breeding pair Offspring 1A1 × Dam C, 1 offspring',
+      })
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'Focus bird' }));
+    expect(screen.getByText('Generation 1 - Parents')).toBeInTheDocument();
+  });
+
   it('shows bird details, parents, offspring and record actions', () => {
     const onPick = vi.fn();
     const onShowFights = vi.fn();

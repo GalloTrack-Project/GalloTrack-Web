@@ -1219,6 +1219,9 @@ export const en = {
     sortName: 'Name',
     sortNewest: 'Newest',
     startingBird: 'Starting bird',
+    scopeLabel: 'Tree scope',
+    scopeFocus: 'Focus bird',
+    scopeAllFounders: 'All founders',
     sexHighlight: 'Highlight sex',
     sexAll: 'All',
     sexCocks: 'Cocks',
@@ -1262,6 +1265,7 @@ export const en = {
     pairLabel: '{sire} × {dam} · {count}',
     pairAria: 'Breeding pair {sire} × {dam}, {count} offspring',
     generationParents: 'Generation 1 - Parents',
+    generationFounders: 'Generation 1 - Founders',
     generationNumber: 'Generation {number}',
     insightsTitle: 'Lineage Tree Insights',
     insightsSummary:
