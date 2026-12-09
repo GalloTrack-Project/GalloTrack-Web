@@ -619,6 +619,9 @@ export function layoutLineageTopology(
       const hubY = parentBottom + PAIR_DROP;
       const busY = hubY + PAIR_BUS;
       const hubX = (sire.centerX + dam.centerX) / 2;
+      // Keep the mating line above the pair badge so the badge cannot make it
+      // look cut in half.
+      const marriageY = parentBottom + 12;
       const childXs = children.map((child) => child.centerX);
       const minChildX = Math.min(...childXs);
       const maxChildX = Math.max(...childXs);
@@ -631,8 +634,9 @@ export function layoutLineageTopology(
         sireX: sire.centerX,
         damX: dam.centerX,
         parentPaths: [
-          `M ${sire.centerX} ${sire.y + sire.height} V ${hubY} H ${hubX}`,
-          `M ${dam.centerX} ${dam.y + dam.height} V ${hubY} H ${hubX}`,
+          `M ${sire.centerX} ${sire.y + sire.height} V ${marriageY} H ${hubX}`,
+          `M ${dam.centerX} ${dam.y + dam.height} V ${marriageY} H ${hubX}`,
+          `M ${hubX} ${marriageY} V ${hubY}`,
         ],
         dropPath: `M ${hubX} ${hubY} V ${busY}`,
         busPath:

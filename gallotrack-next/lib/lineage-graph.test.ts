@@ -337,6 +337,14 @@ describe('lineage graph — layout', () => {
     });
   });
 
+  it('keeps the marriage line above the pair badge so it never looks cut', () => {
+    const pair = layout.pairs.find((item) => item.key === '1|||2');
+    expect(pair).toBeDefined();
+    expect(pair!.parentPaths).toHaveLength(3);
+    expect(pair!.parentPaths[0]).toContain('H');
+    expect(pair!.parentPaths[2]).toBe(`M ${pair!.hubX} ${pair!.hubY - 18} V ${pair!.hubY}`);
+  });
+
   it('places a generation on one row with no overlapping cards', () => {
     const rows = new Map<number, typeof layout.nodes>();
     layout.nodes.forEach((node) => {
