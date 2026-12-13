@@ -646,6 +646,8 @@ export default function LineageFlow({
     if (!sire || !dam) return null;
     const isSelected = selected?.kind === 'pair' && selected.key === pair.key;
     const crisscross = classifyCrisscross(sire, dam, index);
+    const sireCode = lineageBirdCode(sire, codes) || initials(sire.name);
+    const damCode = lineageBirdCode(dam, codes) || initials(dam.name);
     return (
       <Fragment key={pair.key}>
         <LineagePairBadge
@@ -659,10 +661,17 @@ export default function LineageFlow({
           className="absolute z-10 -translate-x-1/2 -translate-y-1/2"
           style={{ left: pair.hubX, top: pair.hubY }}
         />
+        <span
+          aria-hidden="true"
+          className="text-muted-foreground absolute z-10 -translate-y-1/2 text-[9px] font-black whitespace-nowrap"
+          style={{ left: pair.hubX + 16, top: pair.hubY - 8 }}
+        >
+          {sireCode} × {damCode}
+        </span>
         {crisscross.isCrisscross && (
           <div
             className="absolute z-10 -translate-y-1/2"
-            style={{ left: pair.hubX + 18, top: pair.hubY }}
+            style={{ left: pair.hubX + 16, top: pair.hubY + 10 }}
           >
             <CrisscrossBadge classification={crisscross} compact />
           </div>
