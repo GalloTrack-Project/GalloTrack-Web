@@ -290,7 +290,11 @@ describe('LineageFlow pedigree canvas', () => {
   it('shows pair details with Sire and Dam role boxes and every offspring', () => {
     render(<Harness />);
 
-    expect(screen.getAllByTestId('lineage-pair-hub')[0]).toHaveTextContent('Cock × Hen · 3');
+    expect(screen.getAllByTestId('lineage-pair-hub')[0]).toHaveTextContent('3');
+    expect(screen.getAllByTestId('lineage-pair-hub')[0]).toHaveAttribute(
+      'aria-label',
+      'Breeding pair Sire 1 × Dam A, 3 offspring'
+    );
 
     fireEvent.click(
       screen.getByRole('button', { name: 'Breeding pair Sire 1 × Dam A, 3 offspring' })

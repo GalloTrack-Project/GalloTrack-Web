@@ -655,13 +655,14 @@ export default function LineageFlow({
           isSelected={isSelected}
           crisscross={crisscross}
           onClick={() => selectPair(pair.key)}
+          compact
           className="absolute z-10 -translate-x-1/2 -translate-y-1/2"
           style={{ left: pair.hubX, top: pair.hubY }}
         />
         {crisscross.isCrisscross && (
           <div
-            className="absolute z-10 -translate-x-1/2"
-            style={{ left: pair.hubX, top: pair.hubY + 18 }}
+            className="absolute z-10 -translate-y-1/2"
+            style={{ left: pair.hubX + 18, top: pair.hubY }}
           >
             <CrisscrossBadge classification={crisscross} compact />
           </div>
