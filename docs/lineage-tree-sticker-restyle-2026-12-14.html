@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lineage Tree Sticker Restyle - 2026-12-14</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #080c12;
+    --panel: #0f172a;
+    --panel-2: #111c30;
+    --line: #1e293b;
+    --text: #e2e8f0;
+    --text-2: #94a3b8;
+    --cyan: #22d3ee;
+    --violet: #a855f7;
+    --green: #86efac;
+    --pink: #f692b4;
+    --gold: #f6b93b;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 15% 0%, #122033 0%, var(--bg) 45%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.65;
+  }
+  .shell { max-width: 1180px; margin: 0 auto; padding: 48px 24px 72px; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); }
+  h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.05; letter-spacing: -.03em; margin: 12px 0 14px; font-weight: 900; }
+  .lede { max-width: 78ch; color: var(--text-2); font-size: 17px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); padding: 7px 10px; border-radius: 999px; }
+  .grid { display: grid; gap: 16px; margin-top: 28px; }
+  .grid.two { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .panel { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; }
+  h2 { font-size: 24px; letter-spacing: -.02em; margin: 42px 0 12px; }
+  h3 { font-size: 16px; margin: 0 0 8px; }
+  p { margin: 8px 0; color: var(--text-2); }
+  strong { color: var(--text); }
+  code { font-family: var(--mono); font-size: .88em; color: var(--cyan); background: #07111f; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+  .sw { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #0b1424; }
+  .sw i { width: 34px; height: 34px; border-radius: 10px; border: 3px solid #111; box-shadow: 0 4px 0 rgb(0 0 0 / .28); flex: 0 0 auto; }
+  .sw b { display: block; font-size: 12px; }
+  .sw span { display: block; font-family: var(--mono); font-size: 10px; color: var(--text-2); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); background: #0b1424; }
+  tr:last-child td { border-bottom: 0; }
+  .ok { color: var(--green); font-weight: 700; }
+  .warn { color: var(--gold); font-weight: 700; }
+  .fail { color: #fda4af; font-weight: 700; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+  figure { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0b1424; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 10px 12px; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
+  .callout { border-left: 3px solid var(--cyan); background: #0b1525; border-radius: 0 12px 12px 0; padding: 14px 18px; margin-top: 16px; }
+  .callout.warn { border-left-color: var(--gold); }
+  ul { margin: 8px 0 0; padding-left: 20px; color: var(--text-2); }
+  li { margin: 5px 0; }
+  .footer { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 16px; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
+  a { color: var(--cyan); }
+  .pill { display: inline-block; font-family: var(--mono); font-size: 10px; padding: 4px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--text-2); }
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="eyebrow">GalloTrack / Lineage Directory / 2026-12-14</div>
+  <h1>Lineage Tree Sticker Restyle</h1>
+  <p class="lede">A presentation-only restyle of the lineage pedigree into a glossy family-tree poster: saturated role-coded sticker nodes with near-black outlines, a light paper canvas in both themes, thick ink connectors, pink generation pills, and a heavy rounded display face. Data, topology, pair detection, and crisscross logic are unchanged.</p>
+
+  <div class="meta">
+    <span class="chip">branch: feat/lineage-sticker-tree</span>
+    <span class="chip">base: develop (7ab528a)</span>
+    <span class="chip">status: local only, not pushed</span>
+    <span class="chip">scope: presentation only</span>
+  </div>
+
+  <div class="grid two">
+    <section class="panel">
+      <h3>Direction decisions</h3>
+      <p><strong>1A - role-first with a sex ring.</strong> Parent generation uses Cock lime and Hen sky; descendants use Offspring lavender and Grand-offspring amber. The Mars/Venus mark and word stay, plus a thin sex-coloured ring around the photo.</p>
+      <p><strong>2A - light paper in both themes.</strong> The canvas stays a warm paper poster in light and dark. Night mode uses a slightly dimmer paper, a lower-contrast dot grid and deeper ambient shadow; ink and role fills remain.</p>
+      <p><strong>3A - shared parent picker stays flat.</strong> The new look is gated behind <code>variant="sticker"</code>; <code>ParentPairBranch</code> keeps the default card.</p>
+      <p><strong>4 - scoped exception accepted.</strong> The 28px radius, 4px outline, hard drop shadow and saturated fills sit outside the UI Standard's global radius/shadow scale, so they live in scoped <code>--lineage-*</code> tokens. Global tokens are untouched.</p>
+    </section>
+    <section class="panel">
+      <h3>Repo note</h3>
+      <p>The actual checkout for this session is <code>C:\Users\angelica\Desktop\GalloTrack-Web</code>, with <code>origin = GalloTrack-Project/GalloTrack-Web</code>. The <code>S:\Dev\...</code> fork path in the brief is not this checkout.</p>
+      <p>A dedicated local branch was created from <code>develop</code>. Nothing was pushed, merged, opened as a PR, or deployed.</p>
+      <p>The referenced docs report template was not present, so this report follows the existing <code>docs/GalloTrack-UI-Standard.html</code> dark system styling.</p>
+    </section>
+  </div>
+
+  <h2>What changed and why</h2>
+  <div class="grid two">
+    <section class="panel">
+      <h3>Sticker node surface</h3>
+      <p><code>LineageBirdCard</code> now accepts <code>variant="sticker"</code> and a role (<code>cock</code>, <code>hen</code>, <code>offspring</code>, <code>grand</code>). The tree opts in; the parent picker does not. The surface uses a 28px radius, a 4px near-black outline, a top gloss, a hard 6px drop shadow and a soft ambient shadow.</p>
+      <p>Photo, name, sex mark, code chip, feather colour, wing band, status dot, offspring count, record pill, root tag, crisscross badge, collapse controls, selected, highlighted and dimmed states all remain. The low-sample chip inside the record pill is suppressed on sticker nodes so the fixed 232px card cannot collide with the offspring count; the percentage and W-L record stay.</p>
+    </section>
+    <section class="panel">
+      <h3>Canvas, connectors, pills</h3>
+      <p>The canvas is a light paper surface with a faint dot grid and a thick ink frame in both themes. Connectors are 4px near-black with rounded caps and joins; the existing right-angle pair drop, bus and sibling geometry are unchanged.</p>
+      <p>Generation labels are pink rounded pills above each row (kept out of the left gutter so they cannot overlap a card at <code>MIN_SCALE 0.7</code>). The compact pair junction is a small paper dot with a child count; the code label sits beside it rather than on the line.</p>
+    </section>
+    <section class="panel">
+      <h3>Type</h3>
+      <p>Baloo 2 is loaded through <code>next/font/google</code> and scoped to the lineage canvas via <code>--font-lineage-display</code>. The rest of the app keeps Geist/Manrope. Metadata, chips and controls use near-black ink on the fills rather than muted theme tokens.</p>
+    </section>
+    <section class="panel">
+      <h3>Accessibility</h3>
+      <p>Primary text is <code>#111</code> on the role fills; secondary labels use the same ink at 80%, which still clears 4.5:1. Sex is never colour-only (Mars/Venus plus the word). Focus rings use ink with a paper offset. Every existing <code>aria-label</code>, role and <code>data-testid</code> is preserved. Hover transforms respect <code>prefers-reduced-motion</code>.</p>
+    </section>
+  </div>
+
+  <h2>Final tokens</h2>
+  <div class="swatches">
+    <div class="sw"><i style="background:#f7efe1"></i><div><b>Paper</b><span>--lineage-paper #f7efe1</span></div></div>
+    <div class="sw"><i style="background:#e9dcc8"></i><div><b>Night paper</b><span>--lineage-paper #e9dcc8</span></div></div>
+    <div class="sw"><i style="background:#111111"></i><div><b>Ink</b><span>--lineage-ink #111111</span></div></div>
+    <div class="sw"><i style="background:#86d95a"></i><div><b>Cock</b><span>--lineage-cock #86d95a</span></div></div>
+    <div class="sw"><i style="background:#45b0e8"></i><div><b>Hen</b><span>--lineage-hen #45b0e8</span></div></div>
+    <div class="sw"><i style="background:#b79bf2"></i><div><b>Offspring</b><span>--lineage-offspring #b79bf2</span></div></div>
+    <div class="sw"><i style="background:#f6b93b"></i><div><b>Grand-offspring</b><span>--lineage-grand #f6b93b</span></div></div>
+    <div class="sw"><i style="background:#f692b4"></i><div><b>Generation pill</b><span>--lineage-pink #f692b4</span></div></div>
+  </div>
+
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Token</th><th>Value</th><th>Use</th></tr></thead>
+      <tbody>
+        <tr><td><code>--lineage-sticker-radius</code></td><td>28px</td><td>Sticker node corner</td></tr>
+        <tr><td><code>--lineage-sticker-outline</code></td><td>4px</td><td>Near-black node outline</td></tr>
+        <tr><td><code>--lineage-sticker-shadow</code></td><td><code>0 6px 0 rgb(17 17 17 / .16)</code></td><td>Hard drop shadow</td></tr>
+        <tr><td><code>--lineage-sticker-shadow-soft</code></td><td><code>0 18px 32px rgb(17 17 17 / .18)</code></td><td>Ambient shadow</td></tr>
+        <tr><td><code>--font-lineage-display</code></td><td>Baloo 2</td><td>Scoped tree display face</td></tr>
+        <tr><td><code>--lineage-paper-dot</code></td><td><code>#d8c3a7</code> light / <code>#c7b195</code> night</td><td>Canvas dot grid</td></tr>
+        <tr><td>Night role fills</td><td>Cock <code>#7fd154</code> / Offspring <code>#b094ee</code> / Grand <code>#f3b536</code> / Pink <code>#f38cae</code></td><td>Slightly dimmed against glare; ink stays <code>#111</code></td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Before and after</h2>
+  <p>The before shots are the flat card tree on <code>develop</code> (7ab528a), captured at the same sizes. The after shots are the sticker tree with the same eight-bird fixture, feather colours and match records.</p>
+  <div class="shots">
+    <figure><img src="screenshots/lineage-sticker-before-desktop.png" alt="Before: flat lineage tree at 1440px" /><figcaption>Before - desktop 1440</figcaption></figure>
+    <figure><img src="screenshots/lineage-sticker-after-light-desktop.png" alt="After: sticker lineage tree at 1440px, light theme" /><figcaption>After - desktop 1440 - light</figcaption></figure>
+    <figure><img src="screenshots/lineage-sticker-before-mobile.png" alt="Before: flat lineage tree at 390px" /><figcaption>Before - mobile 390</figcaption></figure>
+    <figure><img src="screenshots/lineage-sticker-after-light-mobile.png" alt="After: sticker lineage tree at 390px, light theme" /><figcaption>After - mobile 390 - light</figcaption></figure>
+    <figure><img src="screenshots/lineage-sticker-after-dark-desktop.png" alt="After: sticker lineage tree at 1440px, dark theme" /><figcaption>After - desktop 1440 - dark</figcaption></figure>
+    <figure><img src="screenshots/lineage-sticker-after-dark-mobile.png" alt="After: sticker lineage tree at 390px, dark theme" /><figcaption>After - mobile 390 - dark</figcaption></figure>
+  </div>
+  <p class="callout warn"><strong>Night mode:</strong> the paper canvas remains light by design. The app shell, toolbar and sidebar stay dark; the paper is slightly dimmed and the dot grid softened so the poster does not glare.</p>
+
+  <h2>Verification</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Command</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td><code>npm run gate</code></td><td><span class="ok">PASS</span> - standard gates, encoding, tsc, eslint and Vitest; <strong>172 files / 1,554 tests passed</strong></td></tr>
+        <tr><td><code>npx tsc --noEmit</code></td><td><span class="ok">PASS</span></td></tr>
+        <tr><td><code>npm run build</code></td><td><span class="ok">PASS</span> - exit 0 after clearing a stale preview route type</td></tr>
+        <tr><td><code>npm run check:encoding</code></td><td><span class="ok">PASS</span> - 830 files, no BOM/mojibake; no emoji; wording clean</td></tr>
+        <tr><td><code>gate:mobile</code> (360/390 + 1440/1920, en)</td><td><span class="fail">FAIL on the 1920px desktop pass</span> on unrelated routes, all reporting the existing hero image and decorative SVG cut 40/96/34px past their containers. The lineage overflow probe below passed.</td></tr>
+        <tr><td>Lineage overflow probe (custom Playwright)</td><td><span class="ok">PASS</span> - 360, 390, 768, 1024, 1280, 1440, 1920: no page scrollbar and no bird card outside the canvas region.</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="callout warn"><strong>Mobile gate context:</strong> the failures are on the 1920px pass across unrelated routes (milestones, notifications, profile, settings, match-logs/new, etc.) with messages such as <code>"Colorful gamefowl rooster standing on a " is cut off 40px past its container</code> and <code>"[object SVGAnimatedString]" is cut off 96px past its container</code>. They are not in the lineage canvas; the tree-specific 360-1920 probe is clean. This should be fixed separately before the full gate can be called green.</p>
+
+  <h2>Files touched</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>File</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td><code>app/globals.css</code></td><td>Scoped lineage tokens plus sticker, canvas, pill, pair-dot and code-label styles</td></tr>
+        <tr><td><code>app/layout.tsx</code></td><td>Baloo 2 via next/font, scoped as <code>--font-lineage-display</code></td></tr>
+        <tr><td><code>components/lineage/LineageBirdCard.tsx</code></td><td><code>variant</code>/<code>stickerRole</code> props; sticker surface and state remapping; sex-ring and monochrome sex mark</td></tr>
+        <tr><td><code>components/lineage/LineageFlow.tsx</code></td><td>Sticker opt-in, role mapping by row, paper canvas, 4px ink connectors, pink pills, pair code labels, paper collapse controls</td></tr>
+        <tr><td><code>components/lineage/LineagePairBadge.tsx</code></td><td>Compact junction dot uses the lineage paper/ink treatment; full pill unchanged for other screens</td></tr>
+        <tr><td><code>components/lineage/LineageRecordPill.tsx</code></td><td><code>showSampleNote</code> opt-out so the fixed sticker node can keep the record pill on one line</td></tr>
+        <tr><td><code>components/lineage/LineageFlow.test.tsx</code></td><td>New sticker role surface test; compact pair label expectation updated</td></tr>
+        <tr><td><code>lib/icons-and-metadata.test.ts</code></td><td>Added Baloo 2 to the next/font mock</td></tr>
+        <tr><td><code>docs/lineage-tree-sticker-restyle-2026-12-14.html</code></td><td>This report</td></tr>
+        <tr><td><code>docs/screenshots/*.png</code></td><td>Before/after desktop and mobile; after light and dark</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Branch strategy</h2>
+  <p><strong>Dedicated local branch <code>feat/lineage-sticker-tree</code> from <code>develop</code> (7ab528a).</strong> The change touches six presentation files, a font and two tests, so it was not treated as a one-line edit and not applied directly on develop. The local branch has no upstream configured. Per the brief, no push, merge, PR or deploy was performed; Jeff reviews first.</p>
+
+  <h2>What's next</h2>
+  <ul>
+    <li>Fix the pre-existing 1920px hero/decorative-SVG clipping so <code>gate:mobile</code> can be green independently of this restyle.</li>
+    <li>Decide whether <em>All founders</em> should become the default tree scope; the restyle works in both scopes.</li>
+    <li>Optional: add a role-colour legend to the sidebar; the current legend still explains sex and pair/crisscross semantics.</li>
+    <li>Optional: offer a dark-paper variant if the light poster is too bright in night mode; the tokens are already scoped for it.</li>
+    <li>Review the 232x116 node geometry with real photos at 100% and at MIN_SCALE 0.7; constants were left untouched so wrapping and scale-to-fit behaviour are unchanged.</li>
+  </ul>
+
+  <div class="footer">GalloTrack - Lineage Directory sticker restyle - 2026-12-14 - generated for Jeff's review. No data or schema changes.</div>
+</main>
+</body>
+</html>

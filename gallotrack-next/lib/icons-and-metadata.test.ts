@@ -7,6 +7,7 @@ vi.mock('next/font/google', () => ({
   Geist: () => ({ variable: '--font-geist-sans' }),
   Geist_Mono: () => ({ variable: '--font-geist-mono' }),
   Manrope: () => ({ variable: '--font-manrope' }),
+  Baloo_2: () => ({ variable: '--font-lineage-display' }),
 }));
 
 import { metadata as layoutMetadata, viewport as layoutViewport } from '../app/layout';

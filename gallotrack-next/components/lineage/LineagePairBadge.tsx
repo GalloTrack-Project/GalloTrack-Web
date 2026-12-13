@@ -54,10 +54,10 @@ export default function LineagePairBadge({
         aria-label={ariaLabel}
         aria-pressed={isSelected}
         title={title}
-        className={`border-low-sample/35 bg-low-sample-bg text-low-sample inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border text-[10px] font-black shadow-sm focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none ${
+        className={`lineage-pair-dot inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full text-xs font-black focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none ${
           isSelected
             ? 'ring-2 ring-brand-orange/55'
-            : 'hover:border-brand-orange/60 hover:bg-accent-soft'
+            : 'hover:brightness-105'
         } ${className}`}
         style={style}
       >

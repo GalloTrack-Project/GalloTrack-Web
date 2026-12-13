@@ -43,7 +43,7 @@ import {
   type LineageSexFilter,
   type LineageTreeFilters,
 } from '@/lib/lineage-filters';
-import LineageBirdCard from './LineageBirdCard';
+import LineageBirdCard, { type LineageStickerRole } from './LineageBirdCard';
 import LineagePairBadge from './LineagePairBadge';
 import LineageRecordPill from './LineageRecordPill';
 import LineageStatusBadge from './LineageStatusBadge';
@@ -72,6 +72,8 @@ export interface LineageFlowProps {
   onSortChange?: (sort: 'most' | 'name' | 'newest') => void;
   view?: 'tree' | 'table';
   onViewChange?: (view: 'tree' | 'table') => void;
+  /** Tree canvas surface. Default is the sticker poster; default variant is for previews/tests. */
+  variant?: 'default' | 'sticker';
   filters?: LineageTreeFilters;
   onFiltersChange?: (filters: LineageTreeFilters) => void;
   rootName?: string | null;
@@ -140,6 +142,7 @@ export default function LineageFlow({
   onSortChange,
   view: viewProp,
   onViewChange,
+  variant = 'sticker',
   filters: filtersProp,
   onFiltersChange,
   rootName,
@@ -566,7 +569,11 @@ export default function LineageFlow({
           }`}
           aria-expanded="false"
           title="Expand this branch"
-          className="border-border bg-card text-foreground focus-visible:ring-brand-orange absolute -top-2 -right-2 z-10 inline-flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full border px-1 text-[10px] font-black shadow-xs after:absolute after:-inset-2.5 after:content-[''] hover:bg-muted focus-visible:ring-2 focus-visible:outline-none"
+          className={`absolute -top-2 -right-2 z-10 inline-flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full px-1 text-[10px] font-black after:absolute after:-inset-2.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:outline-none ${
+            variant === 'sticker'
+              ? 'border-[3px] border-lineage-ink bg-lineage-paper text-lineage-ink shadow-[0_3px_0_rgba(17,17,17,0.14)] hover:bg-lineage-pink/40'
+              : 'border border-border bg-card text-foreground shadow-xs hover:bg-muted'
+          }`}
         >
           {node.hiddenDescendants > 0 ? `+${node.hiddenDescendants}` : <ChevronDown className="h-3 w-3" />}
         </button>
@@ -587,7 +594,11 @@ export default function LineageFlow({
         aria-label={`Collapse branch of ${node.fowl.name}`}
         aria-expanded="true"
         title="Collapse this branch"
-        className="border-border bg-card text-muted-foreground focus-visible:ring-brand-orange absolute -top-2 -right-2 z-10 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border shadow-xs after:absolute after:-inset-2.5 after:content-[''] hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:outline-none"
+        className={`absolute -top-2 -right-2 z-10 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full after:absolute after:-inset-2.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:outline-none ${
+          variant === 'sticker'
+            ? 'border-[3px] border-lineage-ink bg-lineage-paper text-lineage-ink shadow-[0_3px_0_rgba(17,17,17,0.14)] hover:bg-lineage-pink/40'
+            : 'border border-border bg-card text-muted-foreground shadow-xs hover:bg-muted hover:text-foreground'
+        }`}
       >
         <Minus className="h-3 w-3" />
       </button>
@@ -606,6 +617,17 @@ export default function LineageFlow({
     const birdCrisscross = crisscrossForBird(fowl);
     const rowNumber =
       (layout?.generations.findIndex((row) => row.gen === node.generation) ?? -1) + 1;
+    const sex = sexLabel(fowl);
+    const stickerRole: LineageStickerRole =
+      rowNumber <= 1
+        ? sex === 'Hen'
+          ? 'hen'
+          : sex === 'Cock'
+            ? 'cock'
+            : 'offspring'
+        : rowNumber === 2
+          ? 'offspring'
+          : 'grand';
     const label = `${fowl.name}, ${sexLabel(fowl)}, ${
       code ? `code ${code}` : 'no code'
     }, ${rowNumber > 0 ? `generation ${rowNumber}` : 'root generation'}, ${offspringCount} offspring${
@@ -632,6 +654,8 @@ export default function LineageFlow({
           }
           label={label}
           dataNodeId={node.id}
+          variant={variant}
+          stickerRole={stickerRole}
           onClick={() => selectBird(fowl)}
           onDoubleClick={() => focusBird(fowl)}
         />
@@ -663,7 +687,7 @@ export default function LineageFlow({
         />
         <span
           aria-hidden="true"
-          className="text-muted-foreground absolute z-10 -translate-y-1/2 text-[9px] font-black whitespace-nowrap"
+          className="lineage-code-label absolute z-10 -translate-y-1/2 text-[10px] font-black whitespace-nowrap"
           style={{ left: pair.hubX + 16, top: pair.hubY - 8 }}
         >
           {sireCode} × {damCode}
@@ -1115,7 +1139,7 @@ export default function LineageFlow({
             role="region"
             aria-label="Pedigree canvas"
             aria-describedby="lineage-flow-help"
-            className="bg-muted/20 border-border relative w-full overflow-hidden rounded-lg border"
+            className="lineage-canvas relative w-full overflow-hidden"
             style={
               layout
                 ? { height: Math.max(1, layout.height * scale) }
@@ -1124,11 +1148,11 @@ export default function LineageFlow({
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-40"
+              className="pointer-events-none absolute inset-0 opacity-75"
               style={{
                 backgroundImage:
-                  'radial-gradient(circle, var(--color-border) 1px, transparent 1px)',
-                backgroundSize: '24px 24px',
+                  'radial-gradient(circle, var(--lineage-paper-dot) 1.3px, transparent 1.3px)',
+                backgroundSize: '22px 22px',
               }}
             />
 
@@ -1149,9 +1173,9 @@ export default function LineageFlow({
                   <div
                     key={row.gen}
                     className="absolute flex items-center gap-1.5"
-                    style={{ left: 12, top: row.y - 28 }}
+                    style={{ left: 12, top: row.y - 32 }}
                   >
-                    <span className="border-primary/20 bg-accent-soft text-primary rounded-full border px-2 py-0.5 text-[10px] font-black tracking-wider uppercase shadow-xs">
+                    <span className="lineage-gen-pill px-2.5 py-1 text-xs font-black tracking-wider uppercase">
                       {rowIndex === 0
                         ? scope === 'founders'
                           ? t('lineageDirectory.generationFounders')
@@ -1164,13 +1188,13 @@ export default function LineageFlow({
                 <svg
                   width={layout.width}
                   height={layout.height}
-                  className="text-input-border pointer-events-none absolute inset-0"
+                  className="text-lineage-ink pointer-events-none absolute inset-0"
                   aria-hidden="true"
                 >
                   <g
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={1.5}
+                    strokeWidth={4}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     vectorEffect="non-scaling-stroke"

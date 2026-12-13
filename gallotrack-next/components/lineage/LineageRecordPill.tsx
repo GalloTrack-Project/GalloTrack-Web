@@ -8,10 +8,13 @@ export default function LineageRecordPill({
   stats,
   compact = true,
   className,
+  showSampleNote = true,
 }: {
   stats: WinRateStats;
   compact?: boolean;
   className?: string;
+  /** Suppress the low-sample chip on tightly fixed nodes; the W-L text stays. */
+  showSampleNote?: boolean;
 }) {
   const t = useT();
 
@@ -54,7 +57,7 @@ export default function LineageRecordPill({
         {formatWinRatePct(stats)} · {stats.wins}W-{stats.losses}L
         {stats.draws > 0 ? `-${stats.draws}D` : ''}
       </span>
-      {stats.isLowSample && (
+      {showSampleNote && stats.isLowSample && (
         <span className="bg-background/65 rounded px-1 text-[8px] tracking-wide uppercase">
           {stats.decided === 1 ? t('heritage.oneMatch') : t('heritage.lowSample')}
         </span>

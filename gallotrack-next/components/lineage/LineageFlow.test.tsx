@@ -134,6 +134,19 @@ describe('LineageFlow pedigree canvas', () => {
     ).toBeInTheDocument();
   });
 
+  it('renders the pedigree cards with role-based sticker surfaces', () => {
+    render(<Harness />);
+
+    const sire = cardFor('Sire 1');
+    expect(sire).toHaveAttribute('data-sticker', 'true');
+    expect(sire).toHaveAttribute('data-sticker-role', 'cock');
+    expect(sire.className).toContain('lineage-sticker-cock');
+
+    expect(cardFor('Dam A')).toHaveAttribute('data-sticker-role', 'hen');
+    expect(cardFor('Offspring 1A1')).toHaveAttribute('data-sticker-role', 'offspring');
+    expect(cardFor('Grandchild')).toHaveAttribute('data-sticker-role', 'grand');
+  });
+
   it('shows every founder and their pair hubs in All founders mode', () => {
     render(<Harness />);
 
