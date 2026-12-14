@@ -1,6 +1,6 @@
 'use client';
 
-import { Fragment, useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { Fragment, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ChevronDown,
@@ -198,8 +198,10 @@ export default function LineageFlow({
     changeFilters({ ...filters, sex: value });
 
   const canvasRef = useRef<HTMLDivElement | null>(null);
+  const contentRef = useRef<HTMLDivElement | null>(null);
   const finderRef = useRef<HTMLDivElement | null>(null);
   const scrollTargetRef = useRef<string | null>(null);
+  const [measuredChildTops, setMeasuredChildTops] = useState<Record<string, number>>({});
 
   const statsMap = useMemo(
     () => buildChickenMatchStatsMap(matchHistory, fowls),
@@ -309,6 +311,51 @@ export default function LineageFlow({
   const scaledLayoutWidth = layout ? layout.width * scale : 0;
   const canvasWidth = layout ? Math.max(measuredWidth, scaledLayoutWidth) : 0;
   const canvasOffset = layout ? Math.max(0, (canvasWidth - scaledLayoutWidth) / 2) : 0;
+  const layoutNodeById = useMemo(
+    () => new Map((layout?.nodes ?? []).map((node) => [node.id, node])),
+    [layout],
+  );
+
+  // The layout already derives connector endpoints from node geometry. This
+  // second pass reads the rendered card tops and records any discrepancy
+  // caused by wrapping, font loading, or a card whose content changed height.
+  // The SVG then extends only the affected child links, so every generation
+  // stays visually connected after resize/expand/collapse.
+  useLayoutEffect(() => {
+    const content = contentRef.current;
+    if (!content || !layout) return;
+
+    const measure = () => {
+      const contentRect = content.getBoundingClientRect();
+      if (contentRect.height <= 0 || scale <= 0) return;
+      const next: Record<string, number> = {};
+      content.querySelectorAll<HTMLElement>('[data-node-id]').forEach((element) => {
+        const id = element.dataset.nodeId;
+        if (!id) return;
+        const rect = element.getBoundingClientRect();
+        next[id] = (rect.top - contentRect.top) / scale;
+      });
+      if (Object.keys(next).length === 0) return;
+      setMeasuredChildTops((previous) => {
+        const previousKeys = Object.keys(previous);
+        const nextKeys = Object.keys(next);
+        const unchanged =
+          previousKeys.length === nextKeys.length &&
+          nextKeys.every((key) => Math.abs((previous[key] ?? 0) - next[key]) < 0.5);
+        return unchanged ? previous : next;
+      });
+    };
+
+    measure();
+    const observer =
+      typeof ResizeObserver !== 'undefined' ? new ResizeObserver(measure) : null;
+    observer?.observe(content);
+    window.addEventListener('resize', measure);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener('resize', measure);
+    };
+  }, [layout, scale]);
 
   const generationNumberByGen = useMemo(
     () => new Map((layout?.generations ?? []).map((row, rowIndex) => [row.gen, rowIndex + 1])),
@@ -1158,6 +1205,7 @@ export default function LineageFlow({
                 style={{ width: canvasWidth, height: Math.max(1, layout.height * scale) }}
               >
                 <div
+                  ref={contentRef}
                   data-testid="lineage-canvas"
                   data-scale={scale.toFixed(3)}
                   data-layout-width={String(layout.width)}
@@ -1211,6 +1259,19 @@ export default function LineageFlow({
                         {pair.childPaths.map((d, i) => (
                           <path key={`c${i}`} d={d} />
                         ))}
+                        {pair.childIds.map((childId) => {
+                          const child = layoutNodeById.get(childId);
+                          const measuredTop = child ? measuredChildTops[childId] : undefined;
+                          if (!child || measuredTop === undefined) return null;
+                          const target = Math.max(child.y, measuredTop) + 2;
+                          if (target <= child.y + 3) return null;
+                          return (
+                            <path
+                              key={`ext-${childId}`}
+                              d={`M ${child.centerX} ${pair.busY} V ${target}`}
+                            />
+                          );
+                        })}
                       </g>
                     ))}
                     {layout.singles.map((single) => (
@@ -1220,6 +1281,19 @@ export default function LineageFlow({
                         {single.childPaths.map((d, i) => (
                           <path key={`c${i}`} d={d} />
                         ))}
+                        {single.childIds.map((childId) => {
+                          const child = layoutNodeById.get(childId);
+                          const measuredTop = child ? measuredChildTops[childId] : undefined;
+                          if (!child || measuredTop === undefined) return null;
+                          const target = Math.max(child.y, measuredTop) + 2;
+                          if (target <= child.y + 3) return null;
+                          return (
+                            <path
+                              key={`ext-${childId}`}
+                              d={`M ${child.centerX} ${single.busY} V ${target}`}
+                            />
+                          );
+                        })}
                       </g>
                     ))}
                   </g>
