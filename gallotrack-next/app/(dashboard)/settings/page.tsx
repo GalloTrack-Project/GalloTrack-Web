@@ -14,10 +14,19 @@ import {
   X,
   ListChecks,
   AlertTriangle,
+  Upload,
+  Download,
 } from 'lucide-react';
 import { Modal } from '@/components/ui';
 import { fetchUserSettings, setUserSetting } from '@/lib/services/settings-service';
+import { insertFowl } from '@/lib/services/fowl-service';
 import { parseBackup, restoreBackup } from '@/lib/backup';
+import {
+  FOWL_IMPORT_TEMPLATE_CSV,
+  parseFowlImportCsv,
+  toFowlInsertPayload,
+  type FowlImportPreview,
+} from '@/lib/fowl-import';
 import { useFowl } from '@/lib/contexts/fowl-context';
 import {
   RANKING_METRICS,
@@ -226,6 +235,10 @@ export default function SettingsPage() {
   const [clearing, setClearing] = useState('');
   const [restoring, setRestoring] = useState(false);
   const restoreInputRef = useRef<HTMLInputElement | null>(null);
+  const [importPreview, setImportPreview] = useState<FowlImportPreview | null>(null);
+  const [importFileName, setImportFileName] = useState('');
+  const [importingChickens, setImportingChickens] = useState(false);
+  const importInputRef = useRef<HTMLInputElement | null>(null);
   const fowl = useFowl();
   const notificationContext = useNotificationsOptional();
   const notificationPreferences =
@@ -815,6 +828,101 @@ export default function SettingsPage() {
       setClearNotice(`Error: ${err instanceof Error ? err.message : String(err)}`);
     } finally {
       setRestoring(false);
+    }
+  }
+
+  function downloadChickenImportTemplate() {
+    const blob = new Blob([`\uFEFF${FOWL_IMPORT_TEMPLATE_CSV}`], {
+      type: 'text/csv;charset=utf-8;',
+    });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = 'gallotrack-chicken-import-template.csv';
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  async function handleChickenImportFile(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setClearNotice('');
+    if (!/\.csv$/i.test(file.name) && file.type !== 'text/csv') {
+      setClearNotice('Error: choose a CSV file. If you have Excel, use Save As → CSV first.');
+      return;
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      setClearNotice('Error: the CSV file must be 5 MB or smaller.');
+      return;
+    }
+    try {
+      const preview = parseFowlImportCsv(await file.text(), fowl.fowls);
+      setImportPreview(preview);
+      setImportFileName(file.name);
+      if (preview.rows.length === 0) {
+        setClearNotice('No chickens are ready to import. Check the row messages below.');
+      }
+    } catch (err: unknown) {
+      setClearNotice(`Import parse failed: ${err instanceof Error ? err.message : String(err)}`);
+    }
+  }
+
+  async function handleImportChickens() {
+    if (!importPreview || importPreview.rows.length === 0) return;
+    const ready = importPreview.rows.length;
+    const skipped = importPreview.duplicateCount;
+    if (
+      !window.confirm(
+        `Import ${ready} chicken${ready === 1 ? '' : 's'}?${skipped > 0 ? ` ${skipped} duplicate row${skipped === 1 ? '' : 's'} will be skipped.` : ''}\n\nParent names are kept as text; lineage links are not created by this import.`,
+      )
+    ) {
+      return;
+    }
+
+    setImportingChickens(true);
+    setClearNotice('');
+    try {
+      const {
+        data: { user },
+      } = await supabase.auth.getUser();
+      if (!user) {
+        setClearNotice('Error: you must be signed in to import chickens.');
+        return;
+      }
+
+      let imported = 0;
+      const failures: string[] = [];
+      for (const row of importPreview.rows) {
+        const result = await insertFowl(toFowlInsertPayload(row, user.id));
+        if (result.error) {
+          failures.push(`Row ${row.row}: ${result.error}`);
+        } else {
+          imported++;
+        }
+      }
+
+      window.dispatchEvent(new Event('admin-profile-update'));
+      await fowl.fetchDatabaseResources();
+      setImportPreview(null);
+      setImportFileName('');
+
+      if (failures.length > 0) {
+        setClearNotice(
+          `Imported ${imported} of ${ready} chickens. ${failures.length} row${failures.length === 1 ? '' : 's'} failed. First error — ${failures[0]}`,
+        );
+      } else {
+        setClearNotice(
+          `Imported ${imported} chicken${imported === 1 ? '' : 's'} successfully${skipped > 0 ? `; ${skipped} duplicate row${skipped === 1 ? '' : 's'} skipped` : ''}.`,
+        );
+      }
+    } catch (err: unknown) {
+      setClearNotice(`Import failed: ${err instanceof Error ? err.message : String(err)}`);
+    } finally {
+      setImportingChickens(false);
+      window.setTimeout(() => setClearNotice(''), 8000);
     }
   }
 
@@ -1426,6 +1534,102 @@ export default function SettingsPage() {
                     for full media.
                   </span>
                 </div>
+              </Field>
+            </SectionCard>
+            <SectionCard
+              title="Import Chickens (CSV)"
+              description="Bulk-add chickens from a spreadsheet CSV. Existing names, codes, and wing bands are skipped."
+            >
+              <Field
+                label="Download Template"
+                description="CSV with the supported columns and one example row. Delete the example before importing your own birds."
+              >
+                <button
+                  type="button"
+                  onClick={downloadChickenImportTemplate}
+                  className="flex cursor-pointer items-center gap-2 rounded-md border border-slate-200 bg-white px-5 py-2.5 text-xs font-bold text-slate-700 transition-all hover:bg-slate-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
+                >
+                  <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                  Download CSV template
+                </button>
+              </Field>
+              <Field
+                label="Upload CSV"
+                description="Required: Name, Sex, Breed. Optional: Code, feather colour, birthdate, weight, height, wing band, status, Cock/Hen names, and notes. Parent names are stored as text only; lineage links are not created."
+              >
+                <div className="flex flex-wrap items-center gap-3">
+                  <input
+                    ref={importInputRef}
+                    type="file"
+                    accept=".csv,text/csv"
+                    className="hidden"
+                    onChange={handleChickenImportFile}
+                  />
+                  <button
+                    type="button"
+                    onClick={() => importInputRef.current?.click()}
+                    disabled={importingChickens}
+                    className="flex cursor-pointer items-center gap-2 rounded-md bg-emerald-600 px-5 py-2.5 text-xs font-bold text-white transition-all hover:bg-emerald-700 disabled:opacity-50"
+                  >
+                    <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                    Choose CSV file
+                  </button>
+                  {importFileName && (
+                    <span className="text-muted-foreground text-xs font-semibold">
+                      {importFileName}
+                    </span>
+                  )}
+                </div>
+
+                {importPreview && (
+                  <div className="mt-3 space-y-2 rounded-md border border-slate-200 bg-slate-50 p-3 dark:border-slate-700 dark:bg-slate-900/60">
+                    <p className="text-xs font-bold text-slate-700 dark:text-slate-200">
+                      {importPreview.rows.length} ready to import · {importPreview.duplicateCount}{' '}
+                      duplicate{importPreview.duplicateCount === 1 ? '' : 's'} skipped ·{' '}
+                      {importPreview.issues.filter((issue) => issue.severity === 'error').length}{' '}
+                      error
+                      {importPreview.issues.filter((issue) => issue.severity === 'error').length ===
+                      1
+                        ? ''
+                        : 's'}
+                    </p>
+                    {importPreview.issues.length > 0 && (
+                      <ul className="space-y-1">
+                        {importPreview.issues.slice(0, 6).map((issue, index) => (
+                          <li
+                            key={`${issue.row}-${index}`}
+                            className={`text-xs font-medium ${
+                              issue.severity === 'error'
+                                ? 'text-rose-700 dark:text-rose-300'
+                                : 'text-amber-700 dark:text-amber-300'
+                            }`}
+                          >
+                            Row {issue.row}: {issue.message}
+                          </li>
+                        ))}
+                        {importPreview.issues.length > 6 && (
+                          <li className="text-muted-foreground text-xs font-medium">
+                            +{importPreview.issues.length - 6} more message
+                            {importPreview.issues.length - 6 === 1 ? '' : 's'}
+                          </li>
+                        )}
+                      </ul>
+                    )}
+                    <button
+                      type="button"
+                      onClick={handleImportChickens}
+                      disabled={importingChickens || importPreview.rows.length === 0}
+                      className="flex cursor-pointer items-center gap-2 rounded-md bg-slate-900 px-4 py-2 text-xs font-bold text-white transition-all hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-white dark:text-slate-900"
+                    >
+                      {importingChickens && (
+                        <span className="h-3 w-3 animate-spin rounded-full border-2 border-current border-t-transparent" />
+                      )}
+                      {importingChickens
+                        ? 'Importing...'
+                        : `Import ${importPreview.rows.length} chicken${importPreview.rows.length === 1 ? '' : 's'}`}
+                    </button>
+                  </div>
+                )}
               </Field>
             </SectionCard>
             <SectionCard
