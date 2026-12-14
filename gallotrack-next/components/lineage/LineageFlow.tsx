@@ -739,7 +739,7 @@ export default function LineageFlow({
         {crisscross.isCrisscross && (
           <div
             className="absolute z-10 -translate-y-1/2"
-            style={{ left: pair.hubX + 16, top: pair.hubY + 10 }}
+            style={{ left: pair.hubX + 16, top: pair.hubY + 40 }}
           >
             <CrisscrossBadge classification={crisscross} compact />
           </div>
