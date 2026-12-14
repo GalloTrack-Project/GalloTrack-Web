@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lineage Tree Card Alignment - 2026-12-14</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --bg: #080c12;
+    --panel: #0f172a;
+    --panel-2: #111c30;
+    --line: #1e293b;
+    --text: #e2e8f0;
+    --text-2: #94a3b8;
+    --cyan: #22d3ee;
+    --green: #86efac;
+    --gold: #f6b93b;
+    --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+    --r: 14px;
+  }
+  * { box-sizing: border-box; }
+  html { color-scheme: dark; }
+  body {
+    margin: 0;
+    background: radial-gradient(circle at 15% 0%, #122033 0%, var(--bg) 45%);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.65;
+  }
+  .shell { max-width: 1180px; margin: 0 auto; padding: 48px 24px 72px; }
+  .eyebrow { font-family: var(--mono); font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--cyan); }
+  h1 { font-size: clamp(32px, 5vw, 54px); line-height: 1.05; letter-spacing: -.03em; margin: 12px 0 14px; font-weight: 900; }
+  .lede { max-width: 78ch; color: var(--text-2); font-size: 17px; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+  .chip { font-family: var(--mono); font-size: 11px; border: 1px solid var(--line); background: var(--panel); color: var(--text-2); padding: 7px 10px; border-radius: 999px; }
+  .grid { display: grid; gap: 16px; margin-top: 28px; }
+  .grid.two { grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); }
+  .panel { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border: 1px solid var(--line); border-radius: var(--r); padding: 22px; }
+  h2 { font-size: 24px; letter-spacing: -.02em; margin: 42px 0 12px; }
+  h3 { font-size: 16px; margin: 0 0 8px; }
+  p { margin: 8px 0; color: var(--text-2); }
+  strong { color: var(--text); }
+  code { font-family: var(--mono); font-size: .88em; color: var(--cyan); background: #07111f; border: 1px solid var(--line); border-radius: 6px; padding: 1px 6px; }
+  .swatches { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-top: 14px; }
+  .sw { display: flex; align-items: center; gap: 10px; border: 1px solid var(--line); border-radius: 10px; padding: 10px; background: #0b1424; }
+  .sw i { width: 34px; height: 34px; border-radius: 10px; border: 1px solid #111; flex: 0 0 auto; }
+  .sw b { display: block; font-size: 12px; }
+  .sw span { display: block; font-family: var(--mono); font-size: 10px; color: var(--text-2); }
+  .tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; margin-top: 12px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { font-family: var(--mono); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-2); background: #0b1424; }
+  tr:last-child td { border-bottom: 0; }
+  .ok { color: var(--green); font-weight: 700; }
+  .warn { color: var(--gold); font-weight: 700; }
+  .fail { color: #fda4af; font-weight: 700; }
+  .shots { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; margin-top: 14px; }
+  figure { margin: 0; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: #0b1424; }
+  figure img { display: block; width: 100%; height: auto; }
+  figcaption { padding: 10px 12px; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
+  .callout { border-left: 3px solid var(--cyan); background: #0b1525; border-radius: 0 12px 12px 0; padding: 14px 18px; margin-top: 16px; }
+  .callout.warn { border-left-color: var(--gold); }
+  ul { margin: 8px 0 0; padding-left: 20px; color: var(--text-2); }
+  li { margin: 5px 0; }
+  .footer { margin-top: 40px; border-top: 1px solid var(--line); padding-top: 16px; font-family: var(--mono); font-size: 10.5px; color: var(--text-2); }
+  a { color: var(--cyan); }
+</style>
+</head>
+<body>
+<main class="shell">
+  <div class="eyebrow">GalloTrack / Lineage Directory / 2026-12-14</div>
+  <h1>Lineage Tree Card Alignment</h1>
+  <p class="lede">The pedigree cards now follow the UI Standard instead of the earlier sticker-poster exception: standard card surface, 1px border, 10px radius, <code>shadow-xs</code>, 16px names and 14px details. Generation is carried by a 4px role accent strip. The tree canvas and connectors were brought back onto the same tokens, and the custom display font was removed.</p>
+
+  <div class="meta">
+    <span class="chip">branch: feat/lineage-sticker-tree</span>
+    <span class="chip">base: develop (7ab528a)</span>
+    <span class="chip">local only, not pushed</span>
+    <span class="chip">no data or topology changes</span>
+  </div>
+
+  <div class="grid two">
+    <section class="panel">
+      <h3>Why this changed</h3>
+      <p>The previous sticker cards used a 28px radius, a 4px near-black outline, a hard 6px shadow, saturated fills, 9px details and Baloo 2. That read as a separate product surface and failed the Standard's 12px absolute type floor.</p>
+      <p>The new card keeps the family-tree identity through a single role accent, but every surface, border, radius, shadow, text and focus value now comes from the shared tokens.</p>
+    </section>
+    <section class="panel">
+      <h3>Readability contract</h3>
+      <p>Names are <strong>16px/700</strong>; sex, code, feather colour, wing band, status, offspring and record use <strong>14px/500-600</strong>; the root tag is 12px. The compact status/record components are overridden to 14px inside tree cards.</p>
+      <p>The node grew from 232x116 to <strong>232x168</strong> so a two-line name plus a two-row footer fits without clipping. All eight fixture cards measured <code>scrollHeight === clientHeight</code> at 1440 and 390.</p>
+    </section>
+  </div>
+
+  <h2>Constitution mapping</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Rule</th><th>Tree card</th><th>Notes</th></tr></thead>
+      <tbody>
+        <tr><td>Surface</td><td><code>bg-card text-card-foreground</code></td><td>Same as the flat parent-picker card and every other app card</td></tr>
+        <tr><td>Border</td><td><code>border border-border</code></td><td>1px; the 4px role strip is the only lineage-specific accent</td></tr>
+        <tr><td>Radius</td><td><code>rounded-xl</code></td><td>10px, the Standard's card radius</td></tr>
+        <tr><td>Elevation</td><td><code>shadow-xs</code></td><td>No hard offset or ambient poster shadow</td></tr>
+        <tr><td>Card title</td><td>16px / 700</td><td>Body scale; fits the 232px node without turning every name into a heading</td></tr>
+        <tr><td>Details</td><td>14px / 500-600</td><td>Sex, code, feather colour, wing band, offspring and record</td></tr>
+        <tr><td>Metadata floor</td><td>12px / 600</td><td>Root tag and the remaining compact chrome</td></tr>
+        <tr><td>Focus</td><td>2px brand-orange ring, 2px offset</td><td>Same as the rest of the app</td></tr>
+        <tr><td>Dark mode</td><td>Standard dark <code>--card</code>, <code>--border</code>, <code>--muted</code></td><td>The light-paper canvas and ink outline are gone</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>What changed in the tree</h2>
+  <div class="grid two">
+    <section class="panel">
+      <h3>Cards</h3>
+      <ul>
+        <li>Removed the saturated role fill, gloss, 4px ink outline, 28px radius and hard shadow.</li>
+        <li>Added a 4px role accent strip: Cock lime, Hen sky, Offspring lavender, Grand-offspring amber.</li>
+        <li>Details raised from 9px to 14px; names raised from 13px to 16px.</li>
+        <li>The low-sample chip is suppressed inside tree cards so the record pill can stay on its own footer row.</li>
+        <li>Crisscross uses the icon-only badge in the card; its full label, reason and tooltip remain on the badge.</li>
+        <li>ParentPairBranch still renders the flat default card, with no role accent or tree typography.</li>
+      </ul>
+    </section>
+    <section class="panel">
+      <h3>Canvas and chrome</h3>
+      <ul>
+        <li>Canvas uses <code>--card</code>/<code>--muted</code>, a 1px border, 10px radius and <code>shadow-xs</code>.</li>
+        <li>Connectors are 2px <code>--muted-foreground</code> instead of 4px ink.</li>
+        <li>Generation pills, pair dots, code labels and collapse controls use the standard surface/border tokens and 12px type.</li>
+        <li>Baloo 2 was removed; the tree uses the app's Manrope/Geist stack.</li>
+        <li>The dot grid is a faint <code>--border</code> texture, not a paper poster.</li>
+      </ul>
+    </section>
+  </div>
+
+  <h2>Role accents</h2>
+  <p>These four tokens are now accent-only. They are never used as a text background, so the Standard's surface and contrast rules still apply to every card.</p>
+  <div class="swatches">
+    <div class="sw"><i style="background:#86d95a"></i><div><b>Cock</b><span>--lineage-cock #86d95a</span></div></div>
+    <div class="sw"><i style="background:#45b0e8"></i><div><b>Hen</b><span>--lineage-hen #45b0e8</span></div></div>
+    <div class="sw"><i style="background:#b79bf2"></i><div><b>Offspring</b><span>--lineage-offspring #b79bf2</span></div></div>
+    <div class="sw"><i style="background:#f6b93b"></i><div><b>Grand-offspring</b><span>--lineage-grand #f6b93b</span></div></div>
+  </div>
+
+  <h2>Before and after</h2>
+  <p>The before shots are the original flat tree at the same eight-bird fixture. The after shots are the aligned cards in both themes.</p>
+  <div class="shots">
+    <figure><img src="screenshots/lineage-sticker-before-desktop.png" alt="Before: flat lineage tree at 1440px" /><figcaption>Before - desktop 1440</figcaption></figure>
+    <figure><img src="screenshots/lineage-tree-after-light-desktop.png" alt="After: aligned lineage tree at 1440px, light theme" /><figcaption>After - desktop 1440 - light</figcaption></figure>
+    <figure><img src="screenshots/lineage-sticker-before-mobile.png" alt="Before: flat lineage tree at 390px" /><figcaption>Before - mobile 390</figcaption></figure>
+    <figure><img src="screenshots/lineage-tree-after-light-mobile.png" alt="After: aligned lineage tree at 390px, light theme" /><figcaption>After - mobile 390 - light</figcaption></figure>
+    <figure><img src="screenshots/lineage-tree-after-dark-desktop.png" alt="After: aligned lineage tree at 1440px, dark theme" /><figcaption>After - desktop 1440 - dark</figcaption></figure>
+    <figure><img src="screenshots/lineage-tree-after-dark-mobile.png" alt="After: aligned lineage tree at 390px, dark theme" /><figcaption>After - mobile 390 - dark</figcaption></figure>
+  </div>
+
+  <p class="callout warn"><strong>Mobile:</strong> the tree still auto-fits the available width at 390px. Card type is 16/14 at 100%; the existing scale-to-fit behavior is unchanged so the whole pedigree remains visible. If full-size cards are preferred on phones, the next step is a deliberate horizontal-pan mode rather than shrinking the type.</p>
+
+  <h2>Verification</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>Check</th><th>Result</th></tr></thead>
+      <tbody>
+        <tr><td>Typecheck</td><td><span class="ok">PASS</span> - <code>tsc --noEmit</code></td></tr>
+        <tr><td>Standard gates + encoding</td><td><span class="ok">PASS</span> - no sub-12 regression, no raw hex, no naked outline-none, 831 files clean</td></tr>
+        <tr><td>Lineage tests</td><td><span class="ok">PASS</span> - 46 tests across <code>LineageFlow</code> and <code>lineage-graph</code></td></tr>
+        <tr><td>Card fit probe</td><td><span class="ok">PASS</span> - all eight cards <code>scrollHeight === clientHeight</code> at 1440 and 390</td></tr>
+        <tr><td>Full suite</td><td><span class="ok">PASS</span> - 172 files / 1,554 tests under <code>vmThreads</code> (137.8s)</td></tr>
+        <tr><td>Production build</td><td><span class="ok">PASS</span> - exit 0; 0 errors, 199 pre-existing warnings</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <p class="callout warn"><strong>Gate note:</strong> <code>npm run gate</code> reaches Vitest, but the default forks pool is unstable on this workstation: one run timed out starting workers, another hit a 5s timeout in <code>FowlLists.test.tsx</code>. That file passes 16/16 in isolation, and the complete suite passes under <code>--pool=vmThreads --testTimeout=120000</code> (172 files / 1,554 tests). Standard gates, typecheck, ESLint (0 errors) and encoding all pass, so this is an environment limitation rather than a test or code failure.</p>
+
+  <h2>Files</h2>
+  <div class="tablewrap">
+    <table>
+      <thead><tr><th>File</th><th>Change</th></tr></thead>
+      <tbody>
+        <tr><td><code>components/lineage/LineageBirdCard.tsx</code></td><td>Standard surface/type, role accent, 48px photo, icon-only crisscross, two-row footer</td></tr>
+        <tr><td><code>components/lineage/LineageFlow.tsx</code></td><td>Standard canvas/chrome, 2px muted connectors, 12px labels, tree variant</td></tr>
+        <tr><td><code>components/lineage/LineagePairBadge.tsx</code></td><td>Compact junction dot on standard card tokens</td></tr>
+        <tr><td><code>components/CrisscrossBadge.tsx</code></td><td><code>iconOnly</code> option for fixed-width tree cards</td></tr>
+        <tr><td><code>app/globals.css</code></td><td>Removed sticker/paper/ink tokens; added role-accent card styles and standard tree chrome</td></tr>
+        <tr><td><code>app/layout.tsx</code></td><td>Removed Baloo 2</td></tr>
+        <tr><td><code>lib/lineage-graph.ts</code></td><td>Node height 116 to 168</td></tr>
+        <tr><td><code>LineageFlow.test.tsx</code>, <code>lineage-graph.test.ts</code>, <code>icons-and-metadata.test.ts</code></td><td>Tree-role and geometry assertions updated</td></tr>
+        <tr><td><code>docs/screenshots/lineage-tree-after-*.png</code></td><td>Final desktop/mobile light/dark captures</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <h2>Next steps</h2>
+  <ul>
+    <li>If mobile readability needs full-size cards, add a compact horizontal-pan mode instead of lowering the type floor.</li>
+    <li>The remaining sub-12 allowlist entries are the flat ParentPairBranch path, sidebar labels, table cells and compact shared badges; they can be migrated separately.</li>
+    <li>No data, schema, topology, pair or crisscross logic was changed.</li>
+  </ul>
+
+  <div class="footer">GalloTrack - Lineage Tree Card Alignment - 2026-12-14 - presentation only, local branch, no push.</div>
+</main>
+</body>
+</html>

@@ -328,9 +328,9 @@ describe('lineage graph — layout', () => {
   })!;
   const layout = layoutLineageTopology(topology);
 
-  it('uses the shared 232 x 116 card geometry constants', () => {
+  it('uses the shared 232 x 168 card geometry constants', () => {
     expect(LINEAGE_NODE_WIDTH).toBe(232);
-    expect(LINEAGE_NODE_HEIGHT).toBe(116);
+    expect(LINEAGE_NODE_HEIGHT).toBe(168);
     layout.nodes.forEach((node) => {
       expect(node.width).toBe(LINEAGE_NODE_WIDTH);
       expect(node.height).toBe(LINEAGE_NODE_HEIGHT);

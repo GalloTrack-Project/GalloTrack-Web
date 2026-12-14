@@ -50,23 +50,15 @@ export function SexMark({
   fowl,
   className = '',
   showWord = true,
-  monochrome = false,
 }: {
   fowl: Pick<FowlRecord, 'gender'>;
   className?: string;
   showWord?: boolean;
-  /** Use near-black ink on saturated sticker fills. */
-  monochrome?: boolean;
 }) {
   const label = sexLabel(fowl);
   const Icon = label === 'Hen' ? Venus : label === 'Cock' ? Mars : CircleHelp;
-  const tone = monochrome
-    ? 'text-lineage-ink'
-    : label === 'Hen'
-      ? 'text-hen'
-      : label === 'Cock'
-        ? 'text-cock'
-        : 'text-muted-foreground';
+  const tone =
+    label === 'Hen' ? 'text-hen' : label === 'Cock' ? 'text-cock' : 'text-muted-foreground';
   return (
     <span className={`inline-flex min-w-0 items-center gap-1 font-black ${tone} ${className}`}>
       <Icon className="h-3 w-3 shrink-0" aria-hidden="true" />
@@ -75,7 +67,7 @@ export function SexMark({
   );
 }
 
-export type LineageStickerRole = 'cock' | 'hen' | 'offspring' | 'grand';
+export type LineageTreeRole = 'cock' | 'hen' | 'offspring' | 'grand';
 
 export interface LineageBirdCardProps {
   fowl: FowlRecord;
@@ -94,9 +86,9 @@ export interface LineageBirdCardProps {
   dataNodeId?: string;
   testId?: string;
   className?: string;
-  /** Default keeps form/parent-picker cards flat; sticker is the tree canvas. */
-  variant?: 'default' | 'sticker';
-  stickerRole?: LineageStickerRole;
+  /** Default keeps form/parent-picker cards flat; tree is the pedigree canvas. */
+  variant?: 'default' | 'tree';
+  treeRole?: LineageTreeRole;
 }
 
 export default function LineageBirdCard({
@@ -117,10 +109,10 @@ export default function LineageBirdCard({
   testId = 'lineage-bird-card',
   className = '',
   variant = 'default',
-  stickerRole = 'offspring',
+  treeRole = 'offspring',
 }: LineageBirdCardProps) {
   const t = useT();
-  const sticker = variant === 'sticker';
+  const treeCard = variant === 'tree';
   const fightsEnabled = canFight(fowl);
   const feather = featherColorOf(fowl);
   const wingBand = fightsEnabled ? (fowl.wing_band || '').trim() : '';
@@ -130,8 +122,8 @@ export default function LineageBirdCard({
       type="button"
       data-testid={testId}
       data-node-id={dataNodeId}
-      data-sticker={sticker ? 'true' : undefined}
-      data-sticker-role={sticker ? stickerRole : undefined}
+      data-tree-card={treeCard ? 'true' : undefined}
+      data-tree-role={treeCard ? treeRole : undefined}
       onClick={onClick}
       onDoubleClick={onDoubleClick}
       aria-label={label}
@@ -145,14 +137,14 @@ export default function LineageBirdCard({
         }`
       }
       className={
-        sticker
-          ? `lineage-sticker lineage-sticker-${stickerRole} group relative flex h-full w-full cursor-pointer flex-col overflow-hidden p-2.5 text-left focus-visible:ring-4 focus-visible:ring-lineage-ink focus-visible:ring-offset-4 focus-visible:ring-offset-lineage-paper focus-visible:outline-none ${
+        treeCard
+          ? `lineage-tree-card lineage-tree-card-${treeRole} bg-card text-card-foreground group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border border-border p-2 text-left shadow-xs transition-[border-color,box-shadow,opacity] focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none ${
               isSelected
-                ? 'ring-4 ring-lineage-ink ring-offset-4 ring-offset-lineage-paper'
+                ? 'border-brand-orange ring-2 ring-brand-orange/45'
                 : isHighlighted
-                  ? 'ring-4 ring-lineage-ink/45 ring-offset-2 ring-offset-lineage-paper'
-                  : ''
-            } ${isRoot ? 'lineage-sticker-root' : ''} ${
+                  ? 'border-brand-orange/70 ring-2 ring-brand-orange/25'
+                  : 'hover:border-brand-orange/60'
+            } ${isRoot ? 'bg-accent-soft/35 border-primary/30' : ''} ${
               isDimmed ? 'opacity-40 saturate-50' : ''
             } ${className}`
           : `bg-card group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border p-2.5 text-left shadow-xs transition-[border-color,box-shadow,opacity] focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none ${
@@ -173,28 +165,22 @@ export default function LineageBirdCard({
           imageUrl={fowl.image_url}
           photoPath={fowl.photo_path}
           photoThumbPath={fowl.photo_thumb_path}
-          size={56}
+          size={treeCard ? 48 : 56}
           shape="square"
           interactive={false}
           className={
-            sticker
-              ? `h-14 w-14 shrink-0 rounded-lg border-[3px] border-lineage-ink ring-2 ${
-                  sexLabel(fowl) === 'Hen'
-                    ? 'ring-hen'
-                    : sexLabel(fowl) === 'Cock'
-                      ? 'ring-cock'
-                      : 'ring-lineage-ink/30'
-                }`
+            treeCard
+              ? 'border-border h-12 w-12 shrink-0 rounded-md border'
               : 'border-border h-14 w-14 shrink-0 rounded-lg border'
           }
           fallback={
             <span
-              className={`flex h-full w-full items-center justify-center text-[11px] font-black ${
-                sticker
-                  ? 'bg-white/40 text-lineage-ink'
-                  : sexLabel(fowl) === 'Hen'
-                    ? 'bg-hen-bg text-hen'
-                    : 'bg-cock-bg text-cock'
+              className={`flex h-full w-full items-center justify-center font-black ${
+                treeCard ? 'text-sm' : 'text-[11px]'
+              } ${
+                sexLabel(fowl) === 'Hen'
+                  ? 'bg-hen-bg text-hen'
+                  : 'bg-cock-bg text-cock'
               }`}
               aria-hidden="true"
             >
@@ -203,8 +189,10 @@ export default function LineageBirdCard({
           }
           unavailableFallback={
             <span
-              className={`flex h-full w-full items-center justify-center p-0.5 text-center text-[7px] leading-tight font-bold break-words ${
-                sticker ? 'text-lineage-ink/80' : 'text-muted-foreground'
+              className={`flex h-full w-full items-center justify-center p-0.5 text-center leading-tight break-words ${
+                treeCard
+                  ? 'text-muted-foreground text-xs font-medium'
+                  : 'text-muted-foreground text-[7px] font-bold'
               }`}
             >
               {t('registry.cardPhotoUnavailable')}
@@ -215,33 +203,29 @@ export default function LineageBirdCard({
         <div className="flex min-w-0 flex-1 flex-col">
           <div className="flex min-w-0 items-start gap-1">
             <p
-              className={`line-clamp-2 min-w-0 flex-1 leading-tight font-black ${
-                sticker ? 'text-lineage-ink text-[13px]' : 'text-card-foreground text-xs'
+              className={`line-clamp-2 min-w-0 flex-1 leading-tight ${
+                treeCard
+                  ? 'text-card-foreground text-base font-bold'
+                  : 'text-card-foreground text-xs font-black'
               }`}
               title={fowl.name}
             >
               {fowl.name}
             </p>
             {isRoot && (
-              <span
-                className={
-                  sticker
-                    ? 'bg-lineage-pink text-lineage-ink shrink-0 rounded-full border-2 border-lineage-ink px-1.5 py-0.5 text-xs font-black tracking-wider uppercase'
-                    : 'bg-primary text-primary-foreground shrink-0 rounded px-1 py-0.5 text-xs font-black tracking-wider uppercase'
-                }
-              >
+              <span className="bg-primary text-primary-foreground shrink-0 rounded px-1.5 py-0.5 text-xs font-semibold tracking-wide uppercase">
                 {t('lineageDirectory.rootTag')}
               </span>
             )}
           </div>
 
           <div className="mt-0.5 flex min-w-0 flex-wrap items-center gap-1">
-            <SexMark fowl={fowl} monochrome={sticker} className="text-[9px]" />
+            <SexMark fowl={fowl} className={treeCard ? 'lineage-sex-mark text-sm' : 'text-[9px]'} />
             {code && (
               <span
                 className={
-                  sticker
-                    ? 'border-lineage-ink/40 bg-white/35 text-lineage-ink shrink-0 rounded border px-1 py-0.5 font-mono text-[9px] font-black uppercase'
+                  treeCard
+                    ? 'border-border bg-muted text-foreground shrink-0 rounded border px-1.5 py-0.5 font-mono text-sm font-semibold uppercase'
                     : 'border-border bg-muted text-foreground shrink-0 rounded border px-1 py-0.5 font-mono text-[9px] font-black uppercase'
                 }
               >
@@ -253,14 +237,15 @@ export default function LineageBirdCard({
                 classification={crisscross.classification}
                 pairName={crisscross.pairName}
                 compact
-                className="px-1"
+                iconOnly={treeCard}
+                className={treeCard ? 'px-1.5' : 'px-1'}
               />
             )}
           </div>
 
           <p
-            className={`mt-0.5 truncate text-[9px] font-semibold ${
-              sticker ? 'text-lineage-ink/80' : 'text-muted-foreground'
+            className={`mt-0.5 truncate font-semibold ${
+              treeCard ? 'text-muted-foreground text-sm font-medium' : 'text-muted-foreground text-[9px]'
             }`}
             title={feather}
           >
@@ -268,8 +253,10 @@ export default function LineageBirdCard({
           </p>
           {wingBand && (
             <p
-              className={`truncate text-[9px] font-semibold ${
-                sticker ? 'text-lineage-ink/80' : 'text-muted-foreground'
+              className={`truncate font-semibold ${
+                treeCard
+                  ? 'text-muted-foreground text-sm font-medium'
+                  : 'text-muted-foreground text-[9px]'
               }`}
               title={wingBand}
             >
@@ -279,20 +266,20 @@ export default function LineageBirdCard({
         </div>
       </div>
 
-      <div className="mt-auto flex min-w-0 items-center justify-between gap-1 pt-1.5">
+      <div
+        className={`mt-auto flex min-w-0 items-center justify-between gap-1 ${
+          treeCard ? 'flex-wrap gap-y-1 pt-1' : 'pt-1.5'
+        }`}
+      >
         <div className="flex min-w-0 items-center gap-1">
           <LineageStatusBadge
             fowl={fowl}
             compact
-            className={
-              sticker
-                ? 'lineage-status-badge border-lineage-ink/30 bg-white/40 text-lineage-ink'
-                : undefined
-            }
+            className={treeCard ? 'lineage-status-badge' : undefined}
           />
           <span
-            className={`shrink-0 text-[9px] font-bold ${
-              sticker ? 'text-lineage-ink/80' : 'text-muted-foreground'
+            className={`shrink-0 font-semibold ${
+              treeCard ? 'text-muted-foreground text-sm' : 'text-muted-foreground text-[9px]'
             }`}
           >
             {offspringCount} {t('lineageDirectory.offspringLabel').toLowerCase()}
@@ -303,17 +290,13 @@ export default function LineageBirdCard({
             <LineageRecordPill
               stats={stats}
               compact
-              showSampleNote={!sticker}
-              className={
-                sticker
-                  ? 'lineage-record-pill border-lineage-ink/30 bg-white/40 text-lineage-ink shrink-0'
-                  : 'shrink-0'
-              }
+              showSampleNote={!treeCard}
+              className={treeCard ? 'lineage-record-pill shrink-0' : 'shrink-0'}
             />
           ) : (
             <span
-              className={`shrink-0 text-[9px] font-bold ${
-                sticker ? 'text-lineage-ink/80' : 'text-muted-foreground'
+              className={`ml-auto shrink-0 font-semibold ${
+                treeCard ? 'text-muted-foreground text-sm' : 'text-muted-foreground text-[9px]'
               }`}
             >
               {t('lineageDirectory.noFights')}

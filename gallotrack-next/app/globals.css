@@ -70,22 +70,12 @@
   --hen: #be185d;
   --hen-bg: #fce7f3;
 
-  /* Lineage sticker tree: a deliberately scoped product surface. The paper
-     stays light in both themes; these tokens are the only exception to the
-     global radius/shadow scale, and are documented in the UI standard. */
-  --lineage-paper: #f7efe1;
-  --lineage-paper-dot: #d8c3a7;
-  --lineage-ink: #111111;
-  --lineage-ink-soft: #3b2a23;
-  --lineage-hen: #45b0e8;
+  /* Lineage tree role accents. These are accent strips only; card surfaces,
+     borders, text and elevation stay on the global tokens. */
   --lineage-cock: #86d95a;
+  --lineage-hen: #45b0e8;
   --lineage-offspring: #b79bf2;
   --lineage-grand: #f6b93b;
-  --lineage-pink: #f692b4;
-  --lineage-sticker-radius: 28px;
-  --lineage-sticker-outline: 4px;
-  --lineage-sticker-shadow: 0 6px 0 rgb(17 17 17 / 0.16);
-  --lineage-sticker-shadow-soft: 0 18px 32px rgb(17 17 17 / 0.18);
 
   --duration-fast: 150ms;
   --duration-base: 200ms;
@@ -176,18 +166,6 @@ html:has(.match-form-scroll) {
   --cock-bg: #172554;
   --hen: #f9a8d4;
   --hen-bg: #500724;
-
-  /* Night paper stays light; it is dimmed only enough to sit inside the dark
-     shell without glare. Ink and role fills keep their poster contrast. */
-  --lineage-paper: #e9dcc8;
-  --lineage-paper-dot: #c7b195;
-  --lineage-ink: #111111;
-  --lineage-ink-soft: #3b2a23;
-  --lineage-hen: #45b0e8;
-  --lineage-cock: #7fd154;
-  --lineage-offspring: #b094ee;
-  --lineage-grand: #f3b536;
-  --lineage-pink: #f38cae;
 }
 /* ROLE ACCENT — the shell sets data-role; owner inherits the primary green,
    admin swaps to amber. Contrast verified: white on #b45309 = 5.02:1,
@@ -266,14 +244,10 @@ html:has(.match-form-scroll) {
   --color-cock-bg: var(--cock-bg);
   --color-hen: var(--hen);
   --color-hen-bg: var(--hen-bg);
-  --color-lineage-paper: var(--lineage-paper);
-  --color-lineage-ink: var(--lineage-ink);
-  --color-lineage-ink-soft: var(--lineage-ink-soft);
   --color-lineage-hen: var(--lineage-hen);
   --color-lineage-cock: var(--lineage-cock);
   --color-lineage-offspring: var(--lineage-offspring);
   --color-lineage-grand: var(--lineage-grand);
-  --color-lineage-pink: var(--lineage-pink);
 
   /* Radius scale: three semantic sizes. sm = controls, md = cards/panels/modals,
      lg = large blocks. xl/2xl/3xl/4xl are pinned onto the same scale as a safety
@@ -300,7 +274,6 @@ html:has(.match-form-scroll) {
   --font-sans: var(--font-geist-sans);
   --font-display: var(--font-manrope);
   --font-mono: var(--font-geist-mono);
-  --font-lineage: var(--font-lineage-display);
 }
 
 
@@ -318,128 +291,85 @@ h4,
     "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
 }
 
-/* ── Lineage sticker tree ────────────────────────────────────────────────
-   Scoped product surface: paper stays light, nodes are saturated stickers
-   with a near-black outline and gloss, connectors are thick ink. The global
-   radius/shadow tokens stay untouched; these are lineage-only. */
+/* ── Lineage tree ───────────────────────────────────────────────────────
+   The tree uses the same surface, border, radius, shadow and type tokens as
+   every other card. The only lineage-specific treatment is a 4px role
+   accent strip, so generation stays scannable without changing the card
+   surface or the text contrast rules. */
 .lineage-canvas {
-  background: var(--lineage-paper);
-  border: 3px solid var(--lineage-ink);
-  border-radius: 24px;
-  box-shadow:
-    0 10px 0 rgb(17 17 17 / 0.08),
-    0 24px 44px rgb(17 17 17 / 0.16);
+  background: color-mix(in srgb, var(--muted) 30%, var(--card));
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-xs);
 }
 
-.lineage-sticker {
-  --lineage-fill: var(--lineage-offspring);
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  border: var(--lineage-sticker-outline) solid var(--lineage-ink);
-  border-radius: var(--lineage-sticker-radius);
-  background-color: var(--lineage-fill);
-  background-image: linear-gradient(
-    180deg,
-    color-mix(in srgb, var(--lineage-fill) 76%, #ffffff) 0%,
-    var(--lineage-fill) 44%,
-    color-mix(in srgb, var(--lineage-fill) 91%, #111111) 100%
-  );
-  box-shadow:
-    var(--lineage-sticker-shadow),
-    var(--lineage-sticker-shadow-soft);
-  color: var(--lineage-ink);
-  font-family: var(--font-lineage-display), var(--font-manrope), var(--font-geist-sans),
-    ui-sans-serif, system-ui, sans-serif;
-  text-align: left;
-  transition:
-    transform var(--duration-fast) ease-out,
-    box-shadow var(--duration-fast) ease-out;
+.lineage-tree-card {
+  --lineage-accent: var(--lineage-offspring);
+  border-top: 4px solid var(--lineage-accent);
 }
 
-.lineage-sticker::before {
-  content: "";
-  position: absolute;
-  inset: 3px 8px auto;
-  height: 38%;
-  border-radius: 22px 22px 48% 48%;
-  background: linear-gradient(180deg, rgb(255 255 255 / 0.62), rgb(255 255 255 / 0));
-  pointer-events: none;
+.lineage-tree-card-cock {
+  --lineage-accent: var(--lineage-cock);
+}
+.lineage-tree-card-hen {
+  --lineage-accent: var(--lineage-hen);
+}
+.lineage-tree-card-offspring {
+  --lineage-accent: var(--lineage-offspring);
+}
+.lineage-tree-card-grand {
+  --lineage-accent: var(--lineage-grand);
 }
 
-.lineage-sticker > * {
-  position: relative;
-  z-index: 1;
+/* The shared badges are 9px by default for fixed table cells. Tree cards
+   use the 12px caption floor instead. */
+.lineage-tree-card .lineage-status-badge,
+.lineage-tree-card .lineage-record-pill {
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.2;
 }
 
-.lineage-sticker:hover {
-  transform: translateY(-2px);
+.lineage-tree-card .lineage-sex-mark {
+  font-weight: 600;
 }
 
-.lineage-sticker-cock {
-  --lineage-fill: var(--lineage-cock);
+.lineage-tree-card .lineage-status-badge svg {
+  width: 14px;
+  height: 14px;
 }
-.lineage-sticker-hen {
-  --lineage-fill: var(--lineage-hen);
-}
-.lineage-sticker-offspring {
-  --lineage-fill: var(--lineage-offspring);
-}
-.lineage-sticker-grand {
-  --lineage-fill: var(--lineage-grand);
+
+.lineage-tree-card .lineage-record-pill {
+  margin-left: auto;
 }
 
 .lineage-gen-pill {
   display: inline-flex;
   align-items: center;
-  border: 2px solid var(--lineage-ink);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
   border-radius: 9999px;
-  background: var(--lineage-pink);
-  color: var(--lineage-ink);
-  font-family: var(--font-lineage-display), var(--font-manrope), var(--font-geist-sans),
-    ui-sans-serif, system-ui, sans-serif;
-  box-shadow: 0 3px 0 rgb(17 17 17 / 0.14);
+  background: var(--accent-soft);
+  color: var(--primary);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  box-shadow: var(--shadow-xs);
 }
 
 .lineage-pair-dot {
-  border: 3px solid var(--lineage-ink);
-  background: var(--lineage-paper);
-  color: var(--lineage-ink);
-  font-family: var(--font-lineage-display), var(--font-manrope), var(--font-geist-sans),
-    ui-sans-serif, system-ui, sans-serif;
-  box-shadow: 0 3px 0 rgb(17 17 17 / 0.14);
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--foreground);
+  font-size: 12px;
+  font-weight: 600;
+  box-shadow: var(--shadow-xs);
 }
 
 .lineage-code-label {
-  color: var(--lineage-ink-soft);
-  font-family: var(--font-lineage-display), var(--font-manrope), var(--font-geist-sans),
-    ui-sans-serif, system-ui, sans-serif;
-}
-
-/* Status and record tints stay readable on every role fill. The scoped
-   selectors outrank the components' semantic tone utilities without
-   touching those components elsewhere. */
-.lineage-sticker .lineage-status-badge,
-.lineage-sticker .lineage-record-pill {
-  border-color: color-mix(in srgb, var(--lineage-ink) 30%, transparent);
-  background-color: rgb(255 255 255 / 0.42);
-  color: var(--lineage-ink);
-}
-
-/* Let the record pill keep its place on the footer line; the low-sample
-   note is suppressed on sticker cards so the fixed-width node cannot
-   collide with the offspring count. */
-.lineage-sticker .lineage-record-pill {
-  margin-left: auto;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .lineage-sticker {
-    transition: none;
-  }
-  .lineage-sticker:hover {
-    transform: none;
-  }
+  color: var(--muted-foreground);
+  font-size: 12px;
+  font-weight: 600;
 }
 
 /* ANTI-GRAVITY FLOATING VISUAL EFFECTS */

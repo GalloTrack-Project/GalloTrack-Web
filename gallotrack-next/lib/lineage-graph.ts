@@ -120,7 +120,7 @@ export interface LineageLayoutOptions {
 export const FAMILY_TREE_GENERATIONS = 3;
 
 export const LINEAGE_NODE_WIDTH = 232;
-export const LINEAGE_NODE_HEIGHT = 116;
+export const LINEAGE_NODE_HEIGHT = 168;
 const NODE_GAP = 28;
 const CHAIN_GAP = 74;
 const ROW_GAP = 174;

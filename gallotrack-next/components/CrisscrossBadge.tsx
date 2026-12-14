@@ -10,6 +10,8 @@ type Props = {
   className?: string;
   /** Offspring tags show the breeding pair name in the tooltip. */
   pairName?: string | null;
+  /** Icon-only variant for fixed-width pedigree cards; the tooltip stays. */
+  iconOnly?: boolean;
 };
 
 /**
@@ -21,6 +23,7 @@ export default function CrisscrossBadge({
   compact = false,
   className,
   pairName,
+  iconOnly = false,
 }: Props) {
   if (!classification.isCrisscross) return null;
 
@@ -34,14 +37,15 @@ export default function CrisscrossBadge({
       aria-label={`CRISSCROSS${pairLabel ? ` (${pairLabel})` : ''}: ${classification.reason}`}
       title={tooltip}
       className={cn(
-        'inline-flex shrink-0 items-center gap-1 rounded-full border px-2 py-0.5 font-black tracking-tight uppercase',
+        'inline-flex shrink-0 items-center gap-1 rounded-full border py-0.5 font-black tracking-tight uppercase',
+        iconOnly ? 'px-1.5' : 'px-2',
         'text-xs',
         'border-amber-200 bg-amber-50 text-amber-700 dark:border-amber-800 dark:bg-amber-950/60 dark:text-amber-300',
         className,
       )}
     >
       <Repeat className={cn('shrink-0', compact ? 'h-3 w-3' : 'h-3.5 w-3.5')} aria-hidden="true" />
-      <span>CRISSCROSS</span>
+      {!iconOnly && <span>CRISSCROSS</span>}
     </span>
   );
 }

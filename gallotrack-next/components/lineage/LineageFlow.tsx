@@ -43,7 +43,7 @@ import {
   type LineageSexFilter,
   type LineageTreeFilters,
 } from '@/lib/lineage-filters';
-import LineageBirdCard, { type LineageStickerRole } from './LineageBirdCard';
+import LineageBirdCard, { type LineageTreeRole } from './LineageBirdCard';
 import LineagePairBadge from './LineagePairBadge';
 import LineageRecordPill from './LineageRecordPill';
 import LineageStatusBadge from './LineageStatusBadge';
@@ -72,8 +72,8 @@ export interface LineageFlowProps {
   onSortChange?: (sort: 'most' | 'name' | 'newest') => void;
   view?: 'tree' | 'table';
   onViewChange?: (view: 'tree' | 'table') => void;
-  /** Tree canvas surface. Default is the sticker poster; default variant is for previews/tests. */
-  variant?: 'default' | 'sticker';
+  /** Tree canvas card style. Default is flat for tests and parent pickers. */
+  variant?: 'default' | 'tree';
   filters?: LineageTreeFilters;
   onFiltersChange?: (filters: LineageTreeFilters) => void;
   rootName?: string | null;
@@ -142,7 +142,7 @@ export default function LineageFlow({
   onSortChange,
   view: viewProp,
   onViewChange,
-  variant = 'sticker',
+  variant = 'tree',
   filters: filtersProp,
   onFiltersChange,
   rootName,
@@ -569,11 +569,7 @@ export default function LineageFlow({
           }`}
           aria-expanded="false"
           title="Expand this branch"
-          className={`absolute -top-2 -right-2 z-10 inline-flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full px-1 text-[10px] font-black after:absolute after:-inset-2.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:outline-none ${
-            variant === 'sticker'
-              ? 'border-[3px] border-lineage-ink bg-lineage-paper text-lineage-ink shadow-[0_3px_0_rgba(17,17,17,0.14)] hover:bg-lineage-pink/40'
-              : 'border border-border bg-card text-foreground shadow-xs hover:bg-muted'
-          }`}
+          className="border-border bg-card text-foreground absolute -top-2 -right-2 z-10 inline-flex h-6 min-w-6 cursor-pointer items-center justify-center rounded-full border px-1 text-xs font-semibold shadow-xs after:absolute after:-inset-2.5 after:content-[''] hover:bg-muted focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:outline-none"
         >
           {node.hiddenDescendants > 0 ? `+${node.hiddenDescendants}` : <ChevronDown className="h-3 w-3" />}
         </button>
@@ -594,11 +590,7 @@ export default function LineageFlow({
         aria-label={`Collapse branch of ${node.fowl.name}`}
         aria-expanded="true"
         title="Collapse this branch"
-        className={`absolute -top-2 -right-2 z-10 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full after:absolute after:-inset-2.5 after:content-[''] focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:outline-none ${
-          variant === 'sticker'
-            ? 'border-[3px] border-lineage-ink bg-lineage-paper text-lineage-ink shadow-[0_3px_0_rgba(17,17,17,0.14)] hover:bg-lineage-pink/40'
-            : 'border border-border bg-card text-muted-foreground shadow-xs hover:bg-muted hover:text-foreground'
-        }`}
+        className="border-border bg-card text-muted-foreground absolute -top-2 -right-2 z-10 inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-full border text-xs font-semibold shadow-xs after:absolute after:-inset-2.5 after:content-[''] hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:outline-none"
       >
         <Minus className="h-3 w-3" />
       </button>
@@ -618,7 +610,7 @@ export default function LineageFlow({
     const rowNumber =
       (layout?.generations.findIndex((row) => row.gen === node.generation) ?? -1) + 1;
     const sex = sexLabel(fowl);
-    const stickerRole: LineageStickerRole =
+    const treeRole: LineageTreeRole =
       rowNumber <= 1
         ? sex === 'Hen'
           ? 'hen'
@@ -655,7 +647,7 @@ export default function LineageFlow({
           label={label}
           dataNodeId={node.id}
           variant={variant}
-          stickerRole={stickerRole}
+          treeRole={treeRole}
           onClick={() => selectBird(fowl)}
           onDoubleClick={() => focusBird(fowl)}
         />
@@ -687,7 +679,7 @@ export default function LineageFlow({
         />
         <span
           aria-hidden="true"
-          className="lineage-code-label absolute z-10 -translate-y-1/2 text-[10px] font-black whitespace-nowrap"
+          className="lineage-code-label absolute z-10 -translate-y-1/2 whitespace-nowrap"
           style={{ left: pair.hubX + 16, top: pair.hubY - 8 }}
         >
           {sireCode} × {damCode}
@@ -1148,11 +1140,10 @@ export default function LineageFlow({
           >
             <div
               aria-hidden="true"
-              className="pointer-events-none absolute inset-0 opacity-75"
+              className="pointer-events-none absolute inset-0 opacity-45"
               style={{
-                backgroundImage:
-                  'radial-gradient(circle, var(--lineage-paper-dot) 1.3px, transparent 1.3px)',
-                backgroundSize: '22px 22px',
+                backgroundImage: 'radial-gradient(circle, var(--border) 1px, transparent 1px)',
+                backgroundSize: '24px 24px',
               }}
             />
 
@@ -1175,7 +1166,7 @@ export default function LineageFlow({
                     className="absolute flex items-center gap-1.5"
                     style={{ left: 12, top: row.y - 32 }}
                   >
-                    <span className="lineage-gen-pill px-2.5 py-1 text-xs font-black tracking-wider uppercase">
+                    <span className="lineage-gen-pill px-2.5 py-1 font-semibold">
                       {rowIndex === 0
                         ? scope === 'founders'
                           ? t('lineageDirectory.generationFounders')
@@ -1188,13 +1179,13 @@ export default function LineageFlow({
                 <svg
                   width={layout.width}
                   height={layout.height}
-                  className="text-lineage-ink pointer-events-none absolute inset-0"
+                  className="text-muted-foreground pointer-events-none absolute inset-0"
                   aria-hidden="true"
                 >
                   <g
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={4}
+                    strokeWidth={2}
                     strokeLinecap="round"
                     strokeLinejoin="round"
                     vectorEffect="non-scaling-stroke"
