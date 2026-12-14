@@ -627,6 +627,11 @@ export function layoutLineageTopology(
       const childXs = children.map((child) => child.centerX);
       const minChildX = Math.min(...childXs);
       const maxChildX = Math.max(...childXs);
+      // Always include the hub in the bus. A pair with one visible child
+      // previously drew the bus at the child's x only, leaving the hub drop
+      // disconnected. Including hubX keeps every pair connected.
+      const busLeftX = Math.min(hubX, minChildX);
+      const busRightX = Math.max(hubX, maxChildX);
 
       return {
         ...pair,
@@ -641,10 +646,7 @@ export function layoutLineageTopology(
           `M ${hubX} ${marriageY} V ${hubY}`,
         ],
         dropPath: `M ${hubX} ${hubY} V ${busY}`,
-        busPath:
-          minChildX === maxChildX
-            ? `M ${minChildX} ${busY} V ${children[0].y}`
-            : `M ${minChildX} ${busY} H ${maxChildX}`,
+        busPath: `M ${busLeftX} ${busY} H ${busRightX}`,
         childPaths: children.map(
         (child) => `M ${child.centerX} ${busY} V ${child.y + LINEAGE_CHILD_LINK_OVERLAP}`,
       ),
@@ -665,16 +667,15 @@ export function layoutLineageTopology(
       const childXs = children.map((child) => child.centerX);
       const minChildX = Math.min(...childXs);
       const maxChildX = Math.max(...childXs);
+      const busLeftX = Math.min(parent.centerX, minChildX);
+      const busRightX = Math.max(parent.centerX, maxChildX);
       return {
         ...single,
         busY,
         parentX: parent.centerX,
         parentBottom,
         path: `M ${parent.centerX} ${parentBottom} V ${busY}`,
-        busPath:
-          minChildX === maxChildX
-            ? `M ${minChildX} ${busY} V ${children[0].y}`
-            : `M ${minChildX} ${busY} H ${maxChildX}`,
+        busPath: `M ${busLeftX} ${busY} H ${busRightX}`,
         childPaths: children.map(
         (child) => `M ${child.centerX} ${busY} V ${child.y + LINEAGE_CHILD_LINK_OVERLAP}`,
       ),

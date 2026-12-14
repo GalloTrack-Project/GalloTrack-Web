@@ -365,6 +365,55 @@ describe('lineage graph — layout', () => {
     expect(layout.nodes.every((n) => Number.isFinite(n.x) && Number.isFinite(n.y))).toBe(true);
   });
 
+  it('connects a single-child pair bus back to the hub', () => {
+    const index = buildLineageIndex([
+      bird({ id: 10, name: 'Solo Sire', gender: 'Rooster' }),
+      bird({ id: 11, name: 'Solo Hen', gender: 'Hen' }),
+      bird({ id: 12, name: 'Only Child', sire: 'Solo Sire', dam: 'Solo Hen' }),
+    ]);
+    const topology = buildLineageTopology(index, {
+      rootId: '12',
+      direction: 'down',
+      maxDepth: 1,
+      collapsed: new Set(),
+    })!;
+    const singleChildLayout = layoutLineageTopology(topology);
+    const pair = singleChildLayout.pairs.find((item) => item.key === '10|||11')!;
+    const child = singleChildLayout.nodes.find((node) => node.id === '12')!;
+    const left = Math.min(pair.hubX, child.centerX);
+    const right = Math.max(pair.hubX, child.centerX);
+
+    expect(pair.childPaths).toHaveLength(1);
+    expect(pair.busPath).toBe(`M ${left} ${pair.busY} H ${right}`);
+    expect(pair.childPaths[0]).toBe(
+      `M ${child.centerX} ${pair.busY} V ${child.y + LINEAGE_CHILD_LINK_OVERLAP}`,
+    );
+  });
+
+  it('connects a single-parent bus back to the parent', () => {
+    const index = buildLineageIndex([
+      bird({ id: 20, name: 'Single Sire', gender: 'Rooster' }),
+      bird({ id: 21, name: 'Only Offspring', sire: 'Single Sire', dam: '' }),
+    ]);
+    const topology = buildLineageTopology(index, {
+      rootId: '21',
+      direction: 'down',
+      maxDepth: 1,
+      collapsed: new Set(),
+    })!;
+    const singleChildLayout = layoutLineageTopology(topology);
+    const single = singleChildLayout.singles[0];
+    const parent = singleChildLayout.nodes.find((node) => node.id === single.parentId)!;
+    const child = singleChildLayout.nodes.find((node) => node.id === single.childIds[0])!;
+    const left = Math.min(parent.centerX, child.centerX);
+    const right = Math.max(parent.centerX, child.centerX);
+
+    expect(single.busPath).toBe(`M ${left} ${single.busY} H ${right}`);
+    expect(single.childPaths[0]).toBe(
+      `M ${child.centerX} ${single.busY} V ${child.y + LINEAGE_CHILD_LINK_OVERLAP}`,
+    );
+  });
+
   it('keeps each breeding pair adjacent', () => {
     layout.pairs.forEach((pair) => {
       const sire = layout.nodes.find((n) => n.id === pair.sireId)!;
