@@ -121,8 +121,8 @@ export const FAMILY_TREE_GENERATIONS = 3;
 
 export const LINEAGE_NODE_WIDTH = 232;
 export const LINEAGE_NODE_HEIGHT = 168;
-/** Draw child links a few px into the card's opaque 4px role border so subpixel scaling cannot leave a seam. */
-export const LINEAGE_CHILD_LINK_OVERLAP = 2;
+/** Draw child links into the card body so subpixel scaling or variable rendered card tops cannot leave a visible seam. */
+export const LINEAGE_CHILD_LINK_OVERLAP = 32;
 const NODE_GAP = 28;
 const CHAIN_GAP = 74;
 const ROW_GAP = 174;

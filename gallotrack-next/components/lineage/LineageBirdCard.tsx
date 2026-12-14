@@ -144,7 +144,7 @@ export default function LineageBirdCard({
                 : isHighlighted
                   ? 'border-brand-orange/70 ring-2 ring-brand-orange/25'
                   : 'hover:border-brand-orange/60'
-            } ${isRoot ? 'bg-accent-soft/35 border-primary/30' : ''} ${
+            } ${isRoot ? 'bg-[color-mix(in_srgb,var(--accent-soft)_35%,var(--card))] border-primary/30' : ''} ${
               isDimmed ? 'opacity-40 saturate-50' : ''
             } ${className}`
           : `bg-card group relative flex h-full w-full cursor-pointer flex-col overflow-hidden rounded-xl border p-2.5 text-left shadow-xs transition-[border-color,box-shadow,opacity] focus-visible:ring-2 focus-visible:ring-brand-orange focus-visible:ring-offset-2 focus-visible:ring-offset-background focus-visible:outline-none ${
