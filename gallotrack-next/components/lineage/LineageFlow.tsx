@@ -1179,35 +1179,36 @@ export default function LineageFlow({
                 <svg
                   width={layout.width}
                   height={layout.height}
-                  className="text-muted-foreground pointer-events-none absolute inset-0"
+                  viewBox={`0 0 ${layout.width} ${layout.height}`}
+                  shapeRendering="geometricPrecision"
+                  className="text-muted-foreground pointer-events-none absolute inset-0 overflow-visible"
                   aria-hidden="true"
                 >
                   <g
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth={2}
+                    strokeWidth={4}
                     strokeLinecap="round"
                     strokeLinejoin="round"
-                    vectorEffect="non-scaling-stroke"
                   >
                     {layout.pairs.map((pair) => (
                       <g key={pair.key}>
                         {pair.parentPaths.map((d, i) => (
-                          <path key={`p${i}`} d={d} vectorEffect="non-scaling-stroke" />
+                          <path key={`p${i}`} d={d} />
                         ))}
-                        <path d={pair.dropPath} vectorEffect="non-scaling-stroke" />
-                        <path d={pair.busPath} vectorEffect="non-scaling-stroke" />
+                        <path d={pair.dropPath} />
+                        <path d={pair.busPath} />
                         {pair.childPaths.map((d, i) => (
-                          <path key={`c${i}`} d={d} vectorEffect="non-scaling-stroke" />
+                          <path key={`c${i}`} d={d} />
                         ))}
                       </g>
                     ))}
                     {layout.singles.map((single) => (
                       <g key={single.parentId}>
-                        <path d={single.path} vectorEffect="non-scaling-stroke" />
-                        <path d={single.busPath} vectorEffect="non-scaling-stroke" />
+                        <path d={single.path} />
+                        <path d={single.busPath} />
                         {single.childPaths.map((d, i) => (
-                          <path key={`c${i}`} d={d} vectorEffect="non-scaling-stroke" />
+                          <path key={`c${i}`} d={d} />
                         ))}
                       </g>
                     ))}
