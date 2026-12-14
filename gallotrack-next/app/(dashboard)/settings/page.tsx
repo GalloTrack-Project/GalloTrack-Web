@@ -91,14 +91,21 @@ function Field({
   label,
   description,
   children,
+  stacked = false,
 }: {
   label: string;
   description?: string;
   children: React.ReactNode;
+  /** Put large content, such as an import preview, below the description instead of beside it. */
+  stacked?: boolean;
 }) {
   return (
-    <div className="flex flex-col justify-between gap-3 border-b border-slate-100 py-3.5 last:border-0 sm:flex-row sm:items-center dark:border-slate-700/50">
-      <div className="min-w-0 space-y-0.5">
+    <div
+      className={`flex flex-col gap-3 border-b border-slate-100 py-3.5 last:border-0 dark:border-slate-700/50 ${
+        stacked ? '' : 'sm:flex-row sm:items-center sm:justify-between'
+      }`}
+    >
+      <div className="min-w-0 flex-1 space-y-0.5">
         <span className="block text-sm font-extrabold text-slate-800 dark:text-slate-100">
           {label}
         </span>
@@ -108,7 +115,7 @@ function Field({
           </span>
         )}
       </div>
-      <div className="shrink-0">{children}</div>
+      <div className={`min-w-0 ${stacked ? 'w-full' : 'shrink-0'}`}>{children}</div>
     </div>
   );
 }
@@ -1525,14 +1532,6 @@ export default function SettingsPage() {
                     )}
                     {restoring ? 'Restoring...' : 'Restore JSON'}
                   </button>
-                  <span className="text-muted-foreground text-xs font-semibold">
-                    Accepts backups exported from this tab or admin console. Photos/videos not
-                    included — use{' '}
-                    <code className="rounded bg-slate-100 px-1 py-0.5 font-mono text-xs dark:bg-slate-800">
-                      npm run db:backup
-                    </code>{' '}
-                    for full media.
-                  </span>
                 </div>
               </Field>
             </SectionCard>
@@ -1555,6 +1554,7 @@ export default function SettingsPage() {
               </Field>
               <Field
                 label="Upload CSV"
+                stacked
                 description="Required: Name, Sex, Breed. Optional: Code, feather colour, birthdate, weight, height, wing band, status, Cock/Hen names, and notes. Parent names are stored as text only; lineage links are not created."
               >
                 <div className="flex flex-wrap items-center gap-3">
