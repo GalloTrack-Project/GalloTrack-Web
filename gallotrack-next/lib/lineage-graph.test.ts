@@ -9,6 +9,7 @@ import {
   pickDefaultRootId,
   LINEAGE_NODE_HEIGHT,
   LINEAGE_NODE_WIDTH,
+  LINEAGE_CHILD_LINK_OVERLAP,
   FAMILY_TREE_GENERATIONS,
 } from './lineage-graph';
 
@@ -380,7 +381,9 @@ describe('lineage graph — layout', () => {
       expect(pair.busY).toBeGreaterThan(pair.hubY);
       children.forEach((child, i) => {
         expect(child.y).toBeGreaterThan(pair.busY);
-        expect(pair.childPaths[i]).toBe(`M ${child.centerX} ${pair.busY} V ${child.y}`);
+        expect(pair.childPaths[i]).toBe(
+          `M ${child.centerX} ${pair.busY} V ${child.y + LINEAGE_CHILD_LINK_OVERLAP}`,
+        );
       });
       expect(pair.hubX).toBeGreaterThanOrEqual(Math.min(pair.sireX, pair.damX));
       expect(pair.hubX).toBeLessThanOrEqual(Math.max(pair.sireX, pair.damX));
@@ -468,7 +471,7 @@ describe('lineage graph — wrapped layout', () => {
       const child = wrapped.nodes.find((node) => node.id === id)!;
       expect(child.y).toBeGreaterThan(pair.busY);
       expect(pair.childPaths[index]).toBe(
-        `M ${child.centerX} ${pair.busY} V ${child.y}`
+        `M ${child.centerX} ${pair.busY} V ${child.y + LINEAGE_CHILD_LINK_OVERLAP}`
       );
     });
   });

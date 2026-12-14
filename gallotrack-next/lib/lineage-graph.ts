@@ -121,6 +121,8 @@ export const FAMILY_TREE_GENERATIONS = 3;
 
 export const LINEAGE_NODE_WIDTH = 232;
 export const LINEAGE_NODE_HEIGHT = 168;
+/** Draw child links a few px into the card's opaque 4px role border so subpixel scaling cannot leave a seam. */
+export const LINEAGE_CHILD_LINK_OVERLAP = 2;
 const NODE_GAP = 28;
 const CHAIN_GAP = 74;
 const ROW_GAP = 174;
@@ -643,7 +645,9 @@ export function layoutLineageTopology(
           minChildX === maxChildX
             ? `M ${minChildX} ${busY} V ${children[0].y}`
             : `M ${minChildX} ${busY} H ${maxChildX}`,
-        childPaths: children.map((child) => `M ${child.centerX} ${busY} V ${child.y}`),
+        childPaths: children.map(
+        (child) => `M ${child.centerX} ${busY} V ${child.y + LINEAGE_CHILD_LINK_OVERLAP}`,
+      ),
         childCount: children.length,
       } satisfies LineageLayoutPair;
     })
@@ -671,7 +675,9 @@ export function layoutLineageTopology(
           minChildX === maxChildX
             ? `M ${minChildX} ${busY} V ${children[0].y}`
             : `M ${minChildX} ${busY} H ${maxChildX}`,
-        childPaths: children.map((child) => `M ${child.centerX} ${busY} V ${child.y}`),
+        childPaths: children.map(
+        (child) => `M ${child.centerX} ${busY} V ${child.y + LINEAGE_CHILD_LINK_OVERLAP}`,
+      ),
       } satisfies LineageLayoutSingle;
     })
     .filter((single): single is LineageLayoutSingle => single !== null);
