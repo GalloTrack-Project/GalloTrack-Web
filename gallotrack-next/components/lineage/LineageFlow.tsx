@@ -300,10 +300,15 @@ export default function LineageFlow({
     [topology, maxRowWidth, nodeGap, chainGap, rowGap, wrapGap, paddingX, paddingY]
   );
 
-  // Fit to the available width; wrapping keeps the scale at or above MIN_SCALE.
+  // Fit to the available width; wrapping keeps the scale at or above
+  // MIN_SCALE. When the minimum scale is reached the remaining width is
+  // exposed as a horizontal scroll area instead of being clipped.
   const scale = layout
     ? Math.max(MIN_SCALE, Math.min(1, measuredWidth / layout.width))
     : 1;
+  const scaledLayoutWidth = layout ? layout.width * scale : 0;
+  const canvasWidth = layout ? Math.max(measuredWidth, scaledLayoutWidth) : 0;
+  const canvasOffset = layout ? Math.max(0, (canvasWidth - scaledLayoutWidth) / 2) : 0;
 
   const generationNumberByGen = useMemo(
     () => new Map((layout?.generations ?? []).map((row, rowIndex) => [row.gen, rowIndex + 1])),
@@ -1107,7 +1112,7 @@ export default function LineageFlow({
         )}
       </div>
 
-      <div className={`flex min-h-0 flex-col gap-3 ${expanded ? 'flex-1 xl:flex-row' : 'xl:flex-row xl:items-start'}`}>
+      <div className={`flex min-h-0 min-w-0 flex-col gap-3 ${expanded ? 'flex-1 xl:flex-row' : 'xl:flex-row xl:items-start'}`}>
         {view === 'table' ? (
           <div className="min-w-0 flex-1">
             <LineageTableView
@@ -1131,7 +1136,7 @@ export default function LineageFlow({
             role="region"
             aria-label="Pedigree canvas"
             aria-describedby="lineage-flow-help"
-            className="lineage-canvas relative w-full overflow-hidden"
+            className="lineage-canvas relative w-full max-h-[calc(100dvh-12rem)] overflow-auto overscroll-x-contain"
             style={
               layout
                 ? { height: Math.max(1, layout.height * scale) }
@@ -1149,17 +1154,22 @@ export default function LineageFlow({
 
             {layout ? (
               <div
-                data-testid="lineage-canvas"
-                data-scale={scale.toFixed(3)}
-                data-layout-width={String(layout.width)}
-                className="absolute top-0 left-1/2"
-                style={{
-                  width: layout.width,
-                  height: layout.height,
-                  transform: `translateX(-50%) scale(${scale})`,
-                  transformOrigin: 'top center',
-                }}
+                className="relative"
+                style={{ width: canvasWidth, height: Math.max(1, layout.height * scale) }}
               >
+                <div
+                  data-testid="lineage-canvas"
+                  data-scale={scale.toFixed(3)}
+                  data-layout-width={String(layout.width)}
+                  className="absolute top-0"
+                  style={{
+                    left: canvasOffset,
+                    width: layout.width,
+                    height: layout.height,
+                    transform: `scale(${scale})`,
+                    transformOrigin: 'top left',
+                  }}
+                >
                 {layout.generations.map((row, rowIndex) => (
                   <div
                     key={row.gen}
@@ -1217,6 +1227,7 @@ export default function LineageFlow({
 
                 {layout.pairs.map(renderPairHub)}
                 {layout.nodes.map(renderCard)}
+                </div>
               </div>
             ) : (
               <div className="text-muted-foreground flex h-full flex-col items-center justify-center gap-1 p-6 text-center text-sm">
@@ -1263,10 +1274,10 @@ export default function LineageFlow({
           )}
 
           <p id="lineage-flow-help" className="sr-only">
-            Pedigree canvas. The tree automatically fits the available width and wraps wide
-            generations; scroll the page to see taller trees. Use Find a bird to highlight and jump
-            to a bird, select a card to open its details, or a pair badge to inspect the breeding
-            pair.
+            Pedigree canvas. The tree fits the available width and wraps wide generations. Scroll
+            the tree panel, or the page, vertically to see taller trees; scroll it horizontally
+            when the tree is wider than the panel. Use Find a bird to highlight and jump to a
+            bird, select a card to open its details, or a pair badge to inspect the breeding pair.
           </p>
         </div>
         </>
@@ -1276,7 +1287,7 @@ export default function LineageFlow({
         {!expanded && (
           <aside
             aria-label={t('lineageDirectory.detailsAria')}
-            className="bg-card border-border w-full shrink-0 rounded-xl border p-4 shadow-sm xl:w-80 2xl:w-96"
+            className="bg-card border-border w-full min-w-0 max-w-full shrink-0 rounded-xl border p-4 shadow-sm xl:w-80 2xl:w-96"
           >
             {selectedBird ? (
               <div className="space-y-3" data-testid="lineage-details">

@@ -27,12 +27,12 @@ export default function LineageInsights({
   const t = useT();
 
   return (
-    <div className="space-y-4" data-testid="lineage-insights">
-      <div>
+    <div className="min-w-0 space-y-4" data-testid="lineage-insights">
+      <div className="min-w-0">
         <h2 className="text-card-foreground text-sm font-black">
           {t('lineageDirectory.insightsTitle')}
         </h2>
-        <p className="text-muted-foreground mt-1 text-xs leading-relaxed font-semibold">
+        <p className="text-muted-foreground mt-1 max-w-full text-xs leading-relaxed font-semibold break-words whitespace-normal [overflow-wrap:anywhere]">
           {t('lineageDirectory.insightsSummary', { names: rootNames || '—' })}
         </p>
       </div>

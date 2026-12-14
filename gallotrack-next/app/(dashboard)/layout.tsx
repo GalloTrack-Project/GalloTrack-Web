@@ -96,81 +96,84 @@ function SidebarBody({
         )}
       </div>
 
-      <nav aria-label="Primary" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 py-5">
-        {groups.map(({ group, items }) => (
-          <div key={group}>
-            <p className="text-sidebar-muted/80 px-4 pb-2 text-xs font-black tracking-widest uppercase">
-              {group}
-            </p>
-            <div className="space-y-1.5">
-              {items.map((item) =>
-                item.submenu ? (
-                  <div key={item.href} className="text-sidebar-foreground">
-                    <SystemConfigSidebarItem item={item} />
-                  </div>
-                ) : (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    onClick={onClose}
-                    aria-current={isActiveNav(item, pathname) ? 'page' : undefined}
-                    className={cn(
-                      'focus-visible:ring-sidebar-foreground group relative flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold tracking-wide transition-colors focus-visible:ring-2 focus-visible:outline-none',
-                      isActiveNav(item, pathname)
-                        ? 'bg-sidebar-active text-sidebar-active-foreground shadow-md'
-                        : 'text-sidebar-foreground/90 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
-                    )}
-                  >
-                    <span
-                      aria-hidden="true"
-                      className={cn(
-                        'absolute top-1/2 left-1 h-5 w-1 -translate-y-1/2 rounded-full bg-white',
-                        isActiveNav(item, pathname) ? 'opacity-100' : 'opacity-0',
-                      )}
-                    />
-                    <item.icon className="h-5 w-5 shrink-0" />
-                    <span className="min-w-0 flex-1 break-words">{item.label}</span>
-                    {item.key === 'notifications' && badge && (
-                      <span className="text-sidebar-active ml-auto flex min-h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-white px-1.5 text-xs font-black">
-                        {badge}
-                      </span>
-                    )}
-                  </Link>
-                ),
-              )}
-            </div>
-          </div>
-        ))}
-      </nav>
+      <nav
+        aria-label="Primary"
+        className="min-h-0 flex-1 space-y-5 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-5"
+      >
+            {groups.map(({ group, items }) => (
+              <div key={group} className="min-w-0">
+                <p className="text-sidebar-muted/80 px-4 pb-2 text-xs font-black tracking-widest break-words uppercase">
+                  {group}
+                </p>
+                <div className="space-y-1.5">
+                  {items.map((item) =>
+                    item.submenu ? (
+                      <div key={item.href} className="text-sidebar-foreground">
+                        <SystemConfigSidebarItem item={item} />
+                      </div>
+                    ) : (
+                      <Link
+                        key={item.href}
+                        href={item.href}
+                        onClick={onClose}
+                        aria-current={isActiveNav(item, pathname) ? 'page' : undefined}
+                        className={cn(
+                          'focus-visible:ring-sidebar-foreground group relative flex min-h-11 w-full items-center gap-3 rounded-xl px-4 py-2.5 text-sm font-semibold tracking-wide transition-colors focus-visible:ring-2 focus-visible:outline-none',
+                          isActiveNav(item, pathname)
+                            ? 'bg-sidebar-active text-sidebar-active-foreground shadow-md'
+                            : 'text-sidebar-foreground/90 hover:bg-sidebar-foreground/10 hover:text-sidebar-foreground',
+                        )}
+                      >
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            'absolute top-1/2 left-1 h-5 w-1 -translate-y-1/2 rounded-full bg-white',
+                            isActiveNav(item, pathname) ? 'opacity-100' : 'opacity-0',
+                          )}
+                        />
+                        <item.icon className="h-5 w-5 shrink-0" />
+                        <span className="min-w-0 flex-1 break-words">{item.label}</span>
+                        {item.key === 'notifications' && badge && (
+                          <span className="text-sidebar-active ml-auto flex min-h-5 min-w-5 shrink-0 items-center justify-center rounded-full bg-white px-1.5 text-xs font-black">
+                            {badge}
+                          </span>
+                        )}
+                      </Link>
+                    ),
+                  )}
+                </div>
+              </div>
+            ))}
+          </nav>
 
-      <div className="border-sidebar-foreground/15 mt-auto shrink-0 space-y-3 border-t p-4">
+      <div className="border-sidebar-foreground/15 mt-auto max-h-[45dvh] shrink-0 space-y-3 overflow-y-auto border-t p-4 overscroll-contain">
         {isAdmin && (
           <div className="text-sidebar-muted space-y-1.5 px-1">
             <p className="text-xs font-black tracking-widest uppercase">{t('nav.consoleGroup')}</p>
             <div className="grid grid-cols-3 gap-1.5 text-center">
-              <div className="bg-sidebar-foreground/10 rounded-lg p-2">
+              <div className="bg-sidebar-foreground/10 min-w-0 rounded-lg p-2">
                 <p className="text-sidebar-foreground text-sm font-semibold tabular-nums">
                   {stats.total_users}
                 </p>
-                <p className="text-xs font-medium">{t('nav.users')}</p>
+                <p className="text-xs font-medium break-words">{t('nav.users')}</p>
               </div>
-              <div className="bg-sidebar-foreground/10 rounded-lg p-2">
+              <div className="bg-sidebar-foreground/10 min-w-0 rounded-lg p-2">
                 <p className="text-sidebar-foreground text-sm font-semibold tabular-nums">
                   {stats.total_fowls}
                 </p>
-                <p className="text-xs font-medium">{t('nav.inventory')}</p>
+                <p className="text-xs font-medium break-words">{t('nav.inventory')}</p>
               </div>
-              <div className="bg-sidebar-foreground/10 rounded-lg p-2">
+              <div className="bg-sidebar-foreground/10 min-w-0 rounded-lg p-2">
                 <p className="text-sidebar-foreground text-sm font-semibold tabular-nums">
                   {stats.total_matches}
                 </p>
-                <p className="text-xs font-medium">{t('heritage.result')}</p>
+                <p className="text-xs font-medium break-words">{t('heritage.result')}</p>
               </div>
             </div>
           </div>
         )}
 
-        <p className="border-sidebar-foreground/20 text-sidebar-foreground/90 rounded-xl border px-3 py-2 text-center text-xs font-black tracking-wider uppercase">
+        <p className="border-sidebar-foreground/20 text-sidebar-foreground/90 rounded-xl border px-3 py-2 text-center text-xs font-black tracking-wider break-words uppercase">
           {t('heritage.capstoneBadge')}
         </p>
 
@@ -188,7 +191,7 @@ function SidebarBody({
           </span>
         </div>
 
-        <p className="text-sidebar-muted text-center text-xs font-bold tracking-[0.2em] uppercase">
+        <p className="text-sidebar-muted text-center text-xs leading-relaxed font-bold tracking-[0.12em] break-words uppercase">
           {t(BRAND_TAGLINE_KEY)}
         </p>
       </div>
@@ -406,7 +409,7 @@ function DashboardShell({ children }: { children: React.ReactNode }) {
           </div>
         )}
 
-        <main id="main-content" tabIndex={-1} className="min-w-0 flex-1 overflow-y-auto">
+        <main id="main-content" tabIndex={-1} className="min-h-0 min-w-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="flex min-h-full min-w-0 flex-col p-4 sm:p-6 md:p-8">
             <div className="min-w-0 flex-1">
               <ErrorBoundary label="Dashboard Section">{children}</ErrorBoundary>
