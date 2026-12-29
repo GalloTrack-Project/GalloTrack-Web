@@ -1,12 +1,12 @@
 'use client';
 
 import React from 'react';
-import { ChevronDown, Download, Printer, RefreshCw } from 'lucide-react';
+import { ChevronDown, Download, Printer, RefreshCw, Upload } from 'lucide-react';
 import DateRangePicker from '@/components/DateRangePicker';
 import { useFowl } from '@/lib/contexts/fowl-context';
 import { useT } from '@/lib/i18n';
 
-export type DashboardHeaderAction = 'matches' | 'registry' | 'print' | 'sync';
+export type DashboardHeaderAction = 'matches' | 'registry' | 'print' | 'import' | 'sync';
 
 export function dispatchDashboardAction(action: DashboardHeaderAction): void {
   if (typeof window === 'undefined') return;
@@ -105,6 +105,18 @@ export default function DashboardHeaderActions() {
                 {label}
               </button>
             ))}
+            <button
+              type="button"
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                dispatchDashboardAction('import');
+              }}
+              className="hover:bg-muted flex min-h-11 w-full cursor-pointer items-center gap-2 rounded-lg px-2.5 text-left text-xs font-bold"
+            >
+              <Upload className="text-brand-orange h-4 w-4" aria-hidden="true" />
+              Import chickens / match logs
+            </button>
             <div className="bg-border my-1 h-px" />
             <button
               type="button"
