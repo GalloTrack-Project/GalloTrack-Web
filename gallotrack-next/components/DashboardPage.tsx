@@ -50,6 +50,7 @@ import { getPrimaryHeroImage } from '@/lib/hero-config';
 import { classifyFlock, getBreedingClassification } from '@/lib/breeding-classification';
 import { downloadCsv, printReport } from '@/lib/report-export';
 import { PARENT_ROLE_CSV_HEADERS } from '@/lib/parent-role-labels';
+import BulkImportModal from '@/components/import/BulkImportModal';
 import { strainColor } from '@/lib/theme/heritage';
 import {
   DASHBOARD_KPI_CARD,
@@ -337,12 +338,14 @@ export default function DashboardPage() {
     });
 
   const actionRef = React.useRef<(action: string) => void>(() => {});
+  const [importOpen, setImportOpen] = React.useState(false);
 
   React.useEffect(() => {
     actionRef.current = (action) => {
       if (action === 'matches') exportMatchesCsv();
       else if (action === 'registry') exportRegistryCsv();
       else if (action === 'print') printPerformanceReport();
+      else if (action === 'import') setImportOpen(true);
       else if (action === 'sync') void fetchDatabaseResources();
     };
   });
@@ -713,6 +716,7 @@ export default function DashboardPage() {
       {pairingAnalytics.ranked.length > 0 && (
         <BreedingPairPerformanceAnalytics ranked={pairingAnalytics.ranked} />
       )}
+      <BulkImportModal open={importOpen} onClose={() => setImportOpen(false)} />
     </div>
   );
 }
